@@ -77,6 +77,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#aggregateTypes(com.djrapitops.plan.extension.graph.Aggregates%5B%5D)" tabindex="0">aggregateTypes(Aggregates[])</a></li>
 <li><a href="#buildProviderInfo(com.djrapitops.plan.extension.annotation.GraphProvider)" tabindex="0">buildProviderInfo(GraphProvider)</a></li>
 <li><a href="#getStatisticsProviderInformation(com.djrapitops.plan.extension.icon.Color)" tabindex="0">getStatisticsProviderInformation(Color)</a></li>
+<li><a href="#getFlagsProviderInformation(com.djrapitops.plan.extension.icon.Color)" tabindex="0">getFlagsProviderInformation(Color)</a></li>
 <li><a href="#buildBoolean(boolean)" tabindex="0">buildBoolean(boolean)</a></li>
 <li><a href="#buildBooleanProvidingCondition(boolean,java.lang.String)" tabindex="0">buildBooleanProvidingCondition(boolean, String)</a></li>
 <li><a href="#buildString(java.lang.String)" tabindex="0">buildString(String)</a></li>
@@ -97,6 +98,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#buildTable(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)" tabindex="0">buildTable(Supplier, Color)</a></li>
 <li><a href="#buildStatistics(com.djrapitops.plan.extension.statistic.Statistics,com.djrapitops.plan.extension.icon.Color)" tabindex="0">buildStatistics(Statistics, Color)</a></li>
 <li><a href="#buildStatistics(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)" tabindex="0">buildStatistics(Supplier, Color)</a></li>
+<li><a href="#buildFlags(com.djrapitops.plan.extension.statistic.Flags,com.djrapitops.plan.extension.icon.Color)" tabindex="0">buildFlags(Flags, Color)</a></li>
+<li><a href="#buildFlags(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)" tabindex="0">buildFlags(Supplier, Color)</a></li>
 </ol>
 </li>
 </ol>
@@ -195,6 +198,18 @@ implements <a href="../../builder/ValueBuilder.html" title="interface in com.djr
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Lambda version for conditional return or throwing <a href="../../NotReadyException.html" title="class in com.djrapitops.plan.extension"><code>NotReadyException</code></a>.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/DataValue.html" title="interface in com.djrapitops.plan.extension.builder">DataValue</a><wbr>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#buildFlags(com.djrapitops.plan.extension.statistic.Flags,com.djrapitops.plan.extension.icon.Color)" class="member-name-link">buildFlags</a><wbr>(<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&nbsp;flags,
+ <a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Build named Boolean flags.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/DataValue.html" title="interface in com.djrapitops.plan.extension.builder">DataValue</a><wbr>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#buildFlags(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)" class="member-name-link">buildFlags</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;&nbsp;flags,
+ <a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Lambda version for conditional return or throwing <a href="../../NotReadyException.html" title="class in com.djrapitops.plan.extension"><code>NotReadyException</code></a>.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/DataValue.html" title="interface in com.djrapitops.plan.extension.builder">DataValue</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#buildGroup(java.lang.String%5B%5D)" class="member-name-link">buildGroup</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]&nbsp;groups)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -281,41 +296,44 @@ implements <a href="../../builder/ValueBuilder.html" title="interface in com.djr
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#formatTextAsIdentifier(java.lang.String)" class="member-name-link">formatTextAsIdentifier</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;text)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../ProviderInformation.html" title="class in com.djrapitops.plan.extension.implementation">ProviderInformation</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStatisticsProviderInformation(com.djrapitops.plan.extension.icon.Color)" class="member-name-link">getStatisticsProviderInformation</a><wbr>(<a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFlagsProviderInformation(com.djrapitops.plan.extension.icon.Color)" class="member-name-link">getFlagsProviderInformation</a><wbr>(<a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hideFromUsers(com.djrapitops.plan.extension.annotation.BooleanProvider)" class="member-name-link">hideFromUsers</a><wbr>(<a href="../../annotation/BooleanProvider.html" title="annotation interface in com.djrapitops.plan.extension.annotation">BooleanProvider</a>&nbsp;annotation)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../ProviderInformation.html" title="class in com.djrapitops.plan.extension.implementation">ProviderInformation</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getStatisticsProviderInformation(com.djrapitops.plan.extension.icon.Color)" class="member-name-link">getStatisticsProviderInformation</a><wbr>(<a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hideFromUsers(com.djrapitops.plan.extension.annotation.BooleanProvider)" class="member-name-link">hideFromUsers</a><wbr>(<a href="../../annotation/BooleanProvider.html" title="annotation interface in com.djrapitops.plan.extension.annotation">BooleanProvider</a>&nbsp;annotation)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Implementation detail - for abstracting annotations with the builder API.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#icon(com.djrapitops.plan.extension.icon.Icon)" class="member-name-link">icon</a><wbr>(<a href="../../icon/Icon.html" title="class in com.djrapitops.plan.extension.icon">Icon</a>&nbsp;icon)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#icon(com.djrapitops.plan.extension.icon.Icon)" class="member-name-link">icon</a><wbr>(<a href="../../icon/Icon.html" title="class in com.djrapitops.plan.extension.icon">Icon</a>&nbsp;icon)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Icon displayed next to the value.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#methodName(com.djrapitops.plan.extension.extractor.ExtensionMethod)" class="member-name-link">methodName</a><wbr>(<a href="../../extractor/ExtensionMethod.html" title="class in com.djrapitops.plan.extension.extractor">ExtensionMethod</a>&nbsp;method)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#methodName(com.djrapitops.plan.extension.extractor.ExtensionMethod)" class="member-name-link">methodName</a><wbr>(<a href="../../extractor/ExtensionMethod.html" title="class in com.djrapitops.plan.extension.extractor">ExtensionMethod</a>&nbsp;method)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Implementation detail - for abstracting annotations with the builder API.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#priority(int)" class="member-name-link">priority</a><wbr>(int&nbsp;priority)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#priority(int)" class="member-name-link">priority</a><wbr>(int&nbsp;priority)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Display-priority of the value, highest value is placed top most.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showAsPlayerPageLink()" class="member-name-link">showAsPlayerPageLink</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showAsPlayerPageLink()" class="member-name-link">showAsPlayerPageLink</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block"><a href="../../builder/ValueBuilder.html#buildString(java.lang.String)"><code>ValueBuilder.buildString(String)</code></a> specific method, link the value to a player page.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showInPlayerTable()" class="member-name-link">showInPlayerTable</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showInPlayerTable()" class="member-name-link">showInPlayerTable</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Show this value in the players table.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showOnTab(java.lang.String)" class="member-name-link">showOnTab</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tabName)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#showOnTab(java.lang.String)" class="member-name-link">showOnTab</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tabName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Show the value on a specific tab.</div>
 </div>
 </div>
@@ -580,6 +598,14 @@ Remember to define <a href="../../annotation/TabInfo.html" title="annotation int
 <h3>getStatisticsProviderInformation</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../ProviderInformation.html" title="class in com.djrapitops.plan.extension.implementation">ProviderInformation</a></span>&nbsp;<span class="element-name">getStatisticsProviderInformation</span><wbr><span class="parameters">(<a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getFlagsProviderInformation(com.djrapitops.plan.extension.icon.Color)">
+<h3>getFlagsProviderInformation</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../ProviderInformation.html" title="class in com.djrapitops.plan.extension.implementation">ProviderInformation</a></span>&nbsp;<span class="element-name">getFlagsProviderInformation</span><wbr><span class="parameters">(<a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</span></div>
 </div>
 </section>
 </li>
@@ -927,6 +953,46 @@ Remember to define <a href="../../annotation/TabInfo.html" title="annotation int
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code><a href="../../builder/ValueBuilder.html#buildStatistics(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)">buildStatistics</a></code>&nbsp;in interface&nbsp;<code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="buildFlags(com.djrapitops.plan.extension.statistic.Flags,com.djrapitops.plan.extension.icon.Color)">
+<h3>buildFlags</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../builder/DataValue.html" title="interface in com.djrapitops.plan.extension.builder">DataValue</a>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;</span>&nbsp;<span class="element-name">buildFlags</span><wbr><span class="parameters">(<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&nbsp;flags,
+ <a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="../../builder/ValueBuilder.html#buildFlags(com.djrapitops.plan.extension.statistic.Flags,com.djrapitops.plan.extension.icon.Color)">ValueBuilder</a></code></span></div>
+<div class="block">Build named Boolean flags.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../../builder/ValueBuilder.html#buildFlags(com.djrapitops.plan.extension.statistic.Flags,com.djrapitops.plan.extension.icon.Color)">buildFlags</a></code>&nbsp;in interface&nbsp;<code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flags</code> - Flags built using <a href="../../statistic/Flags.html#create()"><code>Flags.create()</code></a></dd>
+<dd><code>tableColor</code> - Color of the flags table</dd>
+<dt>Returns:</dt>
+<dd>a data value to give to <a href="../../builder/ExtensionDataBuilder.html" title="interface in com.djrapitops.plan.extension.builder"><code>ExtensionDataBuilder</code></a>.</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="buildFlags(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)">
+<h3>buildFlags</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../builder/DataValue.html" title="interface in com.djrapitops.plan.extension.builder">DataValue</a>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;</span>&nbsp;<span class="element-name">buildFlags</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;<a href="../../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a>&gt;&nbsp;flags,
+ <a href="../../icon/Color.html" title="enum class in com.djrapitops.plan.extension.icon">Color</a>&nbsp;tableColor)</span></div>
+<div class="block"><span class="description-from-type-label">Description copied from interface:&nbsp;<code><a href="../../builder/ValueBuilder.html#buildFlags(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)">ValueBuilder</a></code></span></div>
+<div class="block">Lambda version for conditional return or throwing <a href="../../NotReadyException.html" title="class in com.djrapitops.plan.extension"><code>NotReadyException</code></a>.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../../builder/ValueBuilder.html#buildFlags(java.util.function.Supplier,com.djrapitops.plan.extension.icon.Color)">buildFlags</a></code>&nbsp;in interface&nbsp;<code><a href="../../builder/ValueBuilder.html" title="interface in com.djrapitops.plan.extension.builder">ValueBuilder</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>flags</code> - Flags built using <a href="../../statistic/Flags.html#create()"><code>Flags.create()</code></a></dd>
+<dd><code>tableColor</code> - Color of the flags table</dd>
+<dt>Returns:</dt>
+<dd>a data value to give to <a href="../../builder/ExtensionDataBuilder.html" title="interface in com.djrapitops.plan.extension.builder"><code>ExtensionDataBuilder</code></a>.</dd>
 </dl>
 </div>
 </section>

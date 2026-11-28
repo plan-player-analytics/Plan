@@ -54,7 +54,6 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#nested-class-summary" tabindex="0">Nested Class Summary</a></li>
 <li><a href="#field-summary" tabindex="0">Field Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
@@ -81,13 +80,13 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#createTableSQL(com.djrapitops.plan.storage.database.DBType)" tabindex="0">createTableSQL(DBType)</a></li>
-<li><a href="#createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" tabindex="0">createGraphTableSQL(DBType, String, String, ExtensionGraphMetadataTable.TableType)</a></li>
+<li><a href="#createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" tabindex="0">createGraphTableSQL(DBType, String, String, TableType)</a></li>
 <li><a href="#getTableName(java.lang.String,java.lang.String)" tabindex="0">getTableName(String, String)</a></li>
 <li><a href="#addColumnsStatements(java.lang.String,java.lang.String,int,int)" tabindex="0">addColumnsStatements(String, String, int, int)</a></li>
-<li><a href="#insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" tabindex="0">insertToGraphTableSql(String, String, int, ExtensionGraphMetadataTable.TableType)</a></li>
-<li><a href="#updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" tabindex="0">updateGraphTableSql(String, String, int, ExtensionGraphMetadataTable.TableType)</a></li>
-<li><a href="#selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" tabindex="0">selectFromGraphTableSql(String, ExtensionGraphMetadataTable.TableType)</a></li>
-<li><a href="#selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" tabindex="0">selectXValuesSql(String, String, ExtensionGraphMetadataTable.TableType)</a></li>
+<li><a href="#insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" tabindex="0">insertToGraphTableSql(String, String, int, TableType)</a></li>
+<li><a href="#updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" tabindex="0">updateGraphTableSql(String, String, int, TableType)</a></li>
+<li><a href="#selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" tabindex="0">selectFromGraphTableSql(String, TableType)</a></li>
+<li><a href="#selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" tabindex="0">selectXValuesSql(String, String, TableType)</a></li>
 </ol>
 </li>
 </ol>
@@ -110,21 +109,6 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== NESTED CLASS SUMMARY ======== -->
-<li>
-<section class="nested-class-summary" id="nested-class-summary">
-<h2>Nested Class Summary</h2>
-<div class="caption"><span>Nested Classes</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Class</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static enum&nbsp;</code></div>
-<div class="col-second even-row-color"><code><a href="ExtensionGraphMetadataTable.TableType.html" class="type-name-link" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-</div>
-</section>
-</li>
 <!-- =========== FIELD SUMMARY =========== -->
 <li>
 <section class="field-summary" id="field-summary">
@@ -206,10 +190,10 @@ loadScripts(document, 'script');</script>
  int&nbsp;newColumnCount)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" class="member-name-link">createGraphTableSQL</a><wbr>(<a href="../../../../DBType.html" title="enum class in com.djrapitops.plan.storage.database">DBType</a>&nbsp;dbType,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" class="member-name-link">createGraphTableSQL</a><wbr>(<a href="../../../../DBType.html" title="enum class in com.djrapitops.plan.storage.database">DBType</a>&nbsp;dbType,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</code></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#createTableSQL(com.djrapitops.plan.storage.database.DBType)" class="member-name-link">createTableSQL</a><wbr>(<a href="../../../../DBType.html" title="enum class in com.djrapitops.plan.storage.database">DBType</a>&nbsp;dbType)</code></div>
@@ -219,25 +203,25 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" class="member-name-link">insertToGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" class="member-name-link">insertToGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
  int&nbsp;columnCount,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</code></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" class="member-name-link">selectFromGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;graphTableName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" class="member-name-link">selectFromGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;graphTableName,
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" class="member-name-link">selectXValuesSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" class="member-name-link">selectXValuesSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</code></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)" class="member-name-link">updateGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)" class="member-name-link">updateGraphTableSql</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
  int&nbsp;columnCount,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</code></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
@@ -549,13 +533,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)">
+<section class="detail" id="createGraphTableSQL(com.djrapitops.plan.storage.database.DBType,java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)">
 <h3>createGraphTableSQL</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">createGraphTableSQL</span><wbr><span class="parameters">(<a href="../../../../DBType.html" title="enum class in com.djrapitops.plan.storage.database">DBType</a>&nbsp;dbType,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</span></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</span></div>
 </div>
 </section>
 </li>
@@ -581,43 +565,43 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)">
+<section class="detail" id="insertToGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)">
 <h3>insertToGraphTableSql</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">insertToGraphTableSql</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
  int&nbsp;columnCount,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</span></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</span></div>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)">
+<section class="detail" id="updateGraphTableSql(java.lang.String,java.lang.String,int,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)">
 <h3>updateGraphTableSql</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">updateGraphTableSql</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName,
  int&nbsp;columnCount,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</span></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</span></div>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)">
+<section class="detail" id="selectFromGraphTableSql(java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)">
 <h3>selectFromGraphTableSql</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">selectFromGraphTableSql</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;graphTableName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</span></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</span></div>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable.TableType)">
+<section class="detail" id="selectXValuesSql(java.lang.String,java.lang.String,com.djrapitops.plan.storage.database.sql.tables.extension.TableType)">
 <h3>selectXValuesSql</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">selectXValuesSql</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginName,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerName,
- <a href="ExtensionGraphMetadataTable.TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension.graph">ExtensionGraphMetadataTable.TableType</a>&nbsp;type)</span></div>
+ <a href="../TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a>&nbsp;type)</span></div>
 </div>
 </section>
 </li>
