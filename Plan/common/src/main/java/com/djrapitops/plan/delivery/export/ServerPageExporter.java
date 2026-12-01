@@ -23,6 +23,8 @@ import com.djrapitops.plan.delivery.web.resolver.exception.NotFoundException;
 import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery.ExtensionGroupDataIdentifier;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerInfo;
@@ -133,6 +135,7 @@ public class ServerPageExporter extends FileExporter {
         String server = "&server=" + serverUUID;
         String afterMillis = "&afterMillisAgo=";
         String beforeMillis = "&beforeMillisAgo=";
+        exportExtensionGroupDataJSON(toDirectory, serverUUID);
         exportJSON(toDirectory,
                 "onlineInsights?server=" + serverUUID,
                 "graph?type=playersOnline&server=" + serverUUID,
@@ -348,6 +351,16 @@ public class ServerPageExporter extends FileExporter {
         );
     }
 
+
+    private void exportExtensionGroupDataJSON(Path toDirectory, ServerUUID serverUUID) throws IOException {
+        for (ExtensionGroupDataIdentifier identifier : dbSystem.getDatabase().query(new ExtensionGroupDataIdentifiersQuery(serverUUID))) {
+            String pluginName = identifier.pluginName();
+            String providerName = identifier.providerName();
+            String groupName = identifier.groupName();
+            String resource = "extensionGroupData?server=" + serverUUID + "&pluginName=" + pluginName + "&providerName=" + providerName + "&group=" + groupName;
+            exportJSON(toDirectory, resource);
+        }
+    }
 
     private void exportJSON(Path toDirectory, String... resources) throws IOException {
         for (String resource : resources) {

@@ -22,6 +22,8 @@ import com.djrapitops.plan.delivery.web.resolver.exception.NotFoundException;
 import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery.ExtensionGroupDataIdentifier;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.PlanConfig;
@@ -117,6 +119,7 @@ public class NetworkPageExporter extends FileExporter {
         String after = "&after=" + monthAgo;
         String afterMillis = "&afterMillisAgo=";
         String beforeMillis = "&beforeMillisAgo=";
+        exportExtensionGroupDataJSON(toDirectory, serverUUID);
         exportJSON(toDirectory,
                 "graph?type=playersOnline&server=" + serverUUID,
                 "graph?type=playersOnlineProxies",
@@ -209,6 +212,16 @@ public class NetworkPageExporter extends FileExporter {
                 datapointType + DatapointType.AFK_TIME_PERCENTAGE_REGULAR_PLAYER_AVERAGE + afterMillis + TimeUnit.DAYS.toMillis(60) + beforeMillis + TimeUnit.DAYS.toMillis(30),
                 datapointType + DatapointType.AFK_TIME_PERCENTAGE_REGULAR_PLAYER_AVERAGE + afterMillis + TimeUnit.DAYS.toMillis(30)
         );
+    }
+
+    private void exportExtensionGroupDataJSON(Path toDirectory, ServerUUID serverUUID) throws IOException {
+        for (ExtensionGroupDataIdentifier identifier : dbSystem.getDatabase().query(new ExtensionGroupDataIdentifiersQuery(serverUUID))) {
+            String pluginName = identifier.pluginName();
+            String providerName = identifier.providerName();
+            String groupName = identifier.groupName();
+            String resource = "extensionGroupData?server=" + serverUUID + "&pluginName=" + pluginName + "&providerName=" + providerName + "&group=" + groupName;
+            exportJSON(toDirectory, resource);
+        }
     }
 
     private void exportJSON(Path toDirectory, String... resources) throws IOException {

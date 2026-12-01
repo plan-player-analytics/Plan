@@ -26,6 +26,7 @@ import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.extension.implementation.providers.gathering.GroupGraphSampler;
 import com.djrapitops.plan.extension.implementation.results.*;
 import com.djrapitops.plan.extension.implementation.storage.queries.*;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery.ExtensionGroupDataIdentifier;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionServerGraphQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.playertable.ExtensionServerTableDataQuery;
@@ -313,6 +314,25 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         assertEquals(Set.of("second-only", "shared"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension", "secondGroups")));
         assertEquals(Set.of("first-only", "second-only", "shared"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension")));
         assertTrue(db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension", "missingGroups")).isEmpty());
+    }
+
+    @Test
+    default void extensionGroupDataIdentifiersIncludePluginProviderAndUniqueGroups() {
+        db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis, TestConstants.PLAYER_ONE_NAME));
+
+        ExtensionSvc extensionService = extensionService();
+        extensionService.register(new GroupValuesExtension());
+        extensionService.register(new MultipleGroupProvidersExtension());
+        extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
+
+        assertEquals(List.of(
+                new ExtensionGroupDataIdentifier("alpha", "GroupValuesExtension", "groups"),
+                new ExtensionGroupDataIdentifier("beta", "GroupValuesExtension", "groups"),
+                new ExtensionGroupDataIdentifier("first-only", "MultipleGroupProvidersExtension", "firstGroups"),
+                new ExtensionGroupDataIdentifier("shared", "MultipleGroupProvidersExtension", "firstGroups"),
+                new ExtensionGroupDataIdentifier("second-only", "MultipleGroupProvidersExtension", "secondGroups"),
+                new ExtensionGroupDataIdentifier("shared", "MultipleGroupProvidersExtension", "secondGroups")
+        ), db().query(new ExtensionGroupDataIdentifiersQuery(serverUUID())));
     }
 
     @Test

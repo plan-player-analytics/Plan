@@ -9,8 +9,20 @@ export const useExtensionGroupData = (
     providerName: string,
 ) => {
     return useSuspenseQuery({
-        queryKey: ['extensionGroupData', server, groupName, pluginName, providerName],
-        queryFn: () => fetchExtensionGroupData(server, groupName, pluginName, providerName),
+        queryKey: [
+            'extensionGroupData',
+            server,
+            groupName,
+            pluginName,
+            providerName,
+        ],
+        queryFn: () =>
+            fetchExtensionGroupData(
+                server,
+                groupName,
+                pluginName,
+                providerName,
+            ),
     });
 };
 
@@ -22,7 +34,7 @@ const fetchExtensionGroupData = async (
 ): Promise<ExtensionData[]> => {
     let url = `/v1/extensionGroupData?server=${encodeURIComponent(server)}&group=${encodeURIComponent(groupName)}&pluginName=${encodeURIComponent(pluginName)}&providerName=${encodeURIComponent(providerName)}`;
     if (staticSite) {
-        url = `/data/extensionGroupData-${encodeURIComponent(server)}-${encodeURIComponent(pluginName)}-${encodeURIComponent(providerName)}-${encodeURIComponent(groupName)}.json`;
+        url = `/data/extensionGroupData-${encodeURIComponent(server)}_${encodeURIComponent(pluginName)}_${encodeURIComponent(providerName)}_${encodeURIComponent(groupName)}.json`;
     }
 
     const response = await fetch(baseAddress + url);
