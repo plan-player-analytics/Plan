@@ -81,9 +81,11 @@ class ExtensionGroupJSONResolverTest {
     void groupNameIsPartOfExtensionResponseCacheIdentity() {
         resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha", null, Map.of(), "127.0.0.1"));
         resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=beta", null, Map.of(), "127.0.0.1"));
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha%20beta", null, Map.of(), "127.0.0.1"));
 
         verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha"), any(Supplier.class));
         verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("beta"), any(Supplier.class));
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha beta"), any(Supplier.class));
     }
 
     @Test
