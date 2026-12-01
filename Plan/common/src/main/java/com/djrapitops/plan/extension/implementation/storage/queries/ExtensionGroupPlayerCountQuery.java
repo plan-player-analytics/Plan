@@ -37,21 +37,35 @@ public class ExtensionGroupPlayerCountQuery extends QueryStatement<Integer> {
 
     private final List<ServerUUID> serverUUIDs;
     private final List<String> groups;
+    private final String pluginName;
+    private final String providerName;
 
     public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups) {
-        super(buildSQL(serverUUIDs, groups), 100);
-        this.serverUUIDs = serverUUIDs;
-        this.groups = groups;
+        this(serverUUIDs, groups, null);
     }
 
-    private static String buildSQL(Collection<ServerUUID> serverUUIDs, Collection<String> groups) {
+    public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups, String pluginName) {
+        this(serverUUIDs, groups, pluginName, null);
+    }
+
+    public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups, String pluginName, String providerName) {
+        super(buildSQL(serverUUIDs, groups, pluginName, providerName), 100);
+        this.serverUUIDs = serverUUIDs;
+        this.groups = groups;
+        this.pluginName = pluginName;
+        this.providerName = providerName;
+    }
+
+    private static String buildSQL(Collection<ServerUUID> serverUUIDs, Collection<String> groups, String pluginName, String providerName) {
         return SELECT + "COUNT(DISTINCT u." + UsersTable.ID + ") as " + PLAYER_COUNT +
                 FROM + ExtensionGroupsTable.TABLE_NAME + " g" +
                 INNER_JOIN + UsersTable.TABLE_NAME + " u on u." + UsersTable.USER_UUID + "=g." + ExtensionGroupsTable.USER_UUID +
                 INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p on p." + ExtensionProviderTable.ID + "=g." + ExtensionGroupsTable.PROVIDER_ID +
                 INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " pl on pl." + ExtensionPluginTable.ID + "=p." + ExtensionProviderTable.PLUGIN_ID +
                 WHERE + (serverUUIDs.isEmpty() ? "1=0" : "pl." + ExtensionPluginTable.SERVER_UUID + " IN (" + nParameters(serverUUIDs.size()) + ")") +
-                AND + (groups.isEmpty() ? "1=0" : "g." + ExtensionGroupsTable.GROUP_NAME + " IN (" + nParameters(groups.size()) + ")");
+                AND + (groups.isEmpty() ? "1=0" : "g." + ExtensionGroupsTable.GROUP_NAME + " IN (" + nParameters(groups.size()) + ")") +
+                (pluginName == null ? "" : AND + "pl." + ExtensionPluginTable.PLUGIN_NAME + "=?") +
+                (providerName == null ? "" : AND + "p." + ExtensionProviderTable.PROVIDER_NAME + "=?");
     }
 
     @Override
@@ -63,6 +77,8 @@ public class ExtensionGroupPlayerCountQuery extends QueryStatement<Integer> {
         for (String group : groups) {
             statement.setString(index++, group);
         }
+        if (pluginName != null) statement.setString(index++, pluginName);
+        if (providerName != null) statement.setString(index, providerName);
     }
 
     @Override

@@ -36,18 +36,24 @@ public class ExtensionGroupNamesQuery implements Query<Set<String>> {
 
     private final ServerUUID serverUUID;
     private final String pluginName;
+    private final String providerName;
 
     public ExtensionGroupNamesQuery() {
-        this(null, null);
+        this(null, null, null);
     }
 
     public ExtensionGroupNamesQuery(ServerUUID serverUUID) {
-        this(serverUUID, null);
+        this(serverUUID, null, null);
     }
 
     public ExtensionGroupNamesQuery(ServerUUID serverUUID, String pluginName) {
+        this(serverUUID, pluginName, null);
+    }
+
+    public ExtensionGroupNamesQuery(ServerUUID serverUUID, String pluginName, String providerName) {
         this.serverUUID = serverUUID;
         this.pluginName = pluginName;
+        this.providerName = providerName;
     }
 
     @Override
@@ -59,6 +65,7 @@ public class ExtensionGroupNamesQuery implements Query<Set<String>> {
                 WHERE + "g." + ExtensionGroupsTable.GROUP_NAME + " IS NOT NULL" +
                 (serverUUID == null ? "" : AND + "pl." + ExtensionPluginTable.SERVER_UUID + "=?") +
                 (pluginName == null ? "" : AND + "pl." + ExtensionPluginTable.PLUGIN_NAME + "=?") +
+                (providerName == null ? "" : AND + "p." + ExtensionProviderTable.PROVIDER_NAME + "=?") +
                 ORDER_BY + "g." + ExtensionGroupsTable.GROUP_NAME;
 
         return db.query(new QueryStatement<>(sql) {
@@ -66,7 +73,8 @@ public class ExtensionGroupNamesQuery implements Query<Set<String>> {
             public void prepare(PreparedStatement statement) throws SQLException {
                 int index = 1;
                 if (serverUUID != null) statement.setString(index++, serverUUID.toString());
-                if (pluginName != null) statement.setString(index, pluginName);
+                if (pluginName != null) statement.setString(index++, pluginName);
+                if (providerName != null) statement.setString(index, providerName);
             }
 
             @Override

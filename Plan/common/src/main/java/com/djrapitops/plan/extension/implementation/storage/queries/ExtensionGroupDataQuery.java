@@ -21,6 +21,9 @@ import com.djrapitops.plan.extension.implementation.TabInformation;
 import com.djrapitops.plan.extension.implementation.results.ExtensionData;
 import com.djrapitops.plan.extension.implementation.results.ExtensionDescription;
 import com.djrapitops.plan.extension.implementation.results.ExtensionNumberData;
+import com.djrapitops.plan.extension.icon.Color;
+import com.djrapitops.plan.extension.icon.Family;
+import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.storage.database.SQLDB;
 
@@ -36,19 +39,36 @@ public class ExtensionGroupDataQuery extends ExtensionDataQuery {
 
     private final ServerUUID serverUUID;
     private final String groupName;
+    private final String pluginName;
+    private final String providerName;
 
     public ExtensionGroupDataQuery(ServerUUID serverUUID, String groupName) {
+        this(serverUUID, groupName, null);
+    }
+
+    public ExtensionGroupDataQuery(ServerUUID serverUUID, String groupName, String pluginName) {
+        this(serverUUID, groupName, pluginName, null);
+    }
+
+    public ExtensionGroupDataQuery(ServerUUID serverUUID, String groupName, String pluginName, String providerName) {
         super(serverUUID, java.util.Objects.requireNonNull(groupName));
         this.serverUUID = serverUUID;
         this.groupName = groupName;
+        this.pluginName = pluginName;
+        this.providerName = providerName;
     }
 
     @Override
     public List<ExtensionData> executeQuery(SQLDB db) {
         List<ExtensionData> extensionData = super.executeQuery(db);
+        if (pluginName != null) {
+            extensionData = extensionData.stream()
+                    .filter(data -> pluginName.equals(data.getExtensionInformation().getPluginName()))
+                    .toList();
+        }
         if (extensionData.isEmpty()) return extensionData;
 
-        long playerCount = db.query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID), List.of(groupName)));
+        long playerCount = db.query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID), List.of(groupName), pluginName, providerName));
         extensionData.stream()
                 .min(Comparator.naturalOrder())
                 .flatMap(data -> data.getTabs().stream().findFirst())

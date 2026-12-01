@@ -223,6 +223,8 @@ const ExtensionGroupModal = ({
                                 <ExtensionGroupModalData
                                     server={server}
                                     groupName={groupName}
+                                    pluginName={pluginName}
+                                    providerName={providerName}
                                     noDataText={t('generic.noData')}
                                 />
                             </React.Suspense>
@@ -243,15 +245,19 @@ const ExtensionGroupModal = ({
 type ModalDataProps = {
     server: string;
     groupName: string;
+    pluginName: string;
+    providerName: string;
     noDataText: string;
 };
 
 const ExtensionGroupModalData = ({
     server,
     groupName,
+    pluginName,
+    providerName,
     noDataText,
 }: ModalDataProps) => {
-    const { data } = useExtensionGroupData(server, groupName);
+    const { data } = useExtensionGroupData(server, groupName, pluginName, providerName);
     const extensions = data as ExtensionData[];
 
     if (extensions.length === 0) return <p>{noDataText}</p>;

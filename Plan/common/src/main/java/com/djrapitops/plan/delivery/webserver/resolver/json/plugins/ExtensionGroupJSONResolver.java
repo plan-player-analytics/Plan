@@ -90,7 +90,7 @@ public class ExtensionGroupJSONResolver extends JSONResolver {
             description = "Get extension data of a specific group on a server.",
             responses = {
                     @ApiResponse(responseCode = "200", content = @Content(mediaType = MimeType.JSON)),
-                    @ApiResponse(responseCode = "400", description = "If 'server' or 'group' parameter is not given"),
+                    @ApiResponse(responseCode = "400", description = "If 'server', 'group', 'pluginName' or 'providerName' parameter is not given"),
                     @ApiResponse(responseCode = "404", description = "If 'server' parameter is not an existing server")
             },
             parameters = {
@@ -99,6 +99,12 @@ public class ExtensionGroupJSONResolver extends JSONResolver {
                     }),
                     @Parameter(in = ParameterIn.QUERY, required = true, name = "group", description = "Group name to get data for", examples = {
                             @ExampleObject("alpha")
+                    }),
+                    @Parameter(in = ParameterIn.QUERY, required = true, name = "pluginName", description = "Plugin name that provides the group", examples = {
+                            @ExampleObject("ExampleExtension")
+                    }),
+                    @Parameter(in = ParameterIn.QUERY, required = true, name = "providerName", description = "Provider name that provides the group", examples = {
+                            @ExampleObject("groups")
                     })
             },
             requestBody = @RequestBody(content = @Content(examples = @ExampleObject()))
@@ -112,23 +118,34 @@ public class ExtensionGroupJSONResolver extends JSONResolver {
         @Untrusted String groupName = request.getQuery().get("group")
                 .filter(name -> !name.isBlank())
                 .orElseThrow(() -> new BadRequestException("'group' parameter was not given"));
+        @Untrusted String pluginName = request.getQuery().get("pluginName")
+                .filter(name -> !name.isBlank())
+                .orElseThrow(() -> new BadRequestException("'pluginName' parameter was not given"));
+        @Untrusted String providerName = request.getQuery().get("providerName")
+                .filter(name -> !name.isBlank())
+                .orElseThrow(() -> new BadRequestException("'providerName' parameter was not given"));
+
+        if (!dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(serverUUID, pluginName, providerName)).contains(groupName)) {
+            return Optional.of(Response.builder()
+                    .setMimeType(MimeType.JSON)
+                    .setJSONContent(Map.of("extensions", List.of()))
+                    .build());
+        }
 
         Optional<Long> timestamp = Identifiers.getTimestamp(request);
+        String cacheKey = (groupName + "_" + pluginName + "_" + providerName).replace(" ", "_");
         JSONStorage.StoredJSON json = jsonResolverService.resolve(
                 timestamp,
                 DataID.EXTENSION_JSON,
                 serverUUID,
-                groupName,
-                () -> getExtensionData(serverUUID, groupName)
+                cacheKey,
+                () -> getExtensionData(serverUUID, groupName, pluginName, providerName)
         );
         return Optional.of(getCachedOrNewResponse(request, json));
     }
 
-    private Map<String, List<ExtensionDataDto>> getExtensionData(ServerUUID serverUUID, String groupName) {
-        if (!dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(serverUUID)).contains(groupName)) {
-            return Map.of("extensions", List.of());
-        }
-        List<ExtensionData> extensionData = dbSystem.getDatabase().query(new ExtensionGroupDataQuery(serverUUID, groupName));
+    private Map<String, List<ExtensionDataDto>> getExtensionData(ServerUUID serverUUID, @Untrusted String groupName, @Untrusted String pluginName, @Untrusted String providerName) {
+        List<ExtensionData> extensionData = dbSystem.getDatabase().query(new ExtensionGroupDataQuery(serverUUID, groupName, pluginName, providerName));
         return Map.of(
                 "extensions", extensionData.stream()
                         .sorted()

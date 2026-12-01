@@ -24,28 +24,28 @@ import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.web.resolver.request.WebUser;
 import com.djrapitops.plan.delivery.webserver.cache.AsyncJSONResolverService;
 import com.djrapitops.plan.delivery.webserver.cache.DataID;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.identification.Identifiers;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.storage.database.DBSystem;
+import com.djrapitops.plan.storage.database.Database;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class ExtensionGroupJSONResolverTest {
 
     private final DBSystem dbSystem = mock(DBSystem.class);
+    private final Database database = mock(Database.class);
     private final Identifiers identifiers = mock(Identifiers.class);
     private final AsyncJSONResolverService jsonResolverService = mock(AsyncJSONResolverService.class);
     private final ServerUUID serverUUID = ServerUUID.randomUUID();
@@ -61,6 +61,7 @@ class ExtensionGroupJSONResolverTest {
     @BeforeEach
     void setUp() {
         when(identifiers.getServerUUID("server")).thenReturn(Optional.of(serverUUID));
+        when(dbSystem.getDatabase()).thenReturn(database);
     }
 
     @Test
@@ -78,22 +79,69 @@ class ExtensionGroupJSONResolverTest {
     }
 
     @Test
-    void groupNameIsPartOfExtensionResponseCacheIdentity() {
-        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha", null, Map.of(), "127.0.0.1"));
-        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=beta", null, Map.of(), "127.0.0.1"));
-        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha%20beta", null, Map.of(), "127.0.0.1"));
+    void pluginNameParameterIsRequired() {
+        Request request = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha", null, Map.of(), "127.0.0.1");
 
-        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha"), any(Supplier.class));
-        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("beta"), any(Supplier.class));
-        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha beta"), any(Supplier.class));
+        assertThrows(BadRequestException.class, () -> resolver.resolve(request));
+    }
+
+    @Test
+    void blankPluginNameParameterIsRejected() {
+        Request request = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=", null, Map.of(), "127.0.0.1");
+
+        assertThrows(BadRequestException.class, () -> resolver.resolve(request));
+    }
+
+    @Test
+    void providerNameParameterIsRequired() {
+        Request request = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example", null, Map.of(), "127.0.0.1");
+
+        assertThrows(BadRequestException.class, () -> resolver.resolve(request));
+    }
+
+    @Test
+    void blankProviderNameParameterIsRejected() {
+        Request request = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=", null, Map.of(), "127.0.0.1");
+
+        assertThrows(BadRequestException.class, () -> resolver.resolve(request));
+    }
+
+    @Test
+    void groupPluginAndProviderNamesArePartOfExtensionResponseCacheIdentity() {
+        when(database.query(any(ExtensionGroupNamesQuery.class))).thenReturn(Set.of("alpha", "beta", "alpha beta"));
+
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=groups", null, Map.of(), "127.0.0.1"));
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=beta&pluginName=Example&providerName=groups", null, Map.of(), "127.0.0.1"));
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha%20beta&pluginName=Example&providerName=groups", null, Map.of(), "127.0.0.1"));
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=AnotherExample&providerName=groups", null, Map.of(), "127.0.0.1"));
+        resolver.resolve(new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=otherGroups", null, Map.of(), "127.0.0.1"));
+
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha_Example_groups"), any(Supplier.class));
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("beta_Example_groups"), any(Supplier.class));
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha_beta_Example_groups"), any(Supplier.class));
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha_AnotherExample_groups"), any(Supplier.class));
+        verify(jsonResolverService).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), eq("alpha_Example_otherGroups"), any(Supplier.class));
+    }
+
+    @Test
+    void groupNotRegisteredForRequestedProviderIsNotUsedAsCacheKey() {
+        when(database.query(any(ExtensionGroupNamesQuery.class))).thenReturn(Set.of());
+
+        Optional<com.djrapitops.plan.delivery.web.resolver.Response> response = resolver.resolve(
+                new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=otherGroups", null, Map.of(), "127.0.0.1")
+        );
+
+        assertTrue(response.isPresent());
+        assertTrue(response.get().getAsString().contains("\"extensions\":[]"));
+        verify(jsonResolverService, never()).resolve(any(), eq(DataID.EXTENSION_JSON), eq(serverUUID), any(String.class), any(Supplier.class));
     }
 
     @Test
     void pluginPagePermissionIsRequired() {
         WebUser user = mock(WebUser.class);
         when(user.hasPermission(WebPermission.PAGE_SERVER_PLUGINS)).thenReturn(true);
-        Request allowed = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha", user, Map.of(), "127.0.0.1");
-        Request denied = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha", null, Map.of(), "127.0.0.1");
+        Request allowed = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=groups", user, Map.of(), "127.0.0.1");
+        Request denied = new Request("GET", "/v1/extensionGroupData?server=server&group=alpha&pluginName=Example&providerName=groups", null, Map.of(), "127.0.0.1");
 
         assertTrue(resolver.canAccess(allowed));
         assertFalse(resolver.canAccess(denied));

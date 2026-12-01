@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 /**
@@ -283,6 +284,24 @@ public class TestExtensions {
     public static class GroupValuesExtension implements DataExtension {
         private final Set<String> groupNamesReceived = ConcurrentHashMap.newKeySet();
         private final Set<String> graphGroupNamesReceived = ConcurrentHashMap.newKeySet();
+        private BiFunction<Long, String, Optional<DataPoint>> getPoint = (currentTimestamp, groupName) -> Optional.empty();
+        private BiFunction<Long, String, List<DataPoint>> getPointHistory = (currentTimestamp, groupName) -> List.of();
+        private Supplier<List<SeriesMetadata>> getSeriesMetadata = List::of;
+
+        public GroupValuesExtension point(BiFunction<Long, String, Optional<DataPoint>> getPoint) {
+            this.getPoint = getPoint;
+            return this;
+        }
+
+        public GroupValuesExtension pointHistory(BiFunction<Long, String, List<DataPoint>> getPointHistory) {
+            this.getPointHistory = getPointHistory;
+            return this;
+        }
+
+        public GroupValuesExtension seriesMetadata(Supplier<List<SeriesMetadata>> getSeriesMetadata) {
+            this.getSeriesMetadata = getSeriesMetadata;
+            return this;
+        }
 
         public Set<String> getGroupNamesReceived() {
             return groupNamesReceived;
@@ -333,14 +352,46 @@ public class TestExtensions {
                 @Override
                 public Optional<DataPoint> getPoint(long currentTimestamp, String groupName) {
                     graphGroupNamesReceived.add(groupName);
-                    return Optional.of(new DataPoint(currentTimestamp, groupName.length()));
+                    return getPoint.apply(currentTimestamp, groupName);
+                }
+
+                @Override
+                public List<DataPoint> getPointHistory(long currentTimestamp, String groupName) {
+                    graphGroupNamesReceived.add(groupName);
+                    return getPointHistory.apply(currentTimestamp, groupName);
                 }
 
                 @Override
                 public List<SeriesMetadata> getSeriesMetadata() {
-                    return List.of(new SeriesMetadata("group length", "", GraphFormatType.NONE, "#222"));
+                    return getSeriesMetadata.get();
                 }
             };
+        }
+    }
+
+    @PluginInfo(name = "DuplicateGroupValuesExtension")
+    public static class DuplicateGroupValuesExtension implements DataExtension {
+        @GroupProvider(text = "groups")
+        public String[] groups(UUID playerUUID) {
+            return new String[]{"alpha"};
+        }
+
+        @StringProvider(text = "duplicate group name")
+        public String groupName(Group group) {
+            return "duplicate " + group.getGroupName();
+        }
+    }
+
+    @PluginInfo(name = "MultipleGroupProvidersExtension")
+    public static class MultipleGroupProvidersExtension implements DataExtension {
+        @GroupProvider(text = "first groups")
+        public String[] firstGroups(UUID playerUUID) {
+            return new String[]{"shared", "first-only"};
+        }
+
+        @GroupProvider(text = "second groups")
+        public String[] secondGroups(UUID playerUUID) {
+            return new String[]{"shared", "second-only"};
         }
     }
 

@@ -2,20 +2,27 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { ExtensionData } from './model/extension/ExtensionData';
 import { baseAddress, staticSite } from '../service/backendConfiguration';
 
-export const useExtensionGroupData = (server: string, groupName: string) => {
+export const useExtensionGroupData = (
+    server: string,
+    groupName: string,
+    pluginName: string,
+    providerName: string,
+) => {
     return useSuspenseQuery({
-        queryKey: ['extensionGroupData', server, groupName],
-        queryFn: () => fetchExtensionGroupData(server, groupName),
+        queryKey: ['extensionGroupData', server, groupName, pluginName, providerName],
+        queryFn: () => fetchExtensionGroupData(server, groupName, pluginName, providerName),
     });
 };
 
 const fetchExtensionGroupData = async (
     server: string,
     groupName: string,
+    pluginName: string,
+    providerName: string,
 ): Promise<ExtensionData[]> => {
-    let url = `/v1/extensionGroupData?server=${encodeURIComponent(server)}&group=${encodeURIComponent(groupName)}`;
+    let url = `/v1/extensionGroupData?server=${encodeURIComponent(server)}&group=${encodeURIComponent(groupName)}&pluginName=${encodeURIComponent(pluginName)}&providerName=${encodeURIComponent(providerName)}`;
     if (staticSite) {
-        url = `/data/extensionGroupData-${encodeURIComponent(server)}-${encodeURIComponent(groupName)}.json`;
+        url = `/data/extensionGroupData-${encodeURIComponent(server)}-${encodeURIComponent(pluginName)}-${encodeURIComponent(providerName)}-${encodeURIComponent(groupName)}.json`;
     }
 
     const response = await fetch(baseAddress + url);
