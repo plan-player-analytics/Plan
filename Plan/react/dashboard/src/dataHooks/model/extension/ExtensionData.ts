@@ -71,6 +71,11 @@ export type ExtensionTableData = {
     table: ExtensionTable;
 };
 
+export type ExtensionGroup = {
+    name: string;
+    playerCount: number;
+};
+
 export type ExtensionTableCell = { value: any; format: TableColumnFormat };
 
 export type ExtensionTable = {
@@ -108,6 +113,7 @@ export type ExtensionTab = {
     tabInformation: ExtensionTabInformation;
     values: ExtensionValue[];
     tableData: ExtensionTableData[];
+    groupsData: ExtensionTableData[];
     statisticsData: ExtensionStatisticsData[];
     flagsData: ExtensionFlagsData[];
     graphNames: string[];

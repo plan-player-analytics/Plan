@@ -327,6 +327,16 @@ public class ExtensionGraphQueries {
         }, serverUUID);
     }
 
+    public static Query<Optional<Long>> findLastModified(ServerUUID serverUUID, String groupName, String graph) {
+        String sql = SELECT + "MAX(x) as max" +
+                FROM + graph +
+                WHERE + "server_id=" + ServerTable.SELECT_SERVER_ID + AND + "group_name=?";
+        return db -> db.queryOptional(sql, row -> {
+            long value = row.getLong(1);
+            return row.wasNull() ? null : value;
+        }, serverUUID, groupName);
+    }
+
     public static Query<Integer> getColumnCount(String pluginName, String providerName, ServerUUID serverUUID) {
         String sql = SELECT + ExtensionGraphMetadataTable.COLUMN_COUNT +
                 FROM + ExtensionGraphMetadataTable.TABLE_NAME +

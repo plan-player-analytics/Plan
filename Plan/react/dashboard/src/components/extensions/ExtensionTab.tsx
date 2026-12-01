@@ -13,13 +13,16 @@ import { Row } from 'react-bootstrap';
 import { randomUuid } from '../../util/uuid';
 import { ExtensionStatistics } from './ExtensionStatistics';
 import { ExtensionFlags } from './ExtensionFlags';
+import { GroupsTable } from './GroupsTable';
 
 type Props = {
     tab: DataType;
     widths?: ExtensionLayoutWidths;
+    groupName?: string;
+    pluginName: string;
 };
 
-export const ExtensionTab = ({ tab, widths }: Props) => {
+export const ExtensionTab = ({ tab, widths, groupName, pluginName }: Props) => {
     const uuid = useMemo(randomUuid, []);
     const elementOrder = tab.tabInformation.elementOrder || defaultElementOrder;
 
@@ -64,10 +67,19 @@ export const ExtensionTab = ({ tab, widths }: Props) => {
                                 uuid={uuid}
                                 tab={tab}
                                 width={widths?.GRAPH || 12}
+                                groupName={groupName}
                             />
                         );
                     case 'GROUPS':
-                        return null;
+                        return (
+                            <GroupsTable
+                                key={type}
+                                uuid={uuid}
+                                tab={tab}
+                                width={widths?.GROUPS || 12}
+                                pluginName={pluginName}
+                            />
+                        );
                     case 'STATISTICS':
                         return (
                             <ExtensionStatistics

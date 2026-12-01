@@ -16,14 +16,18 @@
  */
 package com.djrapitops.plan.storage.database.queries;
 
+import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionDataDto;
+import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionGraphDto;
 import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionStatisticsDataDto;
 import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.ExtensionSvc;
 import com.djrapitops.plan.extension.icon.Color;
 import com.djrapitops.plan.extension.icon.Icon;
+import com.djrapitops.plan.extension.implementation.providers.gathering.GroupGraphSampler;
 import com.djrapitops.plan.extension.implementation.results.*;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionPlayerDataQuery;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionServerDataQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.*;
+import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
+import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionServerGraphQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.playertable.ExtensionServerTableDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionPlayerStatisticsQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionServerStatisticsQuery;
@@ -33,6 +37,9 @@ import com.djrapitops.plan.gathering.domain.WorldTimes;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.ExtensionSettings;
 import com.djrapitops.plan.storage.database.DatabaseTestPreparer;
+import com.djrapitops.plan.storage.database.sql.tables.ServerTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.TableType;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable;
 import com.djrapitops.plan.storage.database.transactions.commands.RemoveEverythingTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.PlayerRegisterTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.StoreSessionTransaction;
@@ -40,6 +47,7 @@ import com.djrapitops.plan.storage.database.transactions.events.StoreWorldNameTr
 import com.djrapitops.plan.storage.database.transactions.init.RemoveOldExtensionsTransaction;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -50,10 +58,7 @@ import utilities.TestConstants;
 import utilities.TestErrorLogger;
 import utilities.TestExtensions.*;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -78,12 +83,16 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.unregister(new ClickEventTestExtension());
         extensionService.unregister(new StatisticsExtension());
         extensionService.unregister(new PlayerStatisticsExtension());
+        extensionService.unregister(new GroupValuesExtension());
+        extensionService.unregister(new OtherGroupValuesExtension());
         ExtensionSettings extensionSettings = config().getExtensionSettings();
         extensionSettings.setEnabled("PlayerExtension", true);
         extensionSettings.setEnabled("TableExtension", true);
         extensionSettings.setEnabled("ServerExtension", true);
         extensionSettings.setEnabled("StatisticsExtension", true);
         extensionSettings.setEnabled("PlayerStatisticsExtension", true);
+        extensionSettings.setEnabled("GroupValuesExtension", true);
+        extensionSettings.setEnabled("OtherGroupValuesExtension", true);
     }
 
     @Test
@@ -120,6 +129,28 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
 
         assertTrue(db().query(new ExtensionPlayerDataQuery(playerUUID)).isEmpty());
         assertTrue(db().query(new ExtensionServerDataQuery(serverUUID())).isEmpty());
+    }
+
+    @Test
+    default void removeOldExtensionDataCleansGroupGraphs() {
+        ExtensionSvc extensionService = extensionService();
+        GroupValuesExtension extension = new GroupValuesExtension();
+        String graphTableName = ExtensionGraphMetadataTable.getTableName("GroupValuesExtension", "groupGraph");
+        ExtensionSettings extensionSettings = config().getExtensionSettings();
+        extensionSettings.setEnabled("GroupValuesExtension", true);
+
+        try {
+            extensionService.register(extension);
+            Awaitility.await().atMost(5, TimeUnit.SECONDS)
+                    .until(() -> db().query(ExtensionGraphQueries.findGraphTableNames(TableType.GROUP)).contains(graphTableName));
+
+            extensionSettings.setEnabled("GroupValuesExtension", false);
+            db().executeTransaction(new RemoveOldExtensionsTransaction(extensionService.getExtensionMetadataStorage(), extensionSettings, TimeUnit.DAYS.toMillis(1), serverUUID())).join();
+
+            assertFalse(db().query(ExtensionGraphQueries.findGraphTableNames(TableType.GROUP)).contains(graphTableName));
+        } finally {
+            extensionService.unregister(extension);
+        }
     }
 
     @Test
@@ -207,6 +238,122 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
     }
 
     @Test
+    default void extensionGroupValuesAreStoredForDistinctMemberships() {
+        db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis, TestConstants.PLAYER_ONE_NAME));
+
+        ExtensionSvc extensionService = extensionService();
+        extensionService.register(new GroupValuesExtension());
+        extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
+        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+
+        assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension")));
+        assertTrue(db().query(new ExtensionGroupNamesQuery(ServerUUID.randomUUID(), "GroupValuesExtension")).isEmpty());
+        assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery()));
+
+        ExtensionData membershipData = db().query(new ExtensionServerDataQuery(serverUUID())).stream()
+                .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
+                .findFirst()
+                .orElseThrow(AssertionError::new);
+        assertTrue(membershipData.getTabs().stream().allMatch(tab -> tab.getTableData().isEmpty()));
+        assertEquals(1, membershipData.getTabs().stream().mapToInt(tab -> tab.getGroupsData().size()).sum());
+        ExtensionDataDto membershipDto = new ExtensionDataDto(membershipData);
+        assertTrue(membershipDto.tabs().stream().allMatch(tab -> tab.tableData().isEmpty()));
+        assertEquals(1, membershipDto.tabs().stream().mapToInt(tab -> tab.groupsData().size()).sum());
+
+        ExtensionData alphaData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha")).stream()
+                .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
+                .findFirst()
+                .orElseThrow(AssertionError::new);
+        ExtensionTabData alphaTab = alphaData.getTabs().get(0);
+        assertEquals("planExtensionGroupPlayerCount", alphaTab.getValueOrder().get(0));
+        assertEquals(1L, alphaTab.getNumber("planExtensionGroupPlayerCount").orElseThrow().getRawValue());
+        var alphaUserIds = db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha")));
+        assertEquals(1, alphaUserIds);
+        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"))));
+        OptionalAssert.equals("alpha", alphaTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
+        OptionalAssert.equals("5", alphaTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
+        assertEquals(1, alphaTab.getTableData().size());
+        assertEquals(1, alphaTab.getStatisticsData().size());
+        assertEquals(1, alphaTab.getFlagsData().size());
+        assertEquals("alpha", alphaTab.getTableData().get(0).getTable().getRows().get(0)[0]);
+        assertEquals("5", alphaTab.getTableData().get(0).getTable().getRows().get(0)[1]);
+        assertEquals(Map.of("group_length", 5L), alphaTab.getStatisticsData().get(0).getStatistics().getValueByKey());
+        assertEquals(Map.of("is_alpha", true), alphaTab.getFlagsData().get(0).flags().getValueByKey());
+
+        ExtensionData betaData = db().query(new ExtensionGroupDataQuery(serverUUID(), "beta")).stream()
+                .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
+                .findFirst()
+                .orElseThrow(AssertionError::new);
+        ExtensionTabData betaTab = betaData.getTabs().get(0);
+        OptionalAssert.equals("beta", betaTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
+        OptionalAssert.equals("4", betaTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
+        assertEquals("beta", betaTab.getTableData().get(0).getTable().getRows().get(0)[0]);
+        assertEquals("4", betaTab.getTableData().get(0).getTable().getRows().get(0)[1]);
+        assertEquals(Map.of("group_length", 4L), betaTab.getStatisticsData().get(0).getStatistics().getValueByKey());
+        assertEquals(Map.of("is_alpha", false), betaTab.getFlagsData().get(0).flags().getValueByKey());
+        assertTrue(db().query(new ExtensionGroupDataQuery(ServerUUID.randomUUID(), "alpha")).isEmpty());
+    }
+
+    @Test
+    default void groupValuesAndGraphsAreGatheredOnlyForTheirOwningPlugin() {
+        db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis, TestConstants.PLAYER_ONE_NAME));
+
+        ExtensionSvc extensionService = extensionService();
+        GroupValuesExtension firstExtension = new GroupValuesExtension();
+        OtherGroupValuesExtension secondExtension = new OtherGroupValuesExtension();
+        extensionService.register(firstExtension);
+        extensionService.register(secondExtension);
+        extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
+        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+
+        assertEquals(Set.of("alpha", "beta"), firstExtension.getGroupNamesReceived());
+        assertEquals(Set.of("gamma"), secondExtension.getGroupNamesReceived());
+
+        Awaitility.await().atMost(2, TimeUnit.SECONDS).until(() -> {
+            Map<String, Set<GroupGraphSampler>> samplers = extensionService.getGraphSamplers().getActiveGroupGraphSamplers();
+            return samplers.containsKey("GroupValuesExtension") && samplers.containsKey("OtherGroupValuesExtension");
+        });
+        extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get("GroupValuesExtension").forEach(GroupGraphSampler::run);
+        extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get("OtherGroupValuesExtension").forEach(GroupGraphSampler::run);
+
+        assertEquals(Set.of("alpha", "beta"), firstExtension.getGraphGroupNamesReceived());
+        assertEquals(Set.of("gamma"), secondExtension.getGraphGroupNamesReceived());
+    }
+
+    @Test
+    default void extensionGroupGraphPointsAreStoredForDistinctMemberships() {
+        db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis, TestConstants.PLAYER_ONE_NAME));
+
+        ExtensionSvc extensionService = extensionService();
+        extensionService.register(new GroupValuesExtension());
+        extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
+        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+        Awaitility.await()
+                .atMost(2, TimeUnit.SECONDS)
+                .until(() -> extensionService.getGraphSamplers().getActiveGroupGraphSamplers().containsKey("GroupValuesExtension"));
+        extensionService.getGraphSamplers().getActiveGroupGraphSamplers().values().stream()
+                .flatMap(Set::stream)
+                .forEach(GroupGraphSampler::run);
+
+        String tableName = ExtensionGraphMetadataTable.getTableName("GroupValuesExtension", "groupGraph");
+        String sql = "SELECT group_name, value_1 FROM " + tableName + " WHERE server_id=" + ServerTable.SELECT_SERVER_ID;
+        Awaitility.await()
+                .atMost(2, TimeUnit.SECONDS)
+                .until(() -> db().getTransactionQueueSize() == 0 && db().queryList(sql, row -> row.getString("group_name"), serverUUID()).size() == 2);
+
+        Set<String> graphPoints = Set.copyOf(db().queryList(sql,
+                row -> row.getString("group_name") + ":" + row.getDouble("value_1"), serverUUID()));
+        assertEquals(Set.of("alpha:5.0", "beta:4.0"), graphPoints);
+        assertTrue(db().queryList(sql, row -> row.getString("group_name"), ServerUUID.randomUUID()).isEmpty());
+
+        String graphTableName = ExtensionGraphMetadataTable.getTableName("GroupValuesExtension", "groupGraph");
+        ExtensionGraphDto alphaGraph = db().query(new ExtensionServerGraphQuery(serverUUID(), graphTableName, "alpha")).orElseThrow();
+        assertEquals(1, alphaGraph.dataPoints().size());
+        assertEquals(5.0, alphaGraph.dataPoints().get(0)[1].doubleValue());
+        assertTrue(db().query(new ExtensionServerGraphQuery(serverUUID(), graphTableName, "unknown")).orElseThrow().dataPoints().isEmpty());
+    }
+
+    @Test
     default void extensionServerAggregateQueriesWork() {
         ExtensionSvc extensionService = extensionService();
 
@@ -228,13 +375,13 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         OptionalAssert.equals("5", tabData.getNumber("value_avg").map(data -> data.getFormattedValue(Objects::toString)));
         OptionalAssert.equals("5", tabData.getNumber("value_total").map(data -> data.getFormattedValue(Objects::toString)));
 
-        List<ExtensionTableData> tableData = tabData.getTableData();
-        assertEquals(1, tableData.size());
+        List<ExtensionTableData> groupsData = tabData.getGroupsData();
+        assertEquals(1, groupsData.size());
         Table expected = Table.builder()
                 .columnOne("a group", Icon.called("user-group").build())
                 .columnTwo("Players", Icon.called("user").build())
                 .addRow("Group", 1).build();
-        Table result = tableData.get(0).getTable();
+        Table result = groupsData.get(0).getTable();
         assertEquals(expected, result);
     }
 

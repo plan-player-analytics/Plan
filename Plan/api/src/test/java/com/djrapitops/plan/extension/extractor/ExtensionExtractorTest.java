@@ -668,7 +668,7 @@ class ExtensionExtractorTest {
     }
 
     @Test
-    void flagsProviderDoesNotSupportGroupParameter() {
+    void flagsProviderSupportsGroupParameter() {
         @PluginInfo(name = "Extension")
         class Extension implements DataExtension {
             @FlagsProvider(text = "Flags")
@@ -678,6 +678,7 @@ class ExtensionExtractorTest {
         }
 
         ExtensionExtractor underTest = new ExtensionExtractor(new Extension());
-        assertThrows(IllegalArgumentException.class, underTest::validateAnnotations);
+        underTest.validateAnnotations();
+        assertEquals(1, underTest.getMethods().get(ExtensionMethod.ParameterType.GROUP).getFlagsProviders().size());
     }
 }

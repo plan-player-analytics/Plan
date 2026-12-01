@@ -12,9 +12,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import styles from './ExtensionTable.module.scss';
 
-type Props = { table: ExtensionTableData };
+type Props = {
+    table: ExtensionTableData;
+    onFirstColumnClick?: (value: string) => void;
+};
 
-const ExtensionDataTable = ({ table }: Props) => {
+const ExtensionDataTable = ({ table, onFirstColumnClick }: Props) => {
     const { t } = useTranslation();
 
     const [id] = useState(
@@ -62,7 +65,20 @@ const ExtensionDataTable = ({ table }: Props) => {
             const dataRow: { [key: string]: string | ReactNode } = {};
             row.forEach((cell, j) => {
                 dataRow[`col${j}Value`] = cell.value || cell;
-                dataRow[`col${j}Display`] = mapToCell(cell);
+                const display = mapToCell(cell);
+                dataRow[`col${j}Display`] =
+                    j === 0 && onFirstColumnClick ? (
+                        <button
+                            type='button'
+                            className='btn btn-link p-0 text-start'
+                            onClick={() =>
+                                onFirstColumnClick(String(cell.value ?? ''))
+                            }>
+                            {display}
+                        </button>
+                    ) : (
+                        display
+                    );
             });
             return dataRow;
         }),
@@ -95,8 +111,13 @@ const ExtensionDataTable = ({ table }: Props) => {
     );
 };
 
-const ExtensionTable = ({ table }: Props) => {
-    return <ExtensionDataTable table={table} />;
+const ExtensionTable = ({ table, onFirstColumnClick }: Props) => {
+    return (
+        <ExtensionDataTable
+            table={table}
+            onFirstColumnClick={onFirstColumnClick}
+        />
+    );
 };
 
 export default ExtensionTable;

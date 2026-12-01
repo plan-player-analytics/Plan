@@ -33,7 +33,9 @@ import com.djrapitops.plan.extension.implementation.builder.ExtValueBuilder;
 import com.djrapitops.plan.extension.implementation.providers.MethodWrapper;
 import com.djrapitops.plan.extension.implementation.providers.Parameters;
 import com.djrapitops.plan.extension.implementation.providers.ProviderIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.extension.implementation.storage.transactions.providers.StoreGraphPointProviderTransaction;
+import com.djrapitops.plan.extension.implementation.storage.transactions.results.StoreGroupGraphPoints;
 import com.djrapitops.plan.extension.implementation.storage.transactions.results.StorePlayerGraphPoints;
 import com.djrapitops.plan.extension.implementation.storage.transactions.results.StoreServerGraphPoints;
 import com.djrapitops.plan.identification.ServerInfo;
@@ -69,8 +71,10 @@ public class GraphSamplers {
 
     private final List<GraphSource<PlayerGraphDataSource>> playerGraphSources = new ArrayList<>();
     private final List<GraphSource<ServerGraphDataSource>> serverGraphSources = new ArrayList<>();
+    private final List<GraphSource<GroupGraphDataSource>> groupGraphSources = new ArrayList<>();
     private final Map<UUID, Set<PlayerGraphSampler>> activePlayerGraphSamplers = new ConcurrentHashMap<>();
     private final Map<String, Set<ServerGraphSampler>> activeServerGraphSamplers = new ConcurrentHashMap<>();
+    private final Map<String, Set<GroupGraphSampler>> activeGroupGraphSamplers = new ConcurrentHashMap<>();
 
     private final Set<ProviderIdentifier> disabledGraphHistoryIdentifiers = new HashSet<>();
 
@@ -110,6 +114,7 @@ public class GraphSamplers {
                 .collect(Collectors.groupingBy(ExtensionMethod::getReturnType));
         registerServerProvidersAndSamplers(extension, byReturnType.get(ServerGraphDataSource.class));
         registerPlayerProviders(extension, byReturnType.get(PlayerGraphDataSource.class));
+        registerGroupProvidersAndSamplers(extension, byReturnType.get(GroupGraphDataSource.class));
     }
 
     private void registerPlayerProviders(ExtensionWrapper extension, List<ExtensionMethod> graphPointProviders) {
@@ -190,6 +195,42 @@ public class GraphSamplers {
         }
     }
 
+    private void registerGroupProvidersAndSamplers(ExtensionWrapper extension, List<ExtensionMethod> graphPointProviders) {
+        if (graphPointProviders == null || graphPointProviders.isEmpty()) return;
+        Parameters parameters = Parameters.server(serverInfo.getServerUUID());
+        for (ExtensionMethod provider : graphPointProviders) {
+            ProviderIdentifier providerIdentifier = new ProviderIdentifier(serverInfo.getServerUUID(), extension.getPluginName(), provider.getMethodName());
+            try {
+                var groupGraphDataSource = new MethodWrapper<>(provider.getMethod(), GroupGraphDataSource.class)
+                        .callMethod(extension.getExtension(), parameters);
+                if (groupGraphDataSource == null) continue;
+                List<SeriesMetadata> seriesMetadata = wrapException(groupGraphDataSource::getSeriesMetadata, providerIdentifier);
+                storeGraphMetadata(extension, provider, seriesMetadata, TableType.GROUP);
+                var graphSource = new GraphSource<>(extension, provider, groupGraphDataSource,
+                        new AtomicInteger(seriesMetadata != null ? seriesMetadata.size() : 1),
+                        () -> storeGraphMetadata(extension, provider, groupGraphDataSource.getSeriesMetadata(), TableType.GROUP));
+                groupGraphSources.add(graphSource);
+
+                GroupGraphSampler sampler = new GroupGraphSampler(
+                        groupGraphDataSource,
+                        provider.getExistingAnnotation(GraphProvider.class),
+                        dbSystem,
+                        providerIdentifier,
+                        errorLogger,
+                        graphSource.refreshMetadata()
+                );
+                activeGroupGraphSamplers.computeIfAbsent(extension.getPluginName(), u -> Collections.newSetFromMap(new ConcurrentHashMap<>()))
+                        .add(sampler);
+                sampler.register(runnableFactory);
+            } catch (DataExtensionMethodCallException e) {
+                errorLogger.warn(e, ErrorContext.builder()
+                        .related(providerIdentifier)
+                        .whatToDo(getPrefix(providerIdentifier) + " ran into error and was not registered.")
+                        .build());
+            }
+        }
+    }
+
     private void storeGraphMetadata(ExtensionWrapper extension, ExtensionMethod provider, @Nullable List<SeriesMetadata> seriesMetadata, TableType tableType) {
         GraphProvider annotation = provider.getExistingAnnotation(GraphProvider.class);
         ValueBuilder valueBuilder = extension.getExtension().valueBuilder(annotation.displayName())
@@ -243,6 +284,11 @@ public class GraphSamplers {
                     gatherServerHistory(graphSource);
                 }
             }
+            for (var graphSource : groupGraphSources) {
+                if (shouldGatherEvent(event, graphSource.extension().getCallEvents())) {
+                    gatherGroupHistory(graphSource);
+                }
+            }
         }).runTaskLaterAsynchronously(15, TimeUnit.SECONDS);
     }
 
@@ -272,6 +318,48 @@ public class GraphSamplers {
             }
 
             dbSystem.getDatabase().executeTransaction(new StoreServerGraphPoints(historyStrategy, maxColumns, pointHistory, providerIdentifier));
+        } catch (NotReadyException | UnsupportedOperationException ignored) {
+            // Data or API not available to make the call, no-op.
+        } catch (Exception | IllegalAccessError | NoClassDefFoundError | NoSuchFieldError |
+                 NoSuchMethodError e) {
+            disabledGraphHistoryIdentifiers.add(providerIdentifier);
+            errorLogger.warn(e, ErrorContext.builder()
+                    .related(providerIdentifier)
+                    .whatToDo(getPrefix(providerIdentifier) + " point history method ran into error and was disabled.")
+                    .build());
+        }
+    }
+
+    private void gatherGroupHistory(GraphSource<GroupGraphDataSource> graphSource) {
+        var extension = graphSource.extension();
+        var provider = graphSource.method();
+        var providerIdentifier = new ProviderIdentifier(serverInfo.getServerUUID(), extension.getPluginName(), provider.getMethodName());
+
+        if (disabledGraphHistoryIdentifiers.contains(providerIdentifier)) return;
+
+        HistoryStrategy historyStrategy = provider.getAnnotationOrNull(GraphProvider.class).strategy();
+        if (historyStrategy == HistoryStrategy.NO_HISTORY) return;
+
+        try {
+            Set<String> groupNames = dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(
+                    serverInfo.getServerUUID(), extension.getPluginName()));
+            for (String groupName : groupNames) {
+                List<DataPoint> pointHistory = graphSource.dataSource().getPointHistory(System.currentTimeMillis(), groupName);
+                if (pointHistory == null || pointHistory.isEmpty()) continue;
+
+                int maxColumns = pointHistory.stream()
+                        .filter(Objects::nonNull)
+                        .filter(point -> !point.getValues().isEmpty())
+                        .mapToInt(point -> point.getValues().size()).max()
+                        .orElse(1);
+                int lastSeenColumns = graphSource.lastSeenColumnCount().get();
+                if (maxColumns > lastSeenColumns) {
+                    graphSource.refreshMetadata().run();
+                    graphSource.lastSeenColumnCount().set(maxColumns);
+                }
+
+                dbSystem.getDatabase().executeTransaction(new StoreGroupGraphPoints(historyStrategy, maxColumns, pointHistory, groupName, providerIdentifier));
+            }
         } catch (NotReadyException | UnsupportedOperationException ignored) {
             // Data or API not available to make the call, no-op.
         } catch (Exception | IllegalAccessError | NoClassDefFoundError | NoSuchFieldError |
@@ -350,6 +438,12 @@ public class GraphSamplers {
         activeServerGraphSamplers.remove(pluginName);
         serverGraphSources.removeIf(source -> pluginName.equals(source.extension().getPluginName()));
 
+        Set<GroupGraphSampler> groupGraphSamplers = activeGroupGraphSamplers.remove(pluginName);
+        if (groupGraphSamplers != null) {
+            groupGraphSamplers.forEach(GroupGraphSampler::cancel);
+        }
+        groupGraphSources.removeIf(source -> pluginName.equals(source.extension().getPluginName()));
+
         activePlayerGraphSamplers.values().forEach(
                 samplers -> {
                     List<PlayerGraphSampler> toRemove = samplers.stream()
@@ -364,5 +458,9 @@ public class GraphSamplers {
 
     public Map<String, Set<ServerGraphSampler>> getActiveServerGraphSamplers() {
         return activeServerGraphSamplers;
+    }
+
+    public Map<String, Set<GroupGraphSampler>> getActiveGroupGraphSamplers() {
+        return activeGroupGraphSamplers;
     }
 }

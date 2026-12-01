@@ -78,6 +78,13 @@ public class AsyncJSONResolverService {
         return getStoredOrCreateJSON(newerThanTimestamp, identifier, jsonCreator);
     }
 
+    public <T> JSONStorage.StoredJSON resolve(
+            Optional<Long> newerThanTimestamp, DataID dataID, ServerUUID serverUUID, String keySuffix, Supplier<T> jsonCreator
+    ) {
+        String identifier = dataID.of(serverUUID) + "_" + keySuffix;
+        return getStoredOrCreateJSON(newerThanTimestamp, identifier, jsonCreator);
+    }
+
 
     public <T> JSONStorage.StoredJSON resolve(
             Optional<Long> newerThanTimestamp, DataID dataID, Supplier<T> jsonCreator

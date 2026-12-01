@@ -28,6 +28,7 @@ import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.storage.database.SQLDB;
 import com.djrapitops.plan.storage.database.queries.Query;
 import com.djrapitops.plan.storage.database.queries.QueryStatement;
+import com.djrapitops.plan.storage.database.sql.tables.ServerTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.*;
 
 import java.sql.PreparedStatement;
@@ -55,9 +56,15 @@ import static com.djrapitops.plan.storage.database.sql.building.Sql.*;
 public class ExtensionServerTablesQuery implements Query<Map<Integer, ExtensionData.Builder>> {
 
     private final ServerUUID serverUUID;
+    private final String groupName;
 
     public ExtensionServerTablesQuery(ServerUUID serverUUID) {
+        this(serverUUID, null);
+    }
+
+    public ExtensionServerTablesQuery(ServerUUID serverUUID, String groupName) {
         this.serverUUID = serverUUID;
+        this.groupName = groupName;
     }
 
     @Override
@@ -68,22 +75,35 @@ public class ExtensionServerTablesQuery implements Query<Map<Integer, ExtensionD
     }
 
     private Query<QueriedTables> tableValues(QueriedTables tables) {
+        String tableIdColumn = groupName == null ? ExtensionServerTableValueTable.TABLE_ID : ExtensionGroupTableValueTable.TABLE_ID;
+        String serverFilter = groupName == null
+                ? "v." + ExtensionServerTableValueTable.SERVER_UUID + "=?"
+                : "v." + ExtensionGroupTableValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID;
+        String value1Column = groupName == null ? ExtensionServerTableValueTable.VALUE_1 : ExtensionGroupTableValueTable.VALUE_1;
+        String value2Column = groupName == null ? ExtensionServerTableValueTable.VALUE_2 : ExtensionGroupTableValueTable.VALUE_2;
+        String value3Column = groupName == null ? ExtensionServerTableValueTable.VALUE_3 : ExtensionGroupTableValueTable.VALUE_3;
+        String value4Column = groupName == null ? ExtensionServerTableValueTable.VALUE_4 : ExtensionGroupTableValueTable.VALUE_4;
+        String value5Column = groupName == null ? ExtensionServerTableValueTable.VALUE_5 : ExtensionGroupTableValueTable.VALUE_5;
         String selectTableValues = SELECT +
-                ExtensionTableProviderTable.PLUGIN_ID + ',' +
-                ExtensionServerTableValueTable.TABLE_ID + ',' +
-                ExtensionServerTableValueTable.VALUE_1 + ',' +
-                ExtensionServerTableValueTable.VALUE_2 + ',' +
-                ExtensionServerTableValueTable.VALUE_3 + ',' +
-                ExtensionServerTableValueTable.VALUE_4 + ',' +
-                ExtensionServerTableValueTable.VALUE_5 +
-                FROM + ExtensionServerTableValueTable.TABLE_NAME +
-                INNER_JOIN + ExtensionTableProviderTable.TABLE_NAME + " on " + ExtensionTableProviderTable.TABLE_NAME + '.' + ExtensionTableProviderTable.ID + '=' + ExtensionServerTableValueTable.TABLE_NAME + '.' + ExtensionServerTableValueTable.TABLE_ID +
-                WHERE + ExtensionServerTableValueTable.SERVER_UUID + "=?";
+                "p." + ExtensionTableProviderTable.PLUGIN_ID + ',' +
+                "v." + tableIdColumn + ',' +
+                "v." + value1Column + " as col_1_value," +
+                "v." + value2Column + " as col_2_value," +
+                "v." + value3Column + " as col_3_value," +
+                "v." + value4Column + " as col_4_value," +
+                "v." + value5Column + " as col_5_value" +
+                FROM + (groupName == null ? ExtensionServerTableValueTable.TABLE_NAME : ExtensionGroupTableValueTable.TABLE_NAME) + " v" +
+                INNER_JOIN + ExtensionTableProviderTable.TABLE_NAME + " p on p." + ExtensionTableProviderTable.ID + "=v." + tableIdColumn +
+                WHERE + serverFilter +
+                (groupName == null ? "" : AND + "v." + ExtensionGroupTableValueTable.GROUP_NAME + "=?");
 
         return new QueryStatement<>(selectTableValues, 10000) {
             @Override
             public void prepare(PreparedStatement statement) throws SQLException {
                 statement.setString(1, serverUUID.toString());
+                if (groupName != null) {
+                    statement.setString(2, groupName);
+                }
             }
 
             @Override
@@ -160,7 +180,7 @@ public class ExtensionServerTablesQuery implements Query<Map<Integer, ExtensionD
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i5 on i5." + ExtensionIconTable.ID + "=p1." + ExtensionTableProviderTable.ICON_5_ID +
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i6 on i6." + ExtensionIconTable.ID + "=t1." + ExtensionTabTable.ICON_ID +
                 WHERE + "p2." + ExtensionPluginTable.SERVER_UUID + "=?" +
-                AND + "p1." + ExtensionTableProviderTable.VALUES_FOR + '=' + ExtensionTableProviderTable.VALUES_FOR_SERVER;
+                AND + "p1." + ExtensionTableProviderTable.VALUES_FOR + '=' + (groupName == null ? ExtensionTableProviderTable.VALUES_FOR_SERVER : ExtensionTableProviderTable.VALUES_FOR_GROUP);
 
         return new QueryStatement<>(selectTables, 100) {
             @Override

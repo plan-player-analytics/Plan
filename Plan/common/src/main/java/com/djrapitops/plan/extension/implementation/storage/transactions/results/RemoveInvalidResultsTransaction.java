@@ -50,13 +50,16 @@ public class RemoveInvalidResultsTransaction extends ThrowawayTransaction {
         for (String invalidatedMethod : invalidatedMethods) {
             execute(deleteInvalidPlayerMethodResults(invalidatedMethod));
             execute(deleteInvalidServerMethodResults(invalidatedMethod));
+            execute(deleteInvalidGroupResults(invalidatedMethod));
             execute(deleteInvalidPlayerFlagResults(invalidatedMethod));
             execute(deleteInvalidServerFlagResults(invalidatedMethod));
+            execute(deleteInvalidGroupFlagResults(invalidatedMethod));
             execute(deleteInvalidFlags(invalidatedMethod));
             execute(deleteInvalidMethodProvider(invalidatedMethod));
 
             execute(deleteInvalidPlayerTableResults(invalidatedMethod));
             execute(deleteInvalidServerTableResults(invalidatedMethod));
+            execute(deleteInvalidGroupTableResults(invalidatedMethod));
             execute(deleteInvalidTableProvider(invalidatedMethod));
         }
     }
@@ -83,6 +86,17 @@ public class RemoveInvalidResultsTransaction extends ThrowawayTransaction {
         };
     }
 
+    private Executable deleteInvalidGroupResults(String invalidMethod) {
+        String sql = DELETE_FROM + ExtensionGroupValueTable.TABLE_NAME +
+                WHERE + ExtensionGroupValueTable.PROVIDER_ID + "=" + ExtensionProviderTable.STATEMENT_SELECT_PROVIDER_ID;
+        return new ExecStatement(sql) {
+            @Override
+            public void prepare(PreparedStatement statement) throws SQLException {
+                ExtensionProviderTable.set3PluginValuesToStatement(statement, 1, invalidMethod, pluginName, serverUUID);
+            }
+        };
+    }
+
     private Executable deleteInvalidPlayerFlagResults(String invalidMethod) {
         String sql = DELETE_FROM + ExtensionFlagPlayerValueTable.TABLE_NAME +
                 WHERE + ExtensionFlagPlayerValueTable.FLAG_ID + " IN (" + SELECT + ExtensionFlagTable.ID +
@@ -99,6 +113,19 @@ public class RemoveInvalidResultsTransaction extends ThrowawayTransaction {
     private Executable deleteInvalidServerFlagResults(String invalidMethod) {
         String sql = DELETE_FROM + ExtensionFlagServerValueTable.TABLE_NAME +
                 WHERE + ExtensionFlagServerValueTable.FLAG_ID + " IN (" + SELECT + ExtensionFlagTable.ID +
+                FROM + ExtensionFlagTable.TABLE_NAME +
+                WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + ExtensionProviderTable.STATEMENT_SELECT_PROVIDER_ID + ')';
+        return new ExecStatement(sql) {
+            @Override
+            public void prepare(PreparedStatement statement) throws SQLException {
+                ExtensionProviderTable.set3PluginValuesToStatement(statement, 1, invalidMethod, pluginName, serverUUID);
+            }
+        };
+    }
+
+    private Executable deleteInvalidGroupFlagResults(String invalidMethod) {
+        String sql = DELETE_FROM + ExtensionFlagGroupValueTable.TABLE_NAME +
+                WHERE + ExtensionFlagGroupValueTable.FLAG_ID + " IN (" + SELECT + ExtensionFlagTable.ID +
                 FROM + ExtensionFlagTable.TABLE_NAME +
                 WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + ExtensionProviderTable.STATEMENT_SELECT_PROVIDER_ID + ')';
         return new ExecStatement(sql) {
@@ -134,6 +161,17 @@ public class RemoveInvalidResultsTransaction extends ThrowawayTransaction {
     private Executable deleteInvalidServerTableResults(String invalidMethod) {
         String sql = DELETE_FROM + ExtensionServerTableValueTable.TABLE_NAME +
                 WHERE + ExtensionServerTableValueTable.TABLE_ID + "=" + ExtensionTableProviderTable.STATEMENT_SELECT_TABLE_ID;
+        return new ExecStatement(sql) {
+            @Override
+            public void prepare(PreparedStatement statement) throws SQLException {
+                ExtensionTableProviderTable.set3PluginValuesToStatement(statement, 1, invalidMethod, pluginName, serverUUID);
+            }
+        };
+    }
+
+    private Executable deleteInvalidGroupTableResults(String invalidMethod) {
+        String sql = DELETE_FROM + ExtensionGroupTableValueTable.TABLE_NAME +
+                WHERE + ExtensionGroupTableValueTable.TABLE_ID + "=" + ExtensionTableProviderTable.STATEMENT_SELECT_TABLE_ID;
         return new ExecStatement(sql) {
             @Override
             public void prepare(PreparedStatement statement) throws SQLException {

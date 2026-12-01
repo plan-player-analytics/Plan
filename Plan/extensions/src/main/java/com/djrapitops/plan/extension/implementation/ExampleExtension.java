@@ -17,11 +17,17 @@
 package com.djrapitops.plan.extension.implementation;
 
 import com.djrapitops.plan.extension.DataExtension;
-import com.djrapitops.plan.extension.annotation.FlagsProvider;
-import com.djrapitops.plan.extension.annotation.PluginInfo;
+import com.djrapitops.plan.extension.Group;
+import com.djrapitops.plan.extension.annotation.*;
+import com.djrapitops.plan.extension.graph.*;
 import com.djrapitops.plan.extension.icon.Color;
+import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.extension.statistic.Flags;
+import com.djrapitops.plan.extension.statistic.Statistics;
+import com.djrapitops.plan.extension.table.Table;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -44,5 +50,54 @@ public class ExampleExtension implements DataExtension {
                 .put("Works", true)
                 .put("Failing", false)
                 .put("All good", null);
+    }
+
+    @GroupProvider(text = "groups")
+    public String[] groups(UUID playerUUID) {
+        return new String[]{"Example group"};
+    }
+
+    @StringProvider(text = "group name")
+    public String groupName(Group group) {
+        return group.getGroupName();
+    }
+
+    @NumberProvider(text = "group name length")
+    public long groupNameLength(Group group) {
+        return group.getGroupName().length();
+    }
+
+    @TableProvider
+    public Table groupTable(Group group) {
+        return Table.builder()
+                .columnOne("Group", Icon.called("users").build())
+                .columnTwo("Length", Icon.called("ruler").build())
+                .addRow(group.getGroupName(), group.getGroupName().length())
+                .build();
+    }
+
+    @StatisticsProvider
+    public Statistics groupStatistics(Group group) {
+        return Statistics.create().put("group_length", (long) group.getGroupName().length());
+    }
+
+    @FlagsProvider(text = "Group flags")
+    public Flags groupFlags(Group group) {
+        return Flags.create().put("is_alpha", "alpha".equals(group.getGroupName()));
+    }
+
+    @GraphProvider(displayName = "Group graph", strategy = HistoryStrategy.ONLY_APPEND_MISSING)
+    public GroupGraphDataSource groupGraph() {
+        return new GroupGraphDataSource() {
+            @Override
+            public Optional<DataPoint> getPoint(long currentTimestamp, String groupName) {
+                return Optional.of(new DataPoint(currentTimestamp, groupName.length()));
+            }
+
+            @Override
+            public List<SeriesMetadata> getSeriesMetadata() {
+                return List.of(new SeriesMetadata("group length", "", GraphFormatType.NONE, "#222"));
+            }
+        };
     }
 }

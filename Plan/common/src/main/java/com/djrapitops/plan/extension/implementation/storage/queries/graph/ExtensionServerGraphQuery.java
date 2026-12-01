@@ -38,17 +38,24 @@ import java.util.stream.IntStream;
 public class ExtensionServerGraphQuery implements Query<Optional<ExtensionGraphDto>> {
 
     private final ServerUUID serverUUID;
+    private final String groupName;
     @Untrusted
     private final String graphTableName;
 
     public ExtensionServerGraphQuery(ServerUUID serverUUID, @Untrusted String graphTableName) {
+        this(serverUUID, graphTableName, null);
+    }
+
+    public ExtensionServerGraphQuery(ServerUUID serverUUID, @Untrusted String graphTableName, String groupName) {
         this.serverUUID = serverUUID;
         this.graphTableName = graphTableName;
+        this.groupName = groupName;
     }
 
     @Override
     public Optional<ExtensionGraphDto> executeQuery(SQLDB db) {
-        Optional<ExtensionGraphDto> metadata = db.query(ExtensionGraphQueries.getGraphMetadata(graphTableName, TableType.SERVER, serverUUID));
+        TableType tableType = groupName == null ? TableType.SERVER : TableType.GROUP;
+        Optional<ExtensionGraphDto> metadata = db.query(ExtensionGraphQueries.getGraphMetadata(graphTableName, tableType, serverUUID));
         if (metadata.isEmpty()) {
             return Optional.empty();
         }
@@ -89,8 +96,8 @@ public class ExtensionServerGraphQuery implements Query<Optional<ExtensionGraphD
 
     private void addValues(SQLDB db, ExtensionGraphDto extensionGraphDto) {
         extensionGraphDto.dataPoints().addAll(db.queryList(ExtensionGraphMetadataTable.selectFromGraphTableSql(
-                        extensionGraphDto.graphTableName(), TableType.SERVER),
-                row -> extractDataPoint(row, extensionGraphDto), serverUUID));
+                        extensionGraphDto.graphTableName(), groupName == null ? TableType.SERVER : TableType.GROUP, groupName),
+                row -> extractDataPoint(row, extensionGraphDto), groupName == null ? new Object[]{serverUUID} : new Object[]{serverUUID, groupName}));
     }
 
     private Number[] extractDataPoint(ResultSet row, ExtensionGraphDto extensionGraphDto) throws SQLException {
