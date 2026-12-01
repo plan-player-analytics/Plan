@@ -57,7 +57,7 @@ public class ExtensionGroupDataQuery extends ExtensionDataQuery {
                                 PLAYER_COUNT_NAME,
                                 "Players",
                                 null,
-                                TabInformation.defaultIcon(),
+                                new Icon(Family.SOLID, "users", Color.NONE),
                                 Integer.MAX_VALUE
                         ),
                         FormatType.NONE,
