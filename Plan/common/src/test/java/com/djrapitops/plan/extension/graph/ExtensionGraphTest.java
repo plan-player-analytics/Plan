@@ -22,9 +22,12 @@ import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.ExtensionSvc;
 import com.djrapitops.plan.extension.NotReadyException;
 import com.djrapitops.plan.extension.implementation.providers.gathering.ExtensionMetadataStorage;
+import com.djrapitops.plan.extension.implementation.providers.gathering.GroupGraphSampler;
 import com.djrapitops.plan.extension.implementation.providers.gathering.ServerGraphSampler;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionPlayerDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionServerDataQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.PlanConfig;
@@ -287,11 +290,14 @@ class ExtensionGraphTest {
         // Remove data
         config.getExtensionSettings().setEnabled("PlayerGraphExtension", false);
         config.getExtensionSettings().setEnabled("ServerGraphExtension", false);
+        config.getExtensionSettings().setEnabled("GroupValuesExtension", false);
         database.executeTransaction(new RemoveOldExtensionsTransaction(new ExtensionMetadataStorage(dbSystem),
                         config.getExtensionSettings(), -TimeUnit.MINUTES.toMillis(60), serverUUID))
                 .join();
         assertEquals(Map.of(), database.query(new ExtensionPlayerDataQuery(TestConstants.PLAYER_ONE_UUID)));
         assertEquals(List.of(), database.query(new ExtensionServerDataQuery(serverUUID)));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "alpha")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "beta")));
         // Clear caches
         extensionService.getGraphSamplers().enableDisabled();
         asyncJSONResolverService.clearCache();
@@ -325,6 +331,59 @@ class ExtensionGraphTest {
             SeleniumExtension.waitForElementToBeVisible(By.id("player-plugin-data"), driver);
             assertAll(
                     () -> assertDoesNotThrow(() -> driver.findElement(By.id(element)), () -> "Did not see #" + element + " at " + address),
+                    () -> assertNoLogs(driver, address)
+            );
+        } finally {
+            extensionService.unregister(graphExtension);
+        }
+    }
+
+    @DisplayName("Group extension graph functionality")
+    @Test
+    void groupGraphVisible(PlanConfig config, ServerUUID serverUUID, ExtensionSvc extensionService, ChromeDriver driver, Database database) {
+        TestExtensions.GroupValuesExtension graphExtension = new TestExtensions.GroupValuesExtension();
+        String groupName = "alpha";
+        String graphName = "plan_extension_graph_groupvaluesextension_groupgraph";
+        try {
+            config.getExtensionSettings().setEnabled("GroupValuesExtension", true);
+            assertDoesNotThrow(() -> extensionService.register(graphExtension));
+            // Player join registers the group and gathers its extension data
+            assertDoesNotThrow(() -> extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.PLAYER_JOIN));
+            assertDoesNotThrow(() -> extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.PLAYER_LEAVE));
+
+            Awaitility.await()
+                    .atMost(2, TimeUnit.SECONDS)
+                    .until(() -> database.getTransactionQueueSize() == 0
+                            && database.query(new ExtensionGroupDataQuery(serverUUID, groupName, graphExtension.getPluginName()))
+                            .stream()
+                            .anyMatch(extension -> extension.getTabs().stream()
+                                    .anyMatch(tab -> tab.getGraphNames().contains(graphName))));
+
+            Awaitility.await()
+                    .atMost(2, TimeUnit.SECONDS)
+                    .until(() -> extensionService.getGraphSamplers().getActiveGroupGraphSamplers()
+                            .containsKey(graphExtension.getPluginName()));
+            extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get(graphExtension.getPluginName())
+                    .forEach(GroupGraphSampler::run);
+            TestErrorLogger.throwErrors(true);
+
+            Awaitility.await()
+                    .atMost(2, TimeUnit.SECONDS)
+                    .until(() -> database.getTransactionQueueSize() == 0
+                            && graphExtension.getGraphGroupNamesReceived().contains(groupName)
+                            && database.query(ExtensionGraphQueries.findLastModified(serverUUID, groupName, graphName)).isPresent());
+
+            String address = "http://localhost:" + TEST_PORT_NUMBER + "/server/" + serverUUID + "/plugins-overview";
+            driver.get(address);
+
+            SeleniumExtension.waitForElementToBeVisible(By.id("server-plugin-data"), driver);
+            By groupNameButton = By.cssSelector("button[id^='extension-group-name-'][id$='-" + groupName + "']");
+            SeleniumExtension.waitForElementToBeVisible(groupNameButton, driver);
+            driver.findElement(groupNameButton).click();
+            SeleniumExtension.waitForElementToBeVisible(By.id("extension-group-modal"), driver);
+            SeleniumExtension.waitForElementToBeVisible(By.id(graphName), driver);
+            assertAll(
+                    () -> assertDoesNotThrow(() -> driver.findElement(By.id(graphName)), () -> "Did not see #" + graphName + " at " + address),
                     () -> assertNoLogs(driver, address)
             );
         } finally {

@@ -61,7 +61,7 @@ const ExtensionDataTable = ({ table, onFirstColumnClick }: Props) => {
                 },
             };
         }),
-        data: table.table.rows.map((row) => {
+        data: table.table.rows.map((row, rowIndex) => {
             const dataRow: { [key: string]: string | ReactNode } = {};
             row.forEach((cell, j) => {
                 dataRow[`col${j}Value`] = cell.value || cell;
@@ -70,6 +70,14 @@ const ExtensionDataTable = ({ table, onFirstColumnClick }: Props) => {
                     j === 0 && onFirstColumnClick ? (
                         <button
                             type='button'
+                            id={
+                                'extension-group-name-' +
+                                encodeURIComponent(table.tableName) +
+                                '-' +
+                                rowIndex +
+                                '-' +
+                                encodeURIComponent(String(cell.value ?? ''))
+                            }
                             className='btn btn-link p-0 text-start'
                             onClick={() =>
                                 onFirstColumnClick(String(cell.value ?? ''))

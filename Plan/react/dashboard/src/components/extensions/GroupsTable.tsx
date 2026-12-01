@@ -197,7 +197,7 @@ const ExtensionGroupModal = ({
 
     return (
         <>
-            <Modal show onHide={onHide} size='xl' scrollable>
+            <Modal id='extension-group-modal' show onHide={onHide} size='xl' scrollable>
                 <Modal.Header>
                     <Modal.Title>
                         <FontAwesomeIcon icon={faUsers} /> {groupName}
