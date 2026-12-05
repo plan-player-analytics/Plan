@@ -14,6 +14,7 @@
 
 ## Testing instructions
 - Tests should utilize existing test classes where possible.
+- One test case should be asserting one thing, prefer one assertion over multiple (Construct larger object under test if possible). Dynamic tests or assertAll are a way to divide assertions if testing multiple things follow from one action.
 - Database tests are done through interfaces and extending DatabaseTestAggregate.java, run with MySQLTest.java and SQLiteTest.java
 
 ## Issue / Ticket instructions
