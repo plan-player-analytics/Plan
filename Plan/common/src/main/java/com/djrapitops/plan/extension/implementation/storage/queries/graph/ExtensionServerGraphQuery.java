@@ -95,9 +95,16 @@ public class ExtensionServerGraphQuery implements Query<Optional<ExtensionGraphD
     }
 
     private void addValues(SQLDB db, ExtensionGraphDto extensionGraphDto) {
-        extensionGraphDto.dataPoints().addAll(db.queryList(ExtensionGraphMetadataTable.selectFromGraphTableSql(
-                        extensionGraphDto.graphTableName(), groupName == null ? TableType.SERVER : TableType.GROUP, groupName),
-                row -> extractDataPoint(row, extensionGraphDto), groupName == null ? new Object[]{serverUUID} : new Object[]{serverUUID, groupName}));
+        if (groupName != null) {
+            extensionGraphDto.dataPoints().addAll(db.queryList(ExtensionGraphMetadataTable.selectFromGraphTableSql(
+                            extensionGraphDto.graphTableName(), TableType.GROUP, groupName),
+                    row -> extractDataPoint(row, extensionGraphDto), serverUUID, groupName));
+        } else {
+            extensionGraphDto.dataPoints().addAll(db.queryList(ExtensionGraphMetadataTable.selectFromGraphTableSql(
+                            extensionGraphDto.graphTableName(), TableType.SERVER),
+                    row -> extractDataPoint(row, extensionGraphDto), serverUUID));
+
+        }
     }
 
     private Number[] extractDataPoint(ResultSet row, ExtensionGraphDto extensionGraphDto) throws SQLException {

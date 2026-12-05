@@ -22,6 +22,7 @@ import com.djrapitops.plan.delivery.web.ResourceWriteTask;
 import com.djrapitops.plan.delivery.webserver.auth.ActiveCookieExpiryCleanupTask;
 import com.djrapitops.plan.delivery.webserver.cache.JSONFileStorage;
 import com.djrapitops.plan.delivery.webserver.configuration.AddressAllowList;
+import com.djrapitops.plan.extension.ExtensionGroupDataUpdater;
 import com.djrapitops.plan.extension.ExtensionServerDataUpdater;
 import com.djrapitops.plan.gathering.timed.InstalledPluginGatheringTask;
 import com.djrapitops.plan.gathering.timed.ProxyTPSCounter;
@@ -48,6 +49,10 @@ public interface VelocityTaskModule {
     @Binds
     @IntoSet
     TaskSystem.Task bindExtensionServerDataUpdater(ExtensionServerDataUpdater extensionServerDataUpdater);
+
+    @Binds
+    @IntoSet
+    TaskSystem.Task bindExtensionGroupDataUpdater(ExtensionGroupDataUpdater extensionGroupDataUpdater);
 
     @Binds
     @IntoSet

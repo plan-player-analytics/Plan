@@ -103,7 +103,11 @@ enum Capability {
     /**
      * {@link com.djrapitops.plan.extension.annotation.StatisticsProvider}
      */
-    DATA_EXTENSION_STATISTICS_API;
+    DATA_EXTENSION_STATISTICS_API,
+    /**
+     * {@link com.djrapitops.plan.extension.Group} parameters.
+     */
+    DATA_EXTENSION_GROUP_API;
 
     static Optional<Capability> getByName(String name) {
         if (name == null) {

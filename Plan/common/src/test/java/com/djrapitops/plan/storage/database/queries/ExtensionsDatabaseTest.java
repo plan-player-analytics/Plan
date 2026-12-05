@@ -21,12 +21,12 @@ import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionGraph
 import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionStatisticsDataDto;
 import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.ExtensionSvc;
+import com.djrapitops.plan.extension.graph.DataPoint;
 import com.djrapitops.plan.extension.icon.Color;
 import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.extension.implementation.providers.gathering.GroupGraphSampler;
 import com.djrapitops.plan.extension.implementation.results.*;
 import com.djrapitops.plan.extension.implementation.storage.queries.*;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery.ExtensionGroupDataIdentifier;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionServerGraphQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.playertable.ExtensionServerTableDataQuery;
@@ -248,7 +248,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         ExtensionSvc extensionService = extensionService();
         extensionService.register(new GroupValuesExtension());
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
-        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+        extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
         assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension")));
         assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension", "groups")));
@@ -343,7 +343,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.register(new GroupValuesExtension());
         extensionService.register(new DuplicateGroupValuesExtension());
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
-        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+        extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
         List<ExtensionData> groupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha", "GroupValuesExtension"));
         List<ExtensionData> duplicateGroupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha", "DuplicateGroupValuesExtension"));
@@ -364,7 +364,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.register(firstExtension);
         extensionService.register(secondExtension);
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
-        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+        extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
         assertEquals(Set.of("alpha", "beta"), firstExtension.getGroupNamesReceived());
         assertEquals(Set.of("gamma"), secondExtension.getGroupNamesReceived());
@@ -385,9 +385,10 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis, TestConstants.PLAYER_ONE_NAME));
 
         ExtensionSvc extensionService = extensionService();
-        extensionService.register(new GroupValuesExtension());
+        extensionService.register(new GroupValuesExtension()
+                .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, (double) groupName.length()))));
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
-        extensionService.updateServerValues(CallEvents.SERVER_EXTENSION_REGISTER);
+        extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
         Awaitility.await()
                 .atMost(2, TimeUnit.SECONDS)
                 .until(() -> extensionService.getGraphSamplers().getActiveGroupGraphSamplers().containsKey("GroupValuesExtension"));

@@ -366,22 +366,29 @@ public class DataValueGatherer {
         dbSystem.getDatabase().executeTransaction(new RemoveInvalidResultsTransaction(extension.getPluginName(), serverInfo.getServerUUID(), ((ExtDataBuilder) dataBuilder).getInvalidatedValues()));
     }
 
-    public void updateValues() {
+    public void updateServerValues() {
         try {
-            tryToUpdateValues();
+            tryToUpdateServerValues();
         } catch (RejectedExecutionException ignore) {
             // Database has shut down
         }
     }
 
-    private void tryToUpdateValues() {
+    public void updateGroupValues() {
+        try {
+            tryToUpdateGroupValues();
+        } catch (RejectedExecutionException ignore) {
+            // Database has shut down
+        }
+    }
+
+    private void tryToUpdateServerValues() {
         Parameters parameters = Parameters.server(serverInfo.getServerUUID());
         ExtensionDataBuilder dataBuilder = extension.getExtension().newExtensionDataBuilder();
 
         addValuesToBuilder(dataBuilder, extension.getMethods().get(ExtensionMethod.ParameterType.SERVER_NONE), parameters);
 
         gather(parameters, (ExtDataBuilder) dataBuilder);
-        tryToUpdateGroupValues();
     }
 
     private void tryToUpdateGroupValues() {

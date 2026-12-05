@@ -53,20 +53,29 @@ public enum CallEvents {
     /**
      * This event represents a call to server methods when the {@link DataExtension} is registered.
      * <p>
-     * Server methods include any {@link Group} parameter methods.
-     * <p>
      * Method calls are asynchronous.
      */
     SERVER_EXTENSION_REGISTER,
     /**
      * This event represents a call to server methods via a periodical task.
      * <p>
-     * Server methods include any {@link Group} parameter methods.
-     * <p>
-     * Periodic task with a runs user configured period (Plan config).
+     * Periodic task with a user configured period (Plan config).
      * Method calls are asynchronous.
      */
-    SERVER_PERIODICAL;
+    SERVER_PERIODICAL,
+    /**
+     * This event represents a call to group methods after the {@link DataExtension} is registered.
+     * <p>
+     * Method calls are asynchronous.
+     */
+    GROUP_EXTENSION_REGISTER,
+    /**
+     * This event represents a call to group methods via a periodical task.
+     * <p>
+     * Periodic task with a user configured period (Plan config).
+     * Method calls are asynchronous.
+     */
+    GROUP_PERIODICAL;
 
     /**
      * Utility function for checking if CallEvents array contains the item.
