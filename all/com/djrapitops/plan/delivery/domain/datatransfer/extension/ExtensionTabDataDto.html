@@ -59,7 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
 <li><a href="#%3Cinit%3E(com.djrapitops.plan.extension.implementation.results.ExtensionTabData)" tabindex="0">ExtensionTabDataDto(ExtensionTabData)</a></li>
-<li><a href="#%3Cinit%3E(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)" tabindex="0">ExtensionTabDataDto(TabInformationDto, List, List, List, List, List)</a></li>
+<li><a href="#%3Cinit%3E(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)" tabindex="0">ExtensionTabDataDto(TabInformationDto, List, List, List, List, List, List)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -71,6 +71,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#tabInformation()" tabindex="0">tabInformation()</a></li>
 <li><a href="#values()" tabindex="0">values()</a></li>
 <li><a href="#tableData()" tabindex="0">tableData()</a></li>
+<li><a href="#groupsData()" tabindex="0">groupsData()</a></li>
 <li><a href="#statisticsData()" tabindex="0">statisticsData()</a></li>
 <li><a href="#flagsData()" tabindex="0">flagsData()</a></li>
 <li><a href="#graphNames()" tabindex="0">graphNames()</a></li>
@@ -91,7 +92,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="horizontal-scroll">
-<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ExtensionTabDataDto</span>(@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a>&nbsp;tabInformation, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;&nbsp;values, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;tableData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;&nbsp;statisticsData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionFlagsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionFlagsDataDto</a>&gt;&nbsp;flagsData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;graphNames)
+<div class="type-signature"><span class="modifiers">public record </span><span class="element-name type-name-label">ExtensionTabDataDto</span>(@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a>&nbsp;tabInformation, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;&nbsp;values, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;tableData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;groupsData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;&nbsp;statisticsData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionFlagsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionFlagsDataDto</a>&gt;&nbsp;flagsData, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;graphNames)
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Record.html" title="class or interface in java.lang" class="external-link">Record</a></span></div>
 </div>
 </section>
@@ -105,9 +106,10 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)" class="member-name-link">ExtensionTabDataDto</a><wbr>(@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a>&nbsp;tabInformation,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)" class="member-name-link">ExtensionTabDataDto</a><wbr>(@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a>&nbsp;tabInformation,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;&nbsp;values,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;tableData,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;groupsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;&nbsp;statisticsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionFlagsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionFlagsDataDto</a>&gt;&nbsp;flagsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;graphNames)</code></div>
@@ -145,38 +147,43 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>graphNames</code> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupsData()" class="member-name-link">groupsData</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Returns the value of the <code>groupsData</code> record component.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a hash code value for this object.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mapToValue(com.djrapitops.plan.extension.implementation.results.ExtensionTabData,java.lang.String)" class="member-name-link">mapToValue</a><wbr>(<a href="../../../../extension/implementation/results/ExtensionTabData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionTabData</a>&nbsp;tabData,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#mapToValue(com.djrapitops.plan.extension.implementation.results.ExtensionTabData,java.lang.String)" class="member-name-link">mapToValue</a><wbr>(<a href="../../../../extension/implementation/results/ExtensionTabData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionTabData</a>&nbsp;tabData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#statisticsData()" class="member-name-link">statisticsData</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#statisticsData()" class="member-name-link">statisticsData</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>statisticsData</code> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tabInformation()" class="member-name-link">tabInformation</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tabInformation()" class="member-name-link">tabInformation</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>tabInformation</code> record component.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tableData()" class="member-name-link">tableData</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#tableData()" class="member-name-link">tableData</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>tableData</code> record component.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a string representation of this record class.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns the value of the <code>values</code> record component.</div>
 </div>
 </div>
@@ -205,12 +212,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="&lt;init&gt;(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)">
+<section class="detail" id="&lt;init&gt;(com.djrapitops.plan.delivery.domain.datatransfer.extension.TabInformationDto,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List,java.util.List)">
 <h3>ExtensionTabDataDto</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ExtensionTabDataDto</span><wbr><span class="parameters">(@Nullable <a href="TabInformationDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">TabInformationDto</a>&nbsp;tabInformation,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionValueDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionValueDataDto</a>&gt;&nbsp;values,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;tableData,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;&nbsp;groupsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionStatisticsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionStatisticsDataDto</a>&gt;&nbsp;statisticsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionFlagsDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionFlagsDataDto</a>&gt;&nbsp;flagsData,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;graphNames)</span></div>
@@ -220,6 +228,7 @@ loadScripts(document, 'script');</script>
 <dd><code>tabInformation</code> - the value for the <code>tabInformation</code> record component</dd>
 <dd><code>values</code> - the value for the <code>values</code> record component</dd>
 <dd><code>tableData</code> - the value for the <code>tableData</code> record component</dd>
+<dd><code>groupsData</code> - the value for the <code>groupsData</code> record component</dd>
 <dd><code>statisticsData</code> - the value for the <code>statisticsData</code> record component</dd>
 <dd><code>flagsData</code> - the value for the <code>flagsData</code> record component</dd>
 <dd><code>graphNames</code> - the value for the <code>graphNames</code> record component</dd>
@@ -326,6 +335,19 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>the value of the <code>tableData</code> record component</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupsData()">
+<h3>groupsData</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="ExtensionTableDataDto.html" title="class in com.djrapitops.plan.delivery.domain.datatransfer.extension">ExtensionTableDataDto</a>&gt;</span>&nbsp;<span class="element-name">groupsData</span>()</div>
+<div class="block">Returns the value of the <code>groupsData</code> record component.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the value of the <code>groupsData</code> record component</dd>
 </dl>
 </div>
 </section>

@@ -65,6 +65,8 @@ loadScripts(document, 'script');</script>
 <li><a href="#PLAYER_LEAVE" tabindex="0">PLAYER_LEAVE</a></li>
 <li><a href="#SERVER_EXTENSION_REGISTER" tabindex="0">SERVER_EXTENSION_REGISTER</a></li>
 <li><a href="#SERVER_PERIODICAL" tabindex="0">SERVER_PERIODICAL</a></li>
+<li><a href="#GROUP_EXTENSION_REGISTER" tabindex="0">GROUP_EXTENSION_REGISTER</a></li>
+<li><a href="#GROUP_PERIODICAL" tabindex="0">GROUP_PERIODICAL</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -119,6 +121,14 @@ You can also call the update methods via <a href="Caller.html" title="interface 
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code><a href="#GROUP_EXTENSION_REGISTER" class="member-name-link">GROUP_EXTENSION_REGISTER</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">This event represents a call to group methods after the <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a> is registered.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#GROUP_PERIODICAL" class="member-name-link">GROUP_PERIODICAL</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">This event represents a call to group methods via a periodical task.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#MANUAL" class="member-name-link">MANUAL</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">This event represents a manual call via <a href="Caller.html" title="interface in com.djrapitops.plan.extension"><code>Caller</code></a>.</div>
@@ -245,8 +255,6 @@ Method calls are asynchronous.</div>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a></span>&nbsp;<span class="element-name">SERVER_EXTENSION_REGISTER</span></div>
 <div class="block">This event represents a call to server methods when the <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a> is registered.
 <p>
-Server methods include any <a href="Group.html" title="interface in com.djrapitops.plan.extension"><code>Group</code></a> parameter methods.
-<p>
 Method calls are asynchronous.</div>
 </div>
 </section>
@@ -258,9 +266,30 @@ Method calls are asynchronous.</div>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a></span>&nbsp;<span class="element-name">SERVER_PERIODICAL</span></div>
 <div class="block">This event represents a call to server methods via a periodical task.
 <p>
-Server methods include any <a href="Group.html" title="interface in com.djrapitops.plan.extension"><code>Group</code></a> parameter methods.
+Periodic task with a user configured period (Plan config).
+Method calls are asynchronous.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="GROUP_EXTENSION_REGISTER">
+<h3>GROUP_EXTENSION_REGISTER</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a></span>&nbsp;<span class="element-name">GROUP_EXTENSION_REGISTER</span></div>
+<div class="block">This event represents a call to group methods after the <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a> is registered.
 <p>
-Periodic task with a runs user configured period (Plan config).
+Method calls are asynchronous.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="GROUP_PERIODICAL">
+<h3>GROUP_PERIODICAL</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a></span>&nbsp;<span class="element-name">GROUP_PERIODICAL</span></div>
+<div class="block">This event represents a call to group methods via a periodical task.
+<p>
+Periodic task with a user configured period (Plan config).
 Method calls are asynchronous.</div>
 </div>
 </section>

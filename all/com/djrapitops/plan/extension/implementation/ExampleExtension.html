@@ -65,6 +65,13 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#playerFlags(java.util.UUID)" tabindex="0">playerFlags(UUID)</a></li>
 <li><a href="#serverFlags()" tabindex="0">serverFlags()</a></li>
+<li><a href="#groups(java.util.UUID)" tabindex="0">groups(UUID)</a></li>
+<li><a href="#groupName(com.djrapitops.plan.extension.Group)" tabindex="0">groupName(Group)</a></li>
+<li><a href="#groupNameLength(com.djrapitops.plan.extension.Group)" tabindex="0">groupNameLength(Group)</a></li>
+<li><a href="#groupTable(com.djrapitops.plan.extension.Group)" tabindex="0">groupTable(Group)</a></li>
+<li><a href="#groupStatistics(com.djrapitops.plan.extension.Group)" tabindex="0">groupStatistics(Group)</a></li>
+<li><a href="#groupFlags(com.djrapitops.plan.extension.Group)" tabindex="0">groupFlags(Group)</a></li>
+<li><a href="#groupGraph()" tabindex="0">groupGraph()</a></li>
 </ol>
 </li>
 </ol>
@@ -116,11 +123,32 @@ implements <a href="../DataExtension.html" title="interface in com.djrapitops.pl
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerFlags(java.util.UUID)" class="member-name-link">playerFlags</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupFlags(com.djrapitops.plan.extension.Group)" class="member-name-link">groupFlags</a><wbr>(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../graph/GroupGraphDataSource.html" title="class in com.djrapitops.plan.extension.graph">GroupGraphDataSource</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupGraph()" class="member-name-link">groupGraph</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupName(com.djrapitops.plan.extension.Group)" class="member-name-link">groupName</a><wbr>(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupNameLength(com.djrapitops.plan.extension.Group)" class="member-name-link">groupNameLength</a><wbr>(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groups(java.util.UUID)" class="member-name-link">groups</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../statistic/Statistics.html" title="class in com.djrapitops.plan.extension.statistic">Statistics</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupStatistics(com.djrapitops.plan.extension.Group)" class="member-name-link">groupStatistics</a><wbr>(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../table/Table.html" title="class in com.djrapitops.plan.extension.table">Table</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#groupTable(com.djrapitops.plan.extension.Group)" class="member-name-link">groupTable</a><wbr>(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverFlags()" class="member-name-link">serverFlags</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#playerFlags(java.util.UUID)" class="member-name-link">playerFlags</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#serverFlags()" class="member-name-link">serverFlags</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -170,6 +198,62 @@ implements <a href="../DataExtension.html" title="interface in com.djrapitops.pl
 <h3>serverFlags</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a></span>&nbsp;<span class="element-name">serverFlags</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groups(java.util.UUID)">
+<h3>groups</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>[]</span>&nbsp;<span class="element-name">groups</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupName(com.djrapitops.plan.extension.Group)">
+<h3>groupName</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">groupName</span><wbr><span class="parameters">(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupNameLength(com.djrapitops.plan.extension.Group)">
+<h3>groupNameLength</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">groupNameLength</span><wbr><span class="parameters">(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupTable(com.djrapitops.plan.extension.Group)">
+<h3>groupTable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../table/Table.html" title="class in com.djrapitops.plan.extension.table">Table</a></span>&nbsp;<span class="element-name">groupTable</span><wbr><span class="parameters">(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupStatistics(com.djrapitops.plan.extension.Group)">
+<h3>groupStatistics</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../statistic/Statistics.html" title="class in com.djrapitops.plan.extension.statistic">Statistics</a></span>&nbsp;<span class="element-name">groupStatistics</span><wbr><span class="parameters">(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupFlags(com.djrapitops.plan.extension.Group)">
+<h3>groupFlags</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../statistic/Flags.html" title="class in com.djrapitops.plan.extension.statistic">Flags</a></span>&nbsp;<span class="element-name">groupFlags</span><wbr><span class="parameters">(<a href="../Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="groupGraph()">
+<h3>groupGraph</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../graph/GroupGraphDataSource.html" title="class in com.djrapitops.plan.extension.graph">GroupGraphDataSource</a></span>&nbsp;<span class="element-name">groupGraph</span>()</div>
 </div>
 </section>
 </li>

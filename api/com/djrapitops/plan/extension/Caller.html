@@ -59,6 +59,7 @@ loadScripts(document, 'script');</script>
 <ol class="toc-list">
 <li><a href="#updatePlayerData(java.util.UUID,java.lang.String)" tabindex="0">updatePlayerData(UUID, String)</a></li>
 <li><a href="#updateServerData()" tabindex="0">updateServerData()</a></li>
+<li><a href="#updateGroupData(com.djrapitops.plan.extension.Group)" tabindex="0">updateGroupData(Group)</a></li>
 </ol>
 </li>
 </ol>
@@ -93,14 +94,19 @@ Plan calls the methods in DataExtension based on <a href="CallEvents.html" title
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updatePlayerData(java.util.UUID,java.lang.String)" class="member-name-link">updatePlayerData</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;playerName)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateGroupData(com.djrapitops.plan.extension.Group)" class="member-name-link">updateGroupData</a><wbr>(<a href="Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">Calls all player methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a>.</div>
+<div class="block">Calls all group methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a></div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateServerData()" class="member-name-link">updateServerData</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updatePlayerData(java.util.UUID,java.lang.String)" class="member-name-link">updatePlayerData</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;playerName)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Calls all player methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateServerData()" class="member-name-link">updateServerData</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Calls all server methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a>.</div>
 </div>
 </div>
@@ -144,6 +150,23 @@ Player methods have <code>UUID</code> or <code>String</code> as a method paramet
 <div class="block">Calls all server methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a>.
 <p>
 Server methods have no parameters or <a href="Group.html" title="interface in com.djrapitops.plan.extension"><code>Group</code></a> method parameter and a Provider annotation.</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="updateGroupData(com.djrapitops.plan.extension.Group)">
+<h3>updateGroupData</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">updateGroupData</span><wbr><span class="parameters">(<a href="Group.html" title="interface in com.djrapitops.plan.extension">Group</a>&nbsp;group)</span></div>
+<div class="block">Calls all group methods of the associated <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a>
+<p>
+Group methods have <code>Group</code> as a method parameter and a Provider annotation.
+<p>
+Requires capability DATA_EXTENSION_GROUP_API.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>group</code> - Group to update</dd>
+</dl>
 </div>
 </section>
 </li>

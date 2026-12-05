@@ -61,11 +61,6 @@ loadScripts(document, 'script');</script>
 <li><a href="#%3Cinit%3E(com.djrapitops.plan.identification.ServerUUID)" tabindex="0">ExtensionServerDataQuery(ServerUUID)</a></li>
 </ol>
 </li>
-<li><a href="#method-detail" tabindex="0">Method Details</a>
-<ol class="toc-list">
-<li><a href="#executeQuery(com.djrapitops.plan.storage.database.SQLDB)" tabindex="0">executeQuery(SQLDB)</a></li>
-</ol>
-</li>
 </ol>
 <button class="hide-sidebar"><span>Hide sidebar&nbsp;</span><img src="../../../../../../../resource-files/left.svg" alt="Hide sidebar"></button><button class="show-sidebar"><img src="../../../../../../../resource-files/right.svg" alt="Show sidebar"><span>&nbsp;Show sidebar</span></button></nav>
 <main role="main">
@@ -74,7 +69,9 @@ loadScripts(document, 'script');</script>
 <h1 title="Class ExtensionServerDataQuery" class="title">Class ExtensionServerDataQuery</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
+<div class="inheritance"><a href="ExtensionDataQuery.html" title="class in com.djrapitops.plan.extension.implementation.storage.queries">com.djrapitops.plan.extension.implementation.storage.queries.ExtensionDataQuery</a>
 <div class="inheritance">com.djrapitops.plan.extension.implementation.storage.queries.ExtensionServerDataQuery</div>
+</div>
 </div>
 <section class="class-description" id="class-description">
 <dl class="notes">
@@ -84,17 +81,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="horizontal-scroll">
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ExtensionServerDataQuery</span>
-<span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
-implements <a href="../../../../storage/database/queries/Query.html" title="interface in com.djrapitops.plan.storage.database.queries">Query</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../results/ExtensionData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionData</a>&gt;&gt;</span></div>
-<div class="block">Query ExtensionData of a server.
-<p>
-Returns List of ExtensionData.
-<p>
-Following utilities are used to query the data more easily.
-- <a href="../../results/ExtensionData.Builder.html" title="class in com.djrapitops.plan.extension.implementation.results"><code>ExtensionData.Builder</code></a>
-- <a href="QueriedTabData.html" title="class in com.djrapitops.plan.extension.implementation.storage.queries"><code>QueriedTabData</code></a>
-- <a href="table/QueriedTables.html" title="class in com.djrapitops.plan.extension.implementation.storage.queries.table"><code>QueriedTables</code></a>
-These utilities allow combining incomplete information.</div>
+<span class="extends-implements">extends <a href="ExtensionDataQuery.html" title="class in com.djrapitops.plan.extension.implementation.storage.queries">ExtensionDataQuery</a></span></div>
+<div class="block">Query extension data of a server.</div>
 </div>
 </section>
 <section class="summary">
@@ -116,19 +104,9 @@ These utilities allow combining incomplete information.</div>
 <li>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
-<div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
-<div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Method</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="../../results/ExtensionData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionData</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#executeQuery(com.djrapitops.plan.storage.database.SQLDB)" class="member-name-link">executeQuery</a><wbr>(<a href="../../../../storage/database/SQLDB.html" title="class in com.djrapitops.plan.storage.database">SQLDB</a>&nbsp;db)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-</div>
-</div>
-</div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.djrapitops.plan.extension.implementation.storage.queries.ExtensionDataQuery">Methods inherited from class&nbsp;<a href="ExtensionDataQuery.html#method-summary" title="class in com.djrapitops.plan.extension.implementation.storage.queries">ExtensionDataQuery</a></h3>
+<code><a href="ExtensionDataQuery.html#executeQuery(com.djrapitops.plan.storage.database.SQLDB)" title="executeQuery(SQLDB)">executeQuery</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#method-summary" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
@@ -148,26 +126,6 @@ These utilities allow combining incomplete information.</div>
 <h3>ExtensionServerDataQuery</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ExtensionServerDataQuery</span><wbr><span class="parameters">(<a href="../../../../identification/ServerUUID.html" title="class in com.djrapitops.plan.identification">ServerUUID</a>&nbsp;serverUUID)</span></div>
-</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
-<!-- ============ METHOD DETAIL ========== -->
-<li>
-<section class="method-details" id="method-detail">
-<h2>Method Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="executeQuery(com.djrapitops.plan.storage.database.SQLDB)">
-<h3>executeQuery</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../results/ExtensionData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionData</a>&gt;</span>&nbsp;<span class="element-name">executeQuery</span><wbr><span class="parameters">(<a href="../../../../storage/database/SQLDB.html" title="class in com.djrapitops.plan.storage.database">SQLDB</a>&nbsp;db)</span></div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code><a href="../../../../storage/database/queries/Query.html#executeQuery(com.djrapitops.plan.storage.database.SQLDB)">executeQuery</a></code>&nbsp;in interface&nbsp;<code><a href="../../../../storage/database/queries/Query.html" title="interface in com.djrapitops.plan.storage.database.queries">Query</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../results/ExtensionData.html" title="class in com.djrapitops.plan.extension.implementation.results">ExtensionData</a>&gt;&gt;</code></dd>
-</dl>
 </div>
 </section>
 </li>

@@ -70,7 +70,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#valueOf(java.lang.String)" tabindex="0">valueOf(String)</a></li>
 <li><a href="#fromType(int)" tabindex="0">fromType(int)</a></li>
 <li><a href="#forParameterType(com.djrapitops.plan.extension.extractor.ExtensionMethod.ParameterType)" tabindex="0">forParameterType(ExtensionMethod.ParameterType)</a></li>
+<li><a href="#forMethodType(com.djrapitops.plan.extension.implementation.MethodType)" tabindex="0">forMethodType(MethodType)</a></li>
 <li><a href="#getType()" tabindex="0">getType()</a></li>
+<li><a href="#getTableType()" tabindex="0">getTableType()</a></li>
 </ol>
 </li>
 </ol>
@@ -136,11 +138,17 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#forParameterType(com.djrapitops.plan.extension.extractor.ExtensionMethod.ParameterType)" class="member-name-link">forParameterType</a><wbr>(<a href="../../../../../extension/extractor/ExtensionMethod.ParameterType.html" title="enum class in com.djrapitops.plan.extension.extractor">ExtensionMethod.ParameterType</a>&nbsp;parameterType)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#forMethodType(com.djrapitops.plan.extension.implementation.MethodType)" class="member-name-link">forMethodType</a><wbr>(<a href="../../../../../extension/implementation/MethodType.html" title="enum class in com.djrapitops.plan.extension.implementation">MethodType</a>&nbsp;methodType)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromType(int)" class="member-name-link">fromType</a><wbr>(int&nbsp;type)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#forParameterType(com.djrapitops.plan.extension.extractor.ExtensionMethod.ParameterType)" class="member-name-link">forParameterType</a><wbr>(<a href="../../../../../extension/extractor/ExtensionMethod.ParameterType.html" title="enum class in com.djrapitops.plan.extension.extractor">ExtensionMethod.ParameterType</a>&nbsp;parameterType)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#fromType(int)" class="member-name-link">fromType</a><wbr>(int&nbsp;type)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTableType()" class="member-name-link">getTableType</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getType()" class="member-name-link">getType</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -259,10 +267,26 @@ not permitted.)</div>
 </section>
 </li>
 <li>
+<section class="detail" id="forMethodType(com.djrapitops.plan.extension.implementation.MethodType)">
+<h3>forMethodType</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="TableType.html" title="enum class in com.djrapitops.plan.storage.database.sql.tables.extension">TableType</a></span>&nbsp;<span class="element-name">forMethodType</span><wbr><span class="parameters">(<a href="../../../../../extension/implementation/MethodType.html" title="enum class in com.djrapitops.plan.extension.implementation">MethodType</a>&nbsp;methodType)</span></div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="getType()">
 <h3>getType</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getType</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getTableType()">
+<h3>getTableType</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">getTableType</span>()</div>
 </div>
 </section>
 </li>

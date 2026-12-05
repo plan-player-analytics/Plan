@@ -72,7 +72,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#updatePlayerValues(java.util.UUID,java.lang.String,com.djrapitops.plan.extension.CallEvents)" tabindex="0">updatePlayerValues(UUID, String, CallEvents)</a></li>
 <li><a href="#updatePlayerValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,java.util.UUID,java.lang.String,com.djrapitops.plan.extension.CallEvents)" tabindex="0">updatePlayerValues(DataValueGatherer, UUID, String, CallEvents)</a></li>
 <li><a href="#updateServerValues(com.djrapitops.plan.extension.CallEvents)" tabindex="0">updateServerValues(CallEvents)</a></li>
+<li><a href="#updateGroupValues(com.djrapitops.plan.extension.CallEvents)" tabindex="0">updateGroupValues(CallEvents)</a></li>
 <li><a href="#updateServerValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,com.djrapitops.plan.extension.CallEvents)" tabindex="0">updateServerValues(DataValueGatherer, CallEvents)</a></li>
+<li><a href="#updateGroupValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,com.djrapitops.plan.extension.CallEvents)" tabindex="0">updateGroupValues(DataValueGatherer, CallEvents)</a></li>
 <li><a href="#disableUpdates()" tabindex="0">disableUpdates()</a></li>
 <li><a href="#getExtensionMetadataStorage()" tabindex="0">getExtensionMetadataStorage()</a></li>
 <li><a href="#getGraphSamplers()" tabindex="0">getGraphSamplers()</a></li>
@@ -178,6 +180,13 @@ implements <a href="ExtensionService.html" title="interface in com.djrapitops.pl
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Unregister your <a href="DataExtension.html" title="interface in com.djrapitops.plan.extension"><code>DataExtension</code></a> implementation.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateGroupValues(com.djrapitops.plan.extension.CallEvents)" class="member-name-link">updateGroupValues</a><wbr>(<a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a>&nbsp;event)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updateGroupValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,com.djrapitops.plan.extension.CallEvents)" class="member-name-link">updateGroupValues</a><wbr>(<a href="implementation/providers/gathering/DataValueGatherer.html" title="class in com.djrapitops.plan.extension.implementation.providers.gathering">DataValueGatherer</a>&nbsp;gatherer,
+ <a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a>&nbsp;event)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#updatePlayerValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,java.util.UUID,java.lang.String,com.djrapitops.plan.extension.CallEvents)" class="member-name-link">updatePlayerValues</a><wbr>(<a href="implementation/providers/gathering/DataValueGatherer.html" title="class in com.djrapitops.plan.extension.implementation.providers.gathering">DataValueGatherer</a>&nbsp;gatherer,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;playerUUID,
@@ -346,10 +355,27 @@ Requires Capability DATA_EXTENSION_BUILDER_API</div>
 </section>
 </li>
 <li>
+<section class="detail" id="updateGroupValues(com.djrapitops.plan.extension.CallEvents)">
+<h3>updateGroupValues</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">updateGroupValues</span><wbr><span class="parameters">(<a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a>&nbsp;event)</span></div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="updateServerValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,com.djrapitops.plan.extension.CallEvents)">
 <h3>updateServerValues</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">updateServerValues</span><wbr><span class="parameters">(<a href="implementation/providers/gathering/DataValueGatherer.html" title="class in com.djrapitops.plan.extension.implementation.providers.gathering">DataValueGatherer</a>&nbsp;gatherer,
+ <a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a>&nbsp;event)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="updateGroupValues(com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer,com.djrapitops.plan.extension.CallEvents)">
+<h3>updateGroupValues</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">updateGroupValues</span><wbr><span class="parameters">(<a href="implementation/providers/gathering/DataValueGatherer.html" title="class in com.djrapitops.plan.extension.implementation.providers.gathering">DataValueGatherer</a>&nbsp;gatherer,
  <a href="CallEvents.html" title="enum class in com.djrapitops.plan.extension">CallEvents</a>&nbsp;event)</span></div>
 </div>
 </section>
