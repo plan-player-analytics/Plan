@@ -10,7 +10,9 @@
     "CommandSourceStackMixin",
     "ServerPlayerMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "BlockItemMixin",
+    "FallingBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
