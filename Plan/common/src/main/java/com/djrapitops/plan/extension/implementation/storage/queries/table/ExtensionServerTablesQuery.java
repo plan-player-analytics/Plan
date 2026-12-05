@@ -212,8 +212,8 @@ public class ExtensionServerTablesQuery implements Query<Map<Integer, ExtensionD
 
                 while (set.next()) {
                     tables.put(
-                            set.getInt("table_id"),
                             set.getInt("plugin_id"),
+                            set.getInt("table_id"),
                             extractTable(set)
                     );
                 }

@@ -389,6 +389,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
     default void extensionServerTableValuesAreInserted() {
         ExtensionSvc extensionService = extensionService();
 
+        extensionService.register(new ServerExtension());
         extensionService.register(new TableExtension());
         extensionService.updateServerValues(CallEvents.MANUAL);
         extensionService.updateServerValues(CallEvents.MANUAL);
@@ -396,7 +397,10 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         List<ExtensionData> ofServer = db().query(new ExtensionServerDataQuery(serverUUID()));
         assertFalse(ofServer.isEmpty());
 
-        ExtensionData extensionData = ofServer.get(0);
+        ExtensionData extensionData = ofServer.stream()
+                .filter(data -> "TableExtension".equals(data.getExtensionInformation().getPluginName()))
+                .findFirst()
+                .orElseThrow(AssertionError::new);
         List<ExtensionTabData> tabs = extensionData.getTabs();
         assertEquals(1, tabs.size()); // No tab defined, should contain 1 tab
         ExtensionTabData tabData = tabs.get(0);
