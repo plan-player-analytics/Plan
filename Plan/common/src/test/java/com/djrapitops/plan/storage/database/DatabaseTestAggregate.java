@@ -35,6 +35,7 @@ public interface DatabaseTestAggregate extends
         DatabaseBackupTest,
         ExtensionsDatabaseTest,
         ExtensionFlagsDatabaseTest,
+        ExtensionGroupsDatabaseTest,
         GeolocationQueriesTest,
         NicknameQueriesTest,
         PingQueriesTest,
