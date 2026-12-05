@@ -156,7 +156,7 @@ public class ExtensionGraphJSONResolver implements Resolver {
     }
 
     private Response getGroupResponse(ServerUUID serverUUID, String groupName, String graph, Long etag) {
-        if (!dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(serverUUID)).contains(groupName)) {
+        if (!dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forServer(serverUUID)).contains(groupName)) {
             throw new NotFoundException("Group not found");
         }
         long lastModified = getLastModified(serverUUID, groupName, graph);

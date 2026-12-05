@@ -28,6 +28,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.djrapitops.plan.storage.database.sql.building.Sql.*;
@@ -38,19 +39,23 @@ public class ExtensionGroupNamesQuery implements Query<Set<String>> {
     private final String pluginName;
     private final String providerName;
 
-    public ExtensionGroupNamesQuery() {
-        this(null, null, null);
+    public static ExtensionGroupNamesQuery allGroups() {
+        return new ExtensionGroupNamesQuery(null, null, null);
     }
 
-    public ExtensionGroupNamesQuery(ServerUUID serverUUID) {
-        this(serverUUID, null, null);
+    public static ExtensionGroupNamesQuery forServer(ServerUUID serverUUID) {
+        return new ExtensionGroupNamesQuery(Objects.requireNonNull(serverUUID), null, null);
     }
 
-    public ExtensionGroupNamesQuery(ServerUUID serverUUID, String pluginName) {
-        this(serverUUID, pluginName, null);
+    public static ExtensionGroupNamesQuery forPlugin(ServerUUID serverUUID, String pluginName) {
+        return new ExtensionGroupNamesQuery(Objects.requireNonNull(serverUUID), Objects.requireNonNull(pluginName), null);
     }
 
-    public ExtensionGroupNamesQuery(ServerUUID serverUUID, String pluginName, String providerName) {
+    public static ExtensionGroupNamesQuery forProvider(ServerUUID serverUUID, String pluginName, String providerName) {
+        return new ExtensionGroupNamesQuery(Objects.requireNonNull(serverUUID), Objects.requireNonNull(pluginName), Objects.requireNonNull(providerName));
+    }
+
+    private ExtensionGroupNamesQuery(ServerUUID serverUUID, String pluginName, String providerName) {
         this.serverUUID = serverUUID;
         this.pluginName = pluginName;
         this.providerName = providerName;

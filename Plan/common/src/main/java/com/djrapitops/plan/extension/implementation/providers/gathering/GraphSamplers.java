@@ -341,7 +341,7 @@ public class GraphSamplers {
         if (historyStrategy == HistoryStrategy.NO_HISTORY) return;
 
         try {
-            Set<String> groupNames = dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(
+            Set<String> groupNames = dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forPlugin(
                     serverInfo.getServerUUID(), extension.getPluginName()));
             for (String groupName : groupNames) {
                 List<DataPoint> pointHistory = graphSource.dataSource().getPointHistory(System.currentTimeMillis(), groupName);

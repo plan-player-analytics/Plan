@@ -394,7 +394,7 @@ public class DataValueGatherer {
     private void tryToUpdateGroupValues() {
         ServerUUID serverUUID = serverInfo.getServerUUID();
         Database database = dbSystem.getDatabase();
-        Set<String> groupNames = database.query(new ExtensionGroupNamesQuery(serverUUID, extension.getPluginName()));
+        Set<String> groupNames = database.query(ExtensionGroupNamesQuery.forPlugin(serverUUID, extension.getPluginName()));
         for (String groupName : groupNames) {
             Parameters parameters = Parameters.group(serverUUID, groupName);
             ExtensionDataBuilder dataBuilder = extension.getExtension().newExtensionDataBuilder();

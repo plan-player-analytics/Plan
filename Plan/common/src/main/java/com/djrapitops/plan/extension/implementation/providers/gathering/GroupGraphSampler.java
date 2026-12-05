@@ -95,7 +95,7 @@ public class GroupGraphSampler extends TaskSystem.Task {
 
     private void storePoints() {
         try {
-            for (String groupName : dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(
+            for (String groupName : dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forPlugin(
                     providerIdentifier.getServerUUID(), providerIdentifier.getPluginName()))) {
                 var point = dataSource.getPoint(System.currentTimeMillis(), groupName);
                 if (point == null || point.isEmpty()) continue;

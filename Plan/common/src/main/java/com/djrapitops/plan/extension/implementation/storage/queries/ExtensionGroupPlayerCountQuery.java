@@ -28,6 +28,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 import static com.djrapitops.plan.storage.database.sql.building.Sql.*;
 
@@ -40,16 +41,8 @@ public class ExtensionGroupPlayerCountQuery extends QueryStatement<Integer> {
     private final String pluginName;
     private final String providerName;
 
-    public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups) {
-        this(serverUUIDs, groups, null);
-    }
-
-    public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups, String pluginName) {
-        this(serverUUIDs, groups, pluginName, null);
-    }
-
     public ExtensionGroupPlayerCountQuery(List<ServerUUID> serverUUIDs, List<String> groups, String pluginName, String providerName) {
-        super(buildSQL(serverUUIDs, groups, pluginName, providerName), 100);
+        super(buildSQL(serverUUIDs, groups, Objects.requireNonNull(pluginName), Objects.requireNonNull(providerName)), 100);
         this.serverUUIDs = serverUUIDs;
         this.groups = groups;
         this.pluginName = pluginName;
@@ -64,8 +57,8 @@ public class ExtensionGroupPlayerCountQuery extends QueryStatement<Integer> {
                 INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " pl on pl." + ExtensionPluginTable.ID + "=p." + ExtensionProviderTable.PLUGIN_ID +
                 WHERE + (serverUUIDs.isEmpty() ? "1=0" : "pl." + ExtensionPluginTable.SERVER_UUID + " IN (" + nParameters(serverUUIDs.size()) + ")") +
                 AND + (groups.isEmpty() ? "1=0" : "g." + ExtensionGroupsTable.GROUP_NAME + " IN (" + nParameters(groups.size()) + ")") +
-                (pluginName == null ? "" : AND + "pl." + ExtensionPluginTable.PLUGIN_NAME + "=?") +
-                (providerName == null ? "" : AND + "p." + ExtensionProviderTable.PROVIDER_NAME + "=?");
+                AND + "pl." + ExtensionPluginTable.PLUGIN_NAME + "=?" +
+                AND + "p." + ExtensionProviderTable.PROVIDER_NAME + "=?";
     }
 
     @Override
@@ -77,8 +70,8 @@ public class ExtensionGroupPlayerCountQuery extends QueryStatement<Integer> {
         for (String group : groups) {
             statement.setString(index++, group);
         }
-        if (pluginName != null) statement.setString(index++, pluginName);
-        if (providerName != null) statement.setString(index, providerName);
+        statement.setString(index++, pluginName);
+        statement.setString(index, providerName);
     }
 
     @Override

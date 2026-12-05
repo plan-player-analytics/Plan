@@ -125,7 +125,7 @@ public class ExtensionGroupJSONResolver extends JSONResolver {
                 .filter(name -> !name.isBlank())
                 .orElseThrow(() -> new BadRequestException("'providerName' parameter was not given"));
 
-        if (!dbSystem.getDatabase().query(new ExtensionGroupNamesQuery(serverUUID, pluginName, providerName)).contains(groupName)) {
+        if (!dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forProvider(serverUUID, pluginName, providerName)).contains(groupName)) {
             return Optional.of(Response.builder()
                     .setMimeType(MimeType.JSON)
                     .setJSONContent(Map.of("extensions", List.of()))

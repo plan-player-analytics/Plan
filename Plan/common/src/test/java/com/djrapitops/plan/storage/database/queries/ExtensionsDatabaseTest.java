@@ -250,11 +250,11 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
         extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
-        assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension")));
-        assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension", "groups")));
-        assertTrue(db().query(new ExtensionGroupNamesQuery(serverUUID(), "GroupValuesExtension", "missingProvider")).isEmpty());
-        assertTrue(db().query(new ExtensionGroupNamesQuery(ServerUUID.randomUUID(), "GroupValuesExtension")).isEmpty());
-        assertEquals(Set.of("alpha", "beta"), db().query(new ExtensionGroupNamesQuery()));
+        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.forPlugin(serverUUID(), "GroupValuesExtension")));
+        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "GroupValuesExtension", "groups")));
+        assertTrue(db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "GroupValuesExtension", "missingProvider")).isEmpty());
+        assertTrue(db().query(ExtensionGroupNamesQuery.forPlugin(ServerUUID.randomUUID(), "GroupValuesExtension")).isEmpty());
+        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.allGroups()));
 
         ExtensionData membershipData = db().query(new ExtensionServerDataQuery(serverUUID())).stream()
                 .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
@@ -273,9 +273,9 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         ExtensionTabData alphaTab = alphaData.getTabs().get(0);
         assertEquals("planExtensionGroupPlayerCount", alphaTab.getValueOrder().get(0));
         assertEquals(1L, alphaTab.getNumber("planExtensionGroupPlayerCount").orElseThrow().getRawValue());
-        var alphaUserIds = db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha")));
+        var alphaUserIds = db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups"));
         assertEquals(1, alphaUserIds);
-        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"))));
+        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups")));
         assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups")));
         assertEquals(0, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "missingProvider")));
         OptionalAssert.equals("alpha", alphaTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
@@ -310,10 +310,10 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.register(new MultipleGroupProvidersExtension());
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
 
-        assertEquals(Set.of("first-only", "shared"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension", "firstGroups")));
-        assertEquals(Set.of("second-only", "shared"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension", "secondGroups")));
-        assertEquals(Set.of("first-only", "second-only", "shared"), db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension")));
-        assertTrue(db().query(new ExtensionGroupNamesQuery(serverUUID(), "MultipleGroupProvidersExtension", "missingGroups")).isEmpty());
+        assertEquals(Set.of("first-only", "shared"), db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "MultipleGroupProvidersExtension", "firstGroups")));
+        assertEquals(Set.of("second-only", "shared"), db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "MultipleGroupProvidersExtension", "secondGroups")));
+        assertEquals(Set.of("first-only", "second-only", "shared"), db().query(ExtensionGroupNamesQuery.forPlugin(serverUUID(), "MultipleGroupProvidersExtension")));
+        assertTrue(db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "MultipleGroupProvidersExtension", "missingGroups")).isEmpty());
     }
 
     @Test
