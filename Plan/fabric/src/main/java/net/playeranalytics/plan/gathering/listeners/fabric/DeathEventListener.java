@@ -18,9 +18,7 @@ package net.playeranalytics.plan.gathering.listeners.fabric;
 
 import com.djrapitops.plan.delivery.formatting.EntityNameFormatter;
 import com.djrapitops.plan.delivery.formatting.ItemNameFormatter;
-import com.djrapitops.plan.gathering.cache.ExplosionCache;
-import com.djrapitops.plan.gathering.cache.ExplosionMetadata;
-import com.djrapitops.plan.gathering.cache.SessionCache;
+import com.djrapitops.plan.gathering.cache.*;
 import com.djrapitops.plan.gathering.domain.ActiveSession;
 import com.djrapitops.plan.gathering.domain.DeathCause;
 import com.djrapitops.plan.gathering.domain.PlayerKill;
@@ -31,6 +29,8 @@ import com.djrapitops.plan.processing.processors.player.PlayerKillProcessor;
 import com.djrapitops.plan.utilities.logging.ErrorContext;
 import com.djrapitops.plan.utilities.logging.ErrorLogger;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,6 +50,7 @@ import net.playeranalytics.plan.gathering.listeners.events.PlanFabricEvents;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -60,6 +61,7 @@ public class DeathEventListener implements FabricListener {
     private final ErrorLogger errorLogger;
     private final ServerInfo serverInfo;
     private final ExplosionCache explosionCache;
+    private final FallingBlockCache fallingBlockCache;
 
     private boolean isEnabled = false;
     private boolean wasRegistered = false;
@@ -69,12 +71,14 @@ public class DeathEventListener implements FabricListener {
             ServerInfo serverInfo,
             Processing processing,
             ErrorLogger errorLogger,
-            ExplosionCache explosionCache
+            ExplosionCache explosionCache,
+            FallingBlockCache fallingBlockCache
     ) {
         this.serverInfo = serverInfo;
         this.processing = processing;
         this.errorLogger = errorLogger;
         this.explosionCache = explosionCache;
+        this.fallingBlockCache = fallingBlockCache;
     }
 
     @Override
@@ -82,6 +86,7 @@ public class DeathEventListener implements FabricListener {
         if (this.wasRegistered) {
             return;
         }
+        registerFallingBlockListeners();
 
         PlanFabricEvents.ON_BLOCK_INTERACT.register((player, level, hitResult) -> {
             if (!this.isEnabled) return;
@@ -89,7 +94,7 @@ public class DeathEventListener implements FabricListener {
             Block block = level.getBlockState(hitResult.getBlockPos()).getBlock();
             if (block instanceof BedBlock || block instanceof RespawnAnchorBlock) {
                 explosionCache.store(new ExplosionMetadata(
-                        BuiltInRegistries.BLOCK.getKey(block).getPath().toUpperCase(),
+                        getBlockName(block),
                         player.getUUID(),
                         level.dimension().toString(),
                         hitResult.getBlockPos().getX(),
@@ -103,6 +108,11 @@ public class DeathEventListener implements FabricListener {
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, killer, killedEntity, damageSource) ->
                 {
                     if (!this.isEnabled) {
+                        return;
+                    }
+                    if (killedEntity instanceof ServerPlayer
+                            && damageSource.is(DamageTypes.IN_WALL)
+                            && getSuffocationBlock(killedEntity).isPresent()) {
                         return;
                     }
                     Entity directCause = Objects.requireNonNullElse(damageSource.getDirectEntity(), killer);
@@ -129,7 +139,7 @@ public class DeathEventListener implements FabricListener {
                 ServerPlayer player = foundKiller.get();
 
                 Runnable processor = victim instanceof ServerPlayer
-                        ? new PlayerKillProcessor(getKiller(player), getVictim((ServerPlayer) victim), serverInfo.getServerIdentifier(), findWeapon(directCause, victim), findDeathCause(directCause, damageSource), time)
+                        ? new PlayerKillProcessor(getKiller(player), getVictim((ServerPlayer) victim), serverInfo.getServerIdentifier(), findWeapon(directCause, victim, damageSource), findDeathCause(directCause, damageSource), time)
                         : new MobKillProcessor(player.getUUID());
                 processing.submitCritical(processor);
             } catch (Exception | NoSuchMethodError e) {
@@ -151,6 +161,80 @@ public class DeathEventListener implements FabricListener {
         );
     }
 
+    private void registerFallingBlockListeners() {
+        PlanFabricEvents.ON_BLOCK_PLACE.register((player, level, pos, state) -> {
+            if (!this.isEnabled) return;
+            String blockName = getBlockName(state.getBlock());
+            if (isGravityBlockType(blockName)) {
+                fallingBlockCache.recordTrigger(
+                        level.dimension().toString(),
+                        pos.getX(), pos.getY(), pos.getZ(),
+                        player.getUUID()
+                );
+            }
+        });
+
+        PlanFabricEvents.ON_BLOCK_BREAK.register((player, level, pos, state) -> {
+            if (!this.isEnabled) return;
+            boolean isGravity = isGravityBlockType(getBlockName(state.getBlock()));
+            boolean hasGravityAbove = isGravityBlockType(getBlockName(level.getBlockState(pos.above()).getBlock()));
+            if (!isGravity && !hasGravityAbove) return;
+
+            String worldId = level.dimension().toString();
+            if (isGravity) {
+                fallingBlockCache.invalidateLandedBlock(worldId, pos.getX(), pos.getY(), pos.getZ());
+            }
+            if (hasGravityAbove) {
+                fallingBlockCache.recordTrigger(worldId, pos.getX(), pos.getY(), pos.getZ(), player.getUUID());
+            }
+        });
+
+        PlanFabricEvents.ON_FALLING_BLOCK_SPAWN.register((entity, level, pos, state) -> {
+            if (!this.isEnabled) return;
+            String blockName = getBlockName(state.getBlock());
+            if (isGravityBlockType(blockName)) {
+                fallingBlockCache.trackFallingBlock(
+                        entity.getUUID(), level.dimension().toString(),
+                        pos.getX(), pos.getY(), pos.getZ(), blockName
+                );
+            }
+        });
+
+        PlanFabricEvents.ON_FALLING_BLOCK_LAND.register((entity, level, pos) -> {
+            if (!this.isEnabled) return;
+            fallingBlockCache.markBlockLanded(
+                    entity.getUUID(), level.dimension().toString(),
+                    pos.getX(), pos.getY(), pos.getZ()
+            );
+        });
+
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
+            if (!this.isEnabled) return;
+            if (source.is(DamageTypes.IN_WALL)) {
+                getSuffocationBlock(entity);
+            }
+        });
+    }
+
+    private String getBlockName(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).getPath().toUpperCase(Locale.ROOT);
+    }
+
+    private boolean isGravityBlockType(String typeName) {
+        return "SAND".equals(typeName)
+                || "RED_SAND".equals(typeName)
+                || "GRAVEL".equals(typeName)
+                || typeName.endsWith("_CONCRETE_POWDER");
+    }
+
+    private Optional<FallingBlockMetadata> getSuffocationBlock(LivingEntity victim) {
+        BlockPos eyePos = BlockPos.containing(victim.getX(), victim.getEyeY(), victim.getZ());
+        return fallingBlockCache.getLandedBlock(
+                victim.level().dimension().toString(),
+                eyePos.getX(), eyePos.getY(), eyePos.getZ()
+        );
+    }
+
     private Optional<ServerPlayer> getBlockExplosionKiller(LivingEntity victim, DamageSource damageSource) {
         if (damageSource != null && damageSource.is(DamageTypes.BAD_RESPAWN_POINT) && victim.level() instanceof ServerLevel serverLevel) {
             return getRecentBlockExplosion(victim)
@@ -160,11 +244,24 @@ public class DeathEventListener implements FabricListener {
         return Optional.empty();
     }
 
+    private Optional<ServerPlayer> getSuffocationKiller(LivingEntity victim) {
+        if (!(victim.level() instanceof ServerLevel serverLevel)) return Optional.empty();
+        return getSuffocationBlock(victim)
+                .map(FallingBlockMetadata::playerUUID)
+                .map(serverLevel.getServer().getPlayerList()::getPlayer);
+    }
+
     private String getBlockExplosionWeapon(LivingEntity victim) {
         return getRecentBlockExplosion(victim)
                 .map(ExplosionMetadata::explosionBlockName)
                 .map(new ItemNameFormatter()::apply)
                 .orElse("Block Explosion");
+    }
+
+    private String getSuffocationWeapon(LivingEntity victim) {
+        return getSuffocationBlock(victim)
+                .map(meta -> new ItemNameFormatter().apply(meta.blockName()))
+                .orElse("Suffocation");
     }
 
     private PlayerKill.Killer getKiller(ServerPlayer killer) {
@@ -183,7 +280,12 @@ public class DeathEventListener implements FabricListener {
             Entity source = tnt.getOwner();
             if (source instanceof ServerPlayer player) return Optional.of(player);
         }
-        if (killer == null) return getBlockExplosionKiller(victim, damageSource);
+        if (killer == null) {
+            if (damageSource != null && damageSource.is(DamageTypes.IN_WALL)) {
+                return getSuffocationKiller(victim);
+            }
+            return getBlockExplosionKiller(victim, damageSource);
+        }
 
         return Optional.empty();
     }
@@ -195,20 +297,30 @@ public class DeathEventListener implements FabricListener {
                     || damageSource.is(DamageTypes.PLAYER_EXPLOSION)) {
                 return DeathCause.EXPLOSION;
             }
+            if (damageSource.is(DamageTypes.IN_WALL)) {
+                return DeathCause.SUFFOCATION;
+            }
             if (damageSource.is(DamageTypes.THORNS)) {
                 return DeathCause.OTHER;
             }
         }
+
         if (killer == null) return DeathCause.OTHER;
         if (killer instanceof ServerPlayer) return DeathCause.MELEE;
         if (killer instanceof TamableAnimal) return DeathCause.PET;
         if (killer instanceof Projectile) return DeathCause.PROJECTILE;
         if (killer instanceof PrimedTnt) return DeathCause.EXPLOSION;
+
         return DeathCause.OTHER;
     }
 
-    public String findWeapon(Entity killer, LivingEntity victim) {
-        if (killer == null) return getBlockExplosionWeapon(victim);
+    public String findWeapon(Entity killer, LivingEntity victim, DamageSource damageSource) {
+        if (killer == null) {
+            if (damageSource != null && damageSource.is(DamageTypes.IN_WALL)) {
+                return getSuffocationWeapon(victim);
+            }
+            return getBlockExplosionWeapon(victim);
+        }
         if (killer instanceof ServerPlayer player) return getItemInHand(player);
         if (killer instanceof PrimedTnt) return "TNT";
 
