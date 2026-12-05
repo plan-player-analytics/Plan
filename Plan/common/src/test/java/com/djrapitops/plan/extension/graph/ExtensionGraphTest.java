@@ -372,8 +372,8 @@ class ExtensionGraphTest {
                 .join();
         assertEquals(Map.of(), database.query(new ExtensionPlayerDataQuery(TestConstants.PLAYER_ONE_UUID)));
         assertEquals(List.of(), database.query(new ExtensionServerDataQuery(serverUUID)));
-        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "alpha", "GroupValuesExtension", "groups")));
-        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "beta", "GroupValuesExtension", "groups")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "Miner", "GroupValuesExtension", "groups")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "Woodcutter", "GroupValuesExtension", "groups")));
         // Clear caches
         extensionService.getGraphSamplers().enableDisabled();
         asyncJSONResolverService.clearCache();
@@ -418,7 +418,7 @@ class ExtensionGraphTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("groupTestCases")
     void groupGraphVisible(String testCase, TestExtensions.GroupValuesExtension graphExtension, boolean pointStored, PlanConfig config, ServerUUID serverUUID, ExtensionSvc extensionService, ChromeDriver driver, Database database) {
-        String groupName = "beta";
+        String groupName = "Woodcutter";
         String graphName = "plan_extension_graph_groupvaluesextension_groupgraph";
         try {
             TestErrorLogger.throwErrors(!testCase.contains("throws"));

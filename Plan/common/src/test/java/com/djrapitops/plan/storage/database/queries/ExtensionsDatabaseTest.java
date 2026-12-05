@@ -95,6 +95,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionSettings.setEnabled("StatisticsExtension", true);
         extensionSettings.setEnabled("PlayerStatisticsExtension", true);
         extensionSettings.setEnabled("GroupValuesExtension", true);
+        extensionSettings.setEnabled("DuplicateGroupValuesExtension", true);
         extensionSettings.setEnabled("MultipleGroupProvidersExtension", true);
         extensionSettings.setEnabled("OtherGroupValuesExtension", true);
     }
@@ -250,11 +251,11 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
         extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
-        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.forPlugin(serverUUID(), "GroupValuesExtension")));
-        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "GroupValuesExtension", "groups")));
+        assertEquals(Set.of("Miner", "Woodcutter"), db().query(ExtensionGroupNamesQuery.forPlugin(serverUUID(), "GroupValuesExtension")));
+        assertEquals(Set.of("Miner", "Woodcutter"), db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "GroupValuesExtension", "groups")));
         assertTrue(db().query(ExtensionGroupNamesQuery.forProvider(serverUUID(), "GroupValuesExtension", "missingProvider")).isEmpty());
         assertTrue(db().query(ExtensionGroupNamesQuery.forPlugin(ServerUUID.randomUUID(), "GroupValuesExtension")).isEmpty());
-        assertEquals(Set.of("alpha", "beta"), db().query(ExtensionGroupNamesQuery.allGroups()));
+        assertEquals(Set.of("Miner", "Woodcutter"), db().query(ExtensionGroupNamesQuery.allGroups()));
 
         ExtensionData membershipData = db().query(new ExtensionServerDataQuery(serverUUID())).stream()
                 .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
@@ -266,40 +267,40 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         assertTrue(membershipDto.tabs().stream().allMatch(tab -> tab.tableData().isEmpty()));
         assertEquals(1, membershipDto.tabs().stream().mapToInt(tab -> tab.groupsData().size()).sum());
 
-        ExtensionData alphaData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha", "GroupValuesExtension", "groups")).stream()
+        ExtensionData minerData = db().query(new ExtensionGroupDataQuery(serverUUID(), "Miner", "GroupValuesExtension", "groups")).stream()
                 .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
                 .findFirst()
                 .orElseThrow(AssertionError::new);
-        ExtensionTabData alphaTab = alphaData.getTabs().get(0);
-        assertEquals("planExtensionGroupPlayerCount", alphaTab.getValueOrder().get(0));
-        assertEquals(1L, alphaTab.getNumber("planExtensionGroupPlayerCount").orElseThrow().getRawValue());
-        var alphaUserIds = db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups"));
-        assertEquals(1, alphaUserIds);
-        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups")));
-        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "groups")));
-        assertEquals(0, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("alpha"), "GroupValuesExtension", "missingProvider")));
-        OptionalAssert.equals("alpha", alphaTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
-        OptionalAssert.equals("5", alphaTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
-        assertEquals(1, alphaTab.getTableData().size());
-        assertEquals(1, alphaTab.getStatisticsData().size());
-        assertEquals(1, alphaTab.getFlagsData().size());
-        assertEquals("alpha", alphaTab.getTableData().get(0).getTable().getRows().get(0)[0]);
-        assertEquals("5", alphaTab.getTableData().get(0).getTable().getRows().get(0)[1]);
-        assertEquals(Map.of("group_length", 5L), alphaTab.getStatisticsData().get(0).getStatistics().getValueByKey());
-        assertEquals(Map.of("is_alpha", true), alphaTab.getFlagsData().get(0).flags().getValueByKey());
+        ExtensionTabData minerTab = minerData.getTabs().get(0);
+        assertEquals("planExtensionGroupPlayerCount", minerTab.getValueOrder().get(0));
+        assertEquals(1L, minerTab.getNumber("planExtensionGroupPlayerCount").orElseThrow().getRawValue());
+        var minerUserIds = db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("Miner"), "GroupValuesExtension", "groups"));
+        assertEquals(1, minerUserIds);
+        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("Miner"), "GroupValuesExtension", "groups")));
+        assertEquals(1, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("Miner"), "GroupValuesExtension", "groups")));
+        assertEquals(0, db().query(new ExtensionGroupPlayerCountQuery(List.of(serverUUID()), List.of("Miner"), "GroupValuesExtension", "missingProvider")));
+        OptionalAssert.equals("Miner", minerTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
+        OptionalAssert.equals("5", minerTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
+        assertEquals(1, minerTab.getTableData().size());
+        assertEquals(1, minerTab.getStatisticsData().size());
+        assertEquals(1, minerTab.getFlagsData().size());
+        assertEquals("Miner", minerTab.getTableData().get(0).getTable().getRows().get(0)[0]);
+        assertEquals("5", minerTab.getTableData().get(0).getTable().getRows().get(0)[1]);
+        assertEquals(Map.of("group_length", 5L), minerTab.getStatisticsData().get(0).getStatistics().getValueByKey());
+        assertEquals(Map.of("is_miner", true), minerTab.getFlagsData().get(0).flags().getValueByKey());
 
-        ExtensionData betaData = db().query(new ExtensionGroupDataQuery(serverUUID(), "beta", "GroupValuesExtension", "groups")).stream()
+        ExtensionData woodcutterData = db().query(new ExtensionGroupDataQuery(serverUUID(), "Woodcutter", "GroupValuesExtension", "groups")).stream()
                 .filter(data -> "GroupValuesExtension".equals(data.getExtensionInformation().getPluginName()))
                 .findFirst()
                 .orElseThrow(AssertionError::new);
-        ExtensionTabData betaTab = betaData.getTabs().get(0);
-        OptionalAssert.equals("beta", betaTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
-        OptionalAssert.equals("4", betaTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
-        assertEquals("beta", betaTab.getTableData().get(0).getTable().getRows().get(0)[0]);
-        assertEquals("4", betaTab.getTableData().get(0).getTable().getRows().get(0)[1]);
-        assertEquals(Map.of("group_length", 4L), betaTab.getStatisticsData().get(0).getStatistics().getValueByKey());
-        assertEquals(Map.of("is_alpha", false), betaTab.getFlagsData().get(0).flags().getValueByKey());
-        assertTrue(db().query(new ExtensionGroupDataQuery(ServerUUID.randomUUID(), "alpha", "GroupValuesExtension", "groups")).isEmpty());
+        ExtensionTabData woodcutterTab = woodcutterData.getTabs().get(0);
+        OptionalAssert.equals("Woodcutter", woodcutterTab.getString("groupName").map(ExtensionStringData::getFormattedValue));
+        OptionalAssert.equals("10", woodcutterTab.getNumber("groupNameLength").map(data -> data.getFormattedValue(Object::toString)));
+        assertEquals("Woodcutter", woodcutterTab.getTableData().get(0).getTable().getRows().get(0)[0]);
+        assertEquals("10", woodcutterTab.getTableData().get(0).getTable().getRows().get(0)[1]);
+        assertEquals(Map.of("group_length", 10L), woodcutterTab.getStatisticsData().get(0).getStatistics().getValueByKey());
+        assertEquals(Map.of("is_miner", false), woodcutterTab.getFlagsData().get(0).flags().getValueByKey());
+        assertTrue(db().query(new ExtensionGroupDataQuery(ServerUUID.randomUUID(), "Miner", "GroupValuesExtension", "groups")).isEmpty());
     }
 
     @Test
@@ -326,8 +327,8 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
 
         assertEquals(List.of(
-                new ExtensionGroupDataIdentifier("alpha", "GroupValuesExtension", "groups"),
-                new ExtensionGroupDataIdentifier("beta", "GroupValuesExtension", "groups"),
+                new ExtensionGroupDataIdentifier("Miner", "GroupValuesExtension", "groups"),
+                new ExtensionGroupDataIdentifier("Woodcutter", "GroupValuesExtension", "groups"),
                 new ExtensionGroupDataIdentifier("first-only", "MultipleGroupProvidersExtension", "firstGroups"),
                 new ExtensionGroupDataIdentifier("shared", "MultipleGroupProvidersExtension", "firstGroups"),
                 new ExtensionGroupDataIdentifier("second-only", "MultipleGroupProvidersExtension", "secondGroups"),
@@ -345,8 +346,8 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
         extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
-        List<ExtensionData> groupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha", "GroupValuesExtension", "groups"));
-        List<ExtensionData> duplicateGroupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "alpha", "DuplicateGroupValuesExtension", "groups"));
+        List<ExtensionData> groupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "Miner", "GroupValuesExtension", "groups"));
+        List<ExtensionData> duplicateGroupValuesData = db().query(new ExtensionGroupDataQuery(serverUUID(), "Miner", "DuplicateGroupValuesExtension", "groups"));
 
         assertEquals(1, groupValuesData.size());
         assertEquals("GroupValuesExtension", groupValuesData.get(0).getExtensionInformation().getPluginName());
@@ -366,7 +367,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.MANUAL);
         extensionService.updateGroupValues(CallEvents.GROUP_EXTENSION_REGISTER);
 
-        assertEquals(Set.of("alpha", "beta"), firstExtension.getGroupNamesReceived());
+        assertEquals(Set.of("Miner", "Woodcutter"), firstExtension.getGroupNamesReceived());
         assertEquals(Set.of("gamma"), secondExtension.getGroupNamesReceived());
 
         Awaitility.await().atMost(2, TimeUnit.SECONDS).until(() -> {
@@ -376,7 +377,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get("GroupValuesExtension").forEach(GroupGraphSampler::run);
         extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get("OtherGroupValuesExtension").forEach(GroupGraphSampler::run);
 
-        assertEquals(Set.of("alpha", "beta"), firstExtension.getGraphGroupNamesReceived());
+        assertEquals(Set.of("Miner", "Woodcutter"), firstExtension.getGraphGroupNamesReceived());
         assertEquals(Set.of("gamma"), secondExtension.getGraphGroupNamesReceived());
     }
 
@@ -404,13 +405,13 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
 
         Set<String> graphPoints = Set.copyOf(db().queryList(sql,
                 row -> row.getString("group_name") + ":" + row.getDouble("value_1"), serverUUID()));
-        assertEquals(Set.of("alpha:5.0", "beta:4.0"), graphPoints);
+        assertEquals(Set.of("Miner:5.0", "Woodcutter:10.0"), graphPoints);
         assertTrue(db().queryList(sql, row -> row.getString("group_name"), ServerUUID.randomUUID()).isEmpty());
 
         String graphTableName = ExtensionGraphMetadataTable.getTableName("GroupValuesExtension", "groupGraph");
-        ExtensionGraphDto alphaGraph = db().query(new ExtensionServerGraphQuery(serverUUID(), graphTableName, "alpha")).orElseThrow();
-        assertEquals(1, alphaGraph.dataPoints().size());
-        assertEquals(5.0, alphaGraph.dataPoints().get(0)[1].doubleValue());
+        ExtensionGraphDto minerGraph = db().query(new ExtensionServerGraphQuery(serverUUID(), graphTableName, "Miner")).orElseThrow();
+        assertEquals(1, minerGraph.dataPoints().size());
+        assertEquals(5.0, minerGraph.dataPoints().get(0)[1].doubleValue());
         assertTrue(db().query(new ExtensionServerGraphQuery(serverUUID(), graphTableName, "unknown")).orElseThrow().dataPoints().isEmpty());
     }
 

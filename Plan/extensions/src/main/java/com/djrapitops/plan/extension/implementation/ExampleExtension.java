@@ -54,7 +54,7 @@ public class ExampleExtension implements DataExtension {
 
     @GroupProvider(text = "groups")
     public String[] groups(UUID playerUUID) {
-        return new String[]{"Example group"};
+        return new String[]{"Miner", "Woodcutter"};
     }
 
     @StringProvider(text = "group name")
@@ -83,7 +83,7 @@ public class ExampleExtension implements DataExtension {
 
     @FlagsProvider(text = "Group flags")
     public Flags groupFlags(Group group) {
-        return Flags.create().put("is_alpha", "alpha".equals(group.getGroupName()));
+        return Flags.create().put("is_miner", "Miner".equals(group.getGroupName()));
     }
 
     @GraphProvider(displayName = "Group graph", strategy = HistoryStrategy.ONLY_APPEND_MISSING)

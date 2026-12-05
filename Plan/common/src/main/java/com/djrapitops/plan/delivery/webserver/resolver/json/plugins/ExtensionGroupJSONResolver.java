@@ -98,7 +98,7 @@ public class ExtensionGroupJSONResolver extends JSONResolver {
                             @ExampleObject("Server 1"), @ExampleObject("1")
                     }),
                     @Parameter(in = ParameterIn.QUERY, required = true, name = "group", description = "Group name to get data for", examples = {
-                            @ExampleObject("alpha")
+                            @ExampleObject("Miner")
                     }),
                     @Parameter(in = ParameterIn.QUERY, required = true, name = "pluginName", description = "Plugin name that provides the group", examples = {
                             @ExampleObject("ExampleExtension")

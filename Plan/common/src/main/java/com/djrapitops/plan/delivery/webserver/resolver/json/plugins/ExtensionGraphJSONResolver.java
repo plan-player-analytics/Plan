@@ -118,7 +118,7 @@ public class ExtensionGraphJSONResolver implements Resolver {
                             @ExampleObject("1fb39d2a-eb82-4868-b245-1fad17d823b3"),
                     }),
                     @Parameter(in = ParameterIn.QUERY, name = "group", description = "Group name to get data for", examples = {
-                            @ExampleObject("alpha")
+                            @ExampleObject("Miner")
                     })
             },
             requestBody = @RequestBody(content = @Content(examples = @ExampleObject()))

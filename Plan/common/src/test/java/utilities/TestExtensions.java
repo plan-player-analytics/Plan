@@ -313,7 +313,7 @@ public class TestExtensions {
 
         @GroupProvider(text = "groups")
         public String[] groups(UUID playerUUID) {
-            return new String[]{"alpha", "alpha", "beta"};
+            return new String[]{"Miner", "Miner", "Woodcutter"};
         }
 
         @StringProvider(text = "group name")
@@ -343,7 +343,7 @@ public class TestExtensions {
 
         @FlagsProvider(text = "Group flags")
         public Flags groupFlags(Group group) {
-            return Flags.create().put("is_alpha", "alpha".equals(group.getGroupName()));
+            return Flags.create().put("is_miner", "Miner".equals(group.getGroupName()));
         }
 
         @GraphProvider(displayName = "Group graph", strategy = HistoryStrategy.ONLY_APPEND_MISSING)
@@ -373,7 +373,7 @@ public class TestExtensions {
     public static class DuplicateGroupValuesExtension implements DataExtension {
         @GroupProvider(text = "groups")
         public String[] groups(UUID playerUUID) {
-            return new String[]{"alpha"};
+            return new String[]{"Miner"};
         }
 
         @StringProvider(text = "duplicate group name")
