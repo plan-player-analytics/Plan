@@ -18,7 +18,7 @@ dependencies {
 
     minecraft "com.mojang:minecraft:26.3"
     implementation "net.fabricmc:fabric-loader:0.19.5"
-    implementation("me.lucko:fabric-permissions-api:0.7.0")
+    implementation("me.lucko:fabric-permissions-api:0.7.2")
 
     // Fabric API
     Set<String> apiModules = [
