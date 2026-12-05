@@ -1,14 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Col, Modal, Row } from 'react-bootstrap';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
 import {
     ExtensionData,
     ExtensionTab,
+    ExtensionTableData,
 } from '../../dataHooks/model/extension/ExtensionData';
 import { useExtensionGroupData } from '../../dataHooks/extensionHooks';
-import { useMetadata } from '../../hooks/metadataHook';
-import { usePlayer } from '../../views/layout/PlayerPage';
+import { useCurrentServer } from '../../hooks/useCurrentServer';
 import { ExtensionCardContent } from './ExtensionCard';
 import { CardSection } from '../cards/CardSection';
 import { ChartLoader } from '../navigation/Loader';
@@ -48,37 +47,17 @@ export const GroupsTable = ({ uuid, tab, width, pluginName }: Props) => {
         [tab.groupsData],
     );
 
-    const metadata = useMetadata();
-    const { identifier, serverName } = useParams();
-    const playerPayload = usePlayer() as {
-        player?: { info: { uuid: string } };
-    };
-    const player = playerPayload?.player;
-    const server = player
-        ? serverName
-        : identifier || (metadata?.loaded ? metadata.serverUUID : undefined);
-    const serverUUID =
-        metadata?.loaded && metadata.networkMetadata
-            ? metadata.networkMetadata.servers.find(
-                  (candidate) =>
-                      candidate.serverName === server ||
-                      candidate.serverUUID === server,
-              )?.serverUUID
+    const { serverUUID } = useCurrentServer();
+
+    const openGroupModal = (table: ExtensionTableData) => {
+        return serverUUID
+            ? (groupName: string) =>
+                  setSelectedGroup({
+                      providerName: table.tableName,
+                      groupName,
+                  })
             : undefined;
-    const serverIdentifier = serverUUID || server;
-    const currentServerName =
-        metadata?.loaded && serverIdentifier
-            ? metadata.networkMetadata?.servers.find(
-                  (candidate) =>
-                      candidate.serverUUID === serverIdentifier ||
-                      candidate.serverName === serverIdentifier,
-              )?.serverName ||
-              (metadata.serverUUID === serverIdentifier
-                  ? metadata.serverName
-                  : undefined) ||
-              serverName ||
-              serverIdentifier
-            : serverName || serverIdentifier;
+    };
 
     return (
         <>
@@ -93,23 +72,13 @@ export const GroupsTable = ({ uuid, tab, width, pluginName }: Props) => {
                                 ...table,
                                 table: { ...table.table, rows },
                             }}
-                            onFirstColumnClick={
-                                serverIdentifier
-                                    ? (groupName) =>
-                                          setSelectedGroup({
-                                              providerName: table.tableName,
-                                              groupName,
-                                          })
-                                    : undefined
-                            }
+                            onFirstColumnClick={openGroupModal(table)}
                         />
                     </CardSection>
                 </Col>
             ))}
-            {selectedGroup && serverIdentifier && (
+            {selectedGroup && serverUUID && (
                 <ExtensionGroupModal
-                    server={serverIdentifier}
-                    serverName={currentServerName || serverIdentifier}
                     pluginName={pluginName}
                     providerName={selectedGroup.providerName}
                     groupName={selectedGroup.groupName}
@@ -121,8 +90,6 @@ export const GroupsTable = ({ uuid, tab, width, pluginName }: Props) => {
 };
 
 type ModalProps = {
-    server: string;
-    serverName: string;
     pluginName: string;
     providerName: string;
     groupName: string;
@@ -130,41 +97,21 @@ type ModalProps = {
 };
 
 const ExtensionGroupModal = ({
-    server,
-    serverName,
     pluginName,
     providerName,
     groupName,
     onHide,
 }: ModalProps) => {
     const { t } = useTranslation();
-    const metadata = useMetadata();
+    const { serverUUID, serverName, server } = useCurrentServer();
     const [queryOpen, setQueryOpen] = useState(false);
     const [queryData, setQueryData] = useState<QueryResult>();
 
     const openQuery = async () => {
+        if (!serverUUID) return;
+
         setQueryOpen(true);
         setQueryData(undefined);
-
-        const loadedMetadata = metadata.loaded ? metadata : undefined;
-        const networkServer = loadedMetadata?.networkMetadata?.servers.find(
-            (candidate) =>
-                candidate.serverUUID === server ||
-                candidate.serverName === server,
-        );
-        const viewServers = networkServer
-            ? [networkServer]
-            : loadedMetadata &&
-                (loadedMetadata.serverUUID === server ||
-                    loadedMetadata.serverName === server)
-              ? [
-                    {
-                        serverUUID: loadedMetadata.serverUUID,
-                        serverName: loadedMetadata.serverName,
-                        proxy: loadedMetadata.isProxy,
-                    },
-                ]
-              : [];
 
         const formattedDate = (date: Date) =>
             `${String(date.getDate()).padStart(2, '0')}/${String(
@@ -174,7 +121,7 @@ const ExtensionGroupModal = ({
         const response = await postQuery({
             filters: [
                 {
-                    kind: `pluginGroups-${serverName} ${pluginName} ${providerName}`,
+                    kind: `pluginGroups-${serverName || serverUUID} ${pluginName} ${providerName}`,
                     parameters: {
                         selected: JSON.stringify([groupName]),
                     },
@@ -185,7 +132,7 @@ const ExtensionGroupModal = ({
                 afterTime: '00:00',
                 beforeDate: formattedDate(now),
                 beforeTime: '23:59',
-                servers: viewServers,
+                servers: [server],
             },
         });
         if (response?.data) {
@@ -197,7 +144,12 @@ const ExtensionGroupModal = ({
 
     return (
         <>
-            <Modal id='extension-group-modal' show onHide={onHide} size='xl' scrollable>
+            <Modal
+                id='extension-group-modal'
+                show
+                onHide={onHide}
+                size='xl'
+                scrollable>
                 <Modal.Header>
                     <Modal.Title>
                         <FontAwesomeIcon icon={faUsers} /> {groupName}
@@ -220,13 +172,15 @@ const ExtensionGroupModal = ({
                                 <ErrorViewBody error={error as PlanError} />
                             )}>
                             <React.Suspense fallback={<ChartLoader />}>
-                                <ExtensionGroupModalData
-                                    server={server}
-                                    groupName={groupName}
-                                    pluginName={pluginName}
-                                    providerName={providerName}
-                                    noDataText={t('generic.noData')}
-                                />
+                                {serverUUID && (
+                                    <ExtensionGroupModalData
+                                        server={serverUUID}
+                                        groupName={groupName}
+                                        pluginName={pluginName}
+                                        providerName={providerName}
+                                        noDataText={t('generic.noData')}
+                                    />
+                                )}
                             </React.Suspense>
                         </ErrorBoundary>
                     </Modal.Body>
@@ -257,7 +211,12 @@ const ExtensionGroupModalData = ({
     providerName,
     noDataText,
 }: ModalDataProps) => {
-    const { data } = useExtensionGroupData(server, groupName, pluginName, providerName);
+    const { data } = useExtensionGroupData(
+        server,
+        groupName,
+        pluginName,
+        providerName,
+    );
     const extensions = data as ExtensionData[];
 
     if (extensions.length === 0) return <p>{noDataText}</p>;
