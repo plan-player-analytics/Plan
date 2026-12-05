@@ -23,8 +23,8 @@ import com.djrapitops.plan.delivery.web.resolver.exception.NotFoundException;
 import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifiersQuery.ExtensionGroupDataIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionInformationQueries;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerInfo;
@@ -353,7 +353,7 @@ public class ServerPageExporter extends FileExporter {
 
 
     private void exportExtensionGroupDataJSON(Path toDirectory, ServerUUID serverUUID) throws IOException {
-        for (ExtensionGroupDataIdentifier identifier : dbSystem.getDatabase().query(new ExtensionGroupDataIdentifiersQuery(serverUUID))) {
+        for (ExtensionGroupDataIdentifier identifier : dbSystem.getDatabase().query(ExtensionInformationQueries.extensionGroupDataIdentifiers(serverUUID))) {
             String pluginName = identifier.pluginName();
             String providerName = identifier.providerName();
             String groupName = identifier.groupName();

@@ -332,7 +332,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
                 new ExtensionGroupDataIdentifier("shared", "MultipleGroupProvidersExtension", "firstGroups"),
                 new ExtensionGroupDataIdentifier("second-only", "MultipleGroupProvidersExtension", "secondGroups"),
                 new ExtensionGroupDataIdentifier("shared", "MultipleGroupProvidersExtension", "secondGroups")
-        ), db().query(new ExtensionGroupDataIdentifiersQuery(serverUUID())));
+        ), db().query(ExtensionInformationQueries.extensionGroupDataIdentifiers(serverUUID())));
     }
 
     @Test
