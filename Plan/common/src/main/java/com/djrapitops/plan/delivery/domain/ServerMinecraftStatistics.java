@@ -23,5 +23,5 @@ import java.util.Map;
  *
  * @author AuroraLS3
  */
-public record ServerMinecraftStatistics(String serverUUID, Map<String, Integer> statistics) {
+public record ServerMinecraftStatistics(String serverUUID, Map<String, Long> statistics) {
 }

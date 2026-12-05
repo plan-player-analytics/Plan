@@ -78,10 +78,10 @@ public class StatisticsQueries {
 
             @Override
             public List<ServerMinecraftStatistics> processResults(ResultSet set) throws SQLException {
-                Map<String, Map<String, Integer>> statsByServerUuid = new HashMap<>();
+                Map<String, Map<String, Long>> statsByServerUuid = new HashMap<>();
                 while (set.next()) {
-                    Map<String, Integer> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
-                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getInt(StatisticValueTable.VALUE));
+                    Map<String, Long> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
+                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getLong(StatisticValueTable.VALUE));
                 }
                 return statsByServerUuid.entrySet().stream()
                         .map(entry -> new ServerMinecraftStatistics(entry.getKey(), entry.getValue()))
@@ -106,10 +106,10 @@ public class StatisticsQueries {
 
             @Override
             public List<ServerMinecraftStatistics> processResults(ResultSet set) throws SQLException {
-                Map<String, Map<String, Integer>> statsByServerUuid = new HashMap<>();
+                Map<String, Map<String, Long>> statsByServerUuid = new HashMap<>();
                 while (set.next()) {
-                    Map<String, Integer> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
-                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getInt(StatisticValueTable.VALUE));
+                    Map<String, Long> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
+                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getLong(StatisticValueTable.VALUE));
                 }
                 return statsByServerUuid.entrySet().stream()
                         .map(entry -> new ServerMinecraftStatistics(entry.getKey(), entry.getValue()))
@@ -128,10 +128,10 @@ public class StatisticsQueries {
         return new QueryAllStatement<>(sql) {
             @Override
             public List<ServerMinecraftStatistics> processResults(ResultSet set) throws SQLException {
-                Map<String, Map<String, Integer>> statsByServerUuid = new HashMap<>();
+                Map<String, Map<String, Long>> statsByServerUuid = new HashMap<>();
                 while (set.next()) {
-                    Map<String, Integer> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
-                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getInt(StatisticValueTable.VALUE));
+                    Map<String, Long> stats = statsByServerUuid.computeIfAbsent(set.getString(ServerTable.SERVER_UUID), Maps::create);
+                    stats.put(set.getString(StatisticTable.STATISTIC_NAME), set.getLong(StatisticValueTable.VALUE));
                 }
                 return statsByServerUuid.entrySet().stream()
                         .map(entry -> new ServerMinecraftStatistics(entry.getKey(), entry.getValue()))
@@ -150,9 +150,9 @@ public class StatisticsQueries {
         return new QueryAllStatement<>(sql) {
             @Override
             public List<ServerMinecraftStatistics> processResults(ResultSet set) throws SQLException {
-                Map<String, Integer> stats = new HashMap<>();
+                Map<String, Long> stats = new HashMap<>();
                 while (set.next()) {
-                    int newValue = set.getInt(StatisticValueTable.VALUE);
+                    long newValue = set.getLong(StatisticValueTable.VALUE);
                     stats.compute(set.getString(StatisticTable.STATISTIC_NAME), (key, value) -> value != null ? value + newValue : newValue);
                 }
                 return List.of(new ServerMinecraftStatistics(null, stats));

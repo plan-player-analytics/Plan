@@ -55,6 +55,7 @@ public interface DatabaseTestAggregate extends
         KillsDeathCausePatchTest,
         PlayerRetentionQueriesTest,
         PluginMetadataQueriesTest,
+        StatisticsQueriesTest,
         PlayerCountQueriesTest {
     /* Collects all query tests together so its easier to implement database tests */
 }
