@@ -54,12 +54,10 @@ public class ExtensionServerFlagsQuery implements Query<Map<Integer, ExtensionDa
     @Override
     public Map<Integer, ExtensionData.Builder> executeQuery(SQLDB db) {
         boolean forGroup = groupName != null;
-        String valuesTable = forGroup ? ExtensionFlagGroupValueTable.TABLE_NAME : ExtensionFlagServerValueTable.TABLE_NAME;
-        String valueColumn = forGroup ? ExtensionFlagGroupValueTable.VALUE : ExtensionFlagServerValueTable.VALUE;
-        String serverJoin = LEFT_JOIN + ServerTable.TABLE_NAME + " s on s." + ServerTable.SERVER_UUID + "=pl." + ExtensionPluginTable.SERVER_UUID;
-        String valueJoin = forGroup
-                ? LEFT_JOIN + valuesTable + " v on v." + ExtensionFlagGroupValueTable.FLAG_ID + "=f." + ExtensionFlagTable.ID + " AND v." + ExtensionFlagGroupValueTable.SERVER_ID + "=s." + ServerTable.ID + " AND v." + ExtensionFlagGroupValueTable.GROUP_NAME + "=?"
-                : LEFT_JOIN + valuesTable + " v on v." + ExtensionFlagServerValueTable.FLAG_ID + "=f." + ExtensionFlagTable.ID + " AND v." + ExtensionFlagServerValueTable.SERVER_ID + "=s." + ServerTable.ID;
+        return forGroup ? queryGroup(db) : queryServer(db);
+    }
+
+    private Map<Integer, ExtensionData.Builder> queryGroup(SQLDB db) {
         String sql = SELECT +
                 "pl." + ExtensionPluginTable.ID + " as plugin_id," +
                 "p." + ExtensionProviderTable.ID + " as provider_id," +
@@ -75,19 +73,53 @@ public class ExtensionServerFlagsQuery implements Query<Map<Integer, ExtensionDa
                 "i2." + ExtensionIconTable.FAMILY + " as tab_icon_family," +
                 "i2." + ExtensionIconTable.COLOR + " as tab_icon_color," +
                 "f." + ExtensionFlagTable.FLAG_NAME + " as flag_name," +
-                "v." + valueColumn + " as flag_value" +
+                "v." + ExtensionFlagGroupValueTable.VALUE + " as flag_value" +
                 FROM + ExtensionFlagTable.TABLE_NAME + " f" +
                 INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p on p." + ExtensionProviderTable.ID + "=f." + ExtensionFlagTable.PROVIDER_ID +
                 INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " pl on pl." + ExtensionPluginTable.ID + "=p." + ExtensionProviderTable.PLUGIN_ID +
-                serverJoin +
-                valueJoin +
+                LEFT_JOIN + ServerTable.TABLE_NAME + " s on s." + ServerTable.SERVER_UUID + "=pl." + ExtensionPluginTable.SERVER_UUID +
+                LEFT_JOIN + ExtensionFlagGroupValueTable.TABLE_NAME + " v on v." + ExtensionFlagGroupValueTable.FLAG_ID + "=f." + ExtensionFlagTable.ID + " AND v." + ExtensionFlagGroupValueTable.SERVER_ID + "=s." + ServerTable.ID + " AND v." + ExtensionFlagGroupValueTable.GROUP_NAME + "=?" +
                 LEFT_JOIN + ExtensionTabTable.TABLE_NAME + " t on t." + ExtensionTabTable.ID + "=p." + ExtensionProviderTable.TAB_ID +
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i1 on i1." + ExtensionIconTable.ID + "=p." + ExtensionProviderTable.ICON_ID +
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i2 on i2." + ExtensionIconTable.ID + "=t." + ExtensionTabTable.ICON_ID +
                 WHERE + "pl." + ExtensionPluginTable.SERVER_UUID + "=?" +
                  AND + "f." + ExtensionFlagTable.PARAMETER_TYPE + "=?" +
                 ORDER_BY + "plugin_id ASC, provider_id ASC, flag_name ASC";
+        return query(db, sql, true);
+    }
 
+    private Map<Integer, ExtensionData.Builder> queryServer(SQLDB db) {
+        String sql = SELECT +
+                "pl." + ExtensionPluginTable.ID + " as plugin_id," +
+                "p." + ExtensionProviderTable.ID + " as provider_id," +
+                "p." + ExtensionProviderTable.PROVIDER_NAME + " as provider_name," +
+                "p." + ExtensionProviderTable.TEXT + " as provider_text," +
+                "i1." + ExtensionIconTable.ICON_NAME + " as provider_icon_name," +
+                "i1." + ExtensionIconTable.FAMILY + " as provider_icon_family," +
+                "i1." + ExtensionIconTable.COLOR + " as provider_icon_color," +
+                "t." + ExtensionTabTable.TAB_NAME + " as tab_name," +
+                "t." + ExtensionTabTable.TAB_PRIORITY + " as tab_priority," +
+                "t." + ExtensionTabTable.ELEMENT_ORDER + " as element_order," +
+                "i2." + ExtensionIconTable.ICON_NAME + " as tab_icon_name," +
+                "i2." + ExtensionIconTable.FAMILY + " as tab_icon_family," +
+                "i2." + ExtensionIconTable.COLOR + " as tab_icon_color," +
+                "f." + ExtensionFlagTable.FLAG_NAME + " as flag_name," +
+                "v." + ExtensionFlagServerValueTable.VALUE + " as flag_value" +
+                FROM + ExtensionFlagTable.TABLE_NAME + " f" +
+                INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p on p." + ExtensionProviderTable.ID + "=f." + ExtensionFlagTable.PROVIDER_ID +
+                INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " pl on pl." + ExtensionPluginTable.ID + "=p." + ExtensionProviderTable.PLUGIN_ID +
+                LEFT_JOIN + ServerTable.TABLE_NAME + " s on s." + ServerTable.SERVER_UUID + "=pl." + ExtensionPluginTable.SERVER_UUID +
+                LEFT_JOIN + ExtensionFlagServerValueTable.TABLE_NAME + " v on v." + ExtensionFlagServerValueTable.FLAG_ID + "=f." + ExtensionFlagTable.ID + " AND v." + ExtensionFlagServerValueTable.SERVER_ID + "=s." + ServerTable.ID +
+                LEFT_JOIN + ExtensionTabTable.TABLE_NAME + " t on t." + ExtensionTabTable.ID + "=p." + ExtensionProviderTable.TAB_ID +
+                LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i1 on i1." + ExtensionIconTable.ID + "=p." + ExtensionProviderTable.ICON_ID +
+                LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i2 on i2." + ExtensionIconTable.ID + "=t." + ExtensionTabTable.ICON_ID +
+                WHERE + "pl." + ExtensionPluginTable.SERVER_UUID + "=?" +
+                 AND + "f." + ExtensionFlagTable.PARAMETER_TYPE + "=?" +
+                ORDER_BY + "plugin_id ASC, provider_id ASC, flag_name ASC";
+        return query(db, sql, false);
+    }
+
+    private Map<Integer, ExtensionData.Builder> query(SQLDB db, String sql, boolean forGroup) {
         return db.query(new QueryStatement<>(sql, 1000) {
             @Override
             public void prepare(PreparedStatement statement) throws SQLException {
