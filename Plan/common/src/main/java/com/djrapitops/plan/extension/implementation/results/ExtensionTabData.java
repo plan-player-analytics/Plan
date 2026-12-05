@@ -92,8 +92,9 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
 
     public void addNumberData(ExtensionNumberData data) {
         String name = data.getDescription().getName();
+        if (numberData.containsKey(name)) return; // Don't override if given via API by plugin already
+
         numberData.put(name, data);
-        descriptions.removeIf(description -> description.getName().equals(name));
         descriptions.add(data.getDescription());
 
         List<String> valueOrder = new ArrayList<>(descriptions.stream().sorted()
