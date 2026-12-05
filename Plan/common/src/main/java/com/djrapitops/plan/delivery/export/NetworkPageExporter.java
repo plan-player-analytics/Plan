@@ -23,12 +23,15 @@ import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionInformationQueries;
+import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.PlanConfig;
 import com.djrapitops.plan.storage.database.DBSystem;
 import com.djrapitops.plan.storage.database.Database;
+import com.djrapitops.plan.storage.database.sql.tables.extension.TableType;
 import com.djrapitops.plan.storage.file.PlanFiles;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
@@ -212,6 +215,14 @@ public class NetworkPageExporter extends FileExporter {
                 datapointType + DatapointType.AFK_TIME_PERCENTAGE_REGULAR_PLAYER_AVERAGE + afterMillis + TimeUnit.DAYS.toMillis(60) + beforeMillis + TimeUnit.DAYS.toMillis(30),
                 datapointType + DatapointType.AFK_TIME_PERCENTAGE_REGULAR_PLAYER_AVERAGE + afterMillis + TimeUnit.DAYS.toMillis(30)
         );
+
+        var groupGraphTableNames = dbSystem.getDatabase().query(ExtensionGraphQueries.findGraphTableNames(serverUUID, TableType.GROUP));
+        var groupNames = dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forServer(serverUUID));
+        for (String graphTableName : groupGraphTableNames) {
+            for (String groupName : groupNames) {
+                exportJSON(toDirectory, "extensionGraph?graph=" + graphTableName + "&server=" + serverUUID + "&group=" + groupName);
+            }
+        }
     }
 
     private void exportExtensionGroupDataJSON(Path toDirectory, ServerUUID serverUUID) throws IOException {

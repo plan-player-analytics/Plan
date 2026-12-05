@@ -24,6 +24,7 @@ import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionInformationQueries;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
@@ -303,6 +304,13 @@ public class ServerPageExporter extends FileExporter {
 
         for (String graphTableName : dbSystem.getDatabase().query(ExtensionGraphQueries.findGraphTableNames(TableType.SERVER))) {
             exportJSON(toDirectory, "extensionGraph?graph=" + graphTableName + "&server=" + serverUUID);
+        }
+        var groupGraphTableNames = dbSystem.getDatabase().query(ExtensionGraphQueries.findGraphTableNames(serverUUID, TableType.GROUP));
+        var groupNames = dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forServer(serverUUID));
+        for (String graphTableName : groupGraphTableNames) {
+            for (String groupName : groupNames) {
+                exportJSON(toDirectory, "extensionGraph?graph=" + graphTableName + "&server=" + serverUUID + "&group=" + groupName);
+            }
         }
     }
 
