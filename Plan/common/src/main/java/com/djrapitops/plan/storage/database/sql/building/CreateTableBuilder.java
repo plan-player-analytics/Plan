@@ -18,6 +18,8 @@ package com.djrapitops.plan.storage.database.sql.building;
 
 import com.djrapitops.plan.storage.database.DBType;
 
+import java.util.UUID;
+
 /**
  * SQL Builder creating statements for table creation, removal and modification.
  *
@@ -29,6 +31,7 @@ public class CreateTableBuilder {
 
     private final StringBuilder columns;
     private final StringBuilder keyConstraints;
+    private final String tableName;
 
     private StringBuilder columnBuilder;
     private int columnCount = 0;
@@ -38,6 +41,7 @@ public class CreateTableBuilder {
         this.dbType = dbType;
         columns = new StringBuilder("CREATE " + (temporaryTable ? "TEMPORARY " : "") + "TABLE IF NOT EXISTS " + tableName + " (");
         keyConstraints = new StringBuilder();
+        this.tableName = tableName;
     }
 
     public static CreateTableBuilder create(String tableName, DBType type) {
@@ -105,6 +109,13 @@ public class CreateTableBuilder {
         if (constraintCount > 0) {
             keyConstraints.append(',');
         }
+        // MySQL caps foreign key identifiers to 64 characters.
+        if ((tableName + "_ibfk_10").length() >= 64) {
+            String foreignKeyName = "plan_" + UUID.randomUUID().toString().replace('-', '_') + "_ibfk";
+            keyConstraints.append("CONSTRAINT ")
+                    .append(foreignKeyName)
+                    .append(" ");
+        }
         keyConstraints.append("FOREIGN KEY(")
                 .append(column)
                 .append(") REFERENCES ")
@@ -120,6 +131,12 @@ public class CreateTableBuilder {
         finalizeColumn();
         if (constraintCount > 0) {
             keyConstraints.append(',');
+        }
+        if ((tableName + '_' + column + "_ibfk_1").length() >= 64) {
+            String foreignKeyName = "plan_" + UUID.randomUUID().toString().replace('-', '_') + "_ibfk";
+            keyConstraints.append("CONSTRAINT ")
+                    .append(foreignKeyName)
+                    .append(" ");
         }
         keyConstraints.append("PRIMARY KEY (").append(column).append(')');
         constraintCount++;

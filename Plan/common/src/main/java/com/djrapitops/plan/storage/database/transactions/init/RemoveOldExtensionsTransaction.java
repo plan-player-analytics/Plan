@@ -87,12 +87,17 @@ public class RemoveOldExtensionsTransaction extends ThrowawayTransaction {
         execute(DELETE_FROM + ExtensionStatisticServerValueTable.TABLE_NAME + WHERE + ExtensionStatisticServerValueTable.STATISTIC_ID + " IN ("
                 + SELECT + ExtensionStatisticTable.ID + FROM + ExtensionStatisticTable.TABLE_NAME + WHERE + ExtensionStatisticTable.PROVIDER_ID + "=" + providerId +
                 ")");
+        execute(DELETE_FROM + ExtensionStatisticGroupValueTable.TABLE_NAME + WHERE + ExtensionStatisticGroupValueTable.STATISTIC_ID + " IN ("
+                + SELECT + ExtensionStatisticTable.ID + FROM + ExtensionStatisticTable.TABLE_NAME + WHERE + ExtensionStatisticTable.PROVIDER_ID + "=" + providerId +
+                ")");
     }
 
     private void removeFlags(Integer providerId) {
         execute(DELETE_FROM + ExtensionFlagPlayerValueTable.TABLE_NAME + WHERE + ExtensionFlagPlayerValueTable.FLAG_ID + " IN ("
                 + SELECT + ExtensionFlagTable.ID + FROM + ExtensionFlagTable.TABLE_NAME + WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + providerId + ")");
         execute(DELETE_FROM + ExtensionFlagServerValueTable.TABLE_NAME + WHERE + ExtensionFlagServerValueTable.FLAG_ID + " IN ("
+                + SELECT + ExtensionFlagTable.ID + FROM + ExtensionFlagTable.TABLE_NAME + WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + providerId + ")");
+        execute(DELETE_FROM + ExtensionFlagGroupValueTable.TABLE_NAME + WHERE + ExtensionFlagGroupValueTable.FLAG_ID + " IN ("
                 + SELECT + ExtensionFlagTable.ID + FROM + ExtensionFlagTable.TABLE_NAME + WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + providerId + ")");
         execute(DELETE_FROM + ExtensionFlagTable.TABLE_NAME + WHERE + ExtensionFlagTable.PROVIDER_ID + "=" + providerId);
     }
@@ -109,6 +114,7 @@ public class RemoveOldExtensionsTransaction extends ThrowawayTransaction {
                 ExtensionPlayerValueTable.TABLE_NAME,
                 ExtensionServerValueTable.TABLE_NAME,
                 ExtensionGroupsTable.TABLE_NAME,
+                ExtensionGroupValueTable.TABLE_NAME,
                 ExtensionGraphLabelTable.ToProviderTable.TABLE_NAME,
                 ExtensionGraphUnitTable.ToProviderTable.TABLE_NAME,
                 ExtensionGraphFormatTable.ToProviderTable.TABLE_NAME,
@@ -124,7 +130,8 @@ public class RemoveOldExtensionsTransaction extends ThrowawayTransaction {
     private void removeTableValues(Integer providerID) {
         for (String table : new String[]{
                 ExtensionPlayerTableValueTable.TABLE_NAME,
-                ExtensionServerTableValueTable.TABLE_NAME
+                ExtensionServerTableValueTable.TABLE_NAME,
+                ExtensionGroupTableValueTable.TABLE_NAME
         }) {
             execute(DELETE_FROM + table + WHERE + "table_id=" + providerID);
         }

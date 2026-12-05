@@ -11,9 +11,10 @@ type Props = {
     uuid: string;
     tab: ExtensionTab;
     width: number;
+    groupName?: string;
 };
 
-export const ExtensionGraphs = ({ uuid, tab, width }: Props) => {
+export const ExtensionGraphs = ({ uuid, tab, width, groupName }: Props) => {
     const metadata = useMetadata();
 
     if (!metadata?.loaded || !metadata.networkMetadata) return null;
@@ -45,6 +46,7 @@ export const ExtensionGraphs = ({ uuid, tab, width }: Props) => {
                             graph={graphName}
                             server={serverUUID || server}
                             player={player?.info.uuid}
+                            groupName={groupName}
                         />
                     </CardSection>
                 </Col>

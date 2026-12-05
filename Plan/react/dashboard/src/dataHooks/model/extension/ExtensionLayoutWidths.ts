@@ -84,7 +84,7 @@ export const computeLayoutWidths = (
     const hasValues = tabs.some((tab) => tab.values?.length);
     const hasGraph = tabs.some((tab) => tab.graphNames?.length);
     const hasTable = tabs.some((tab) => tab.tableData?.length);
-    const hasGroups = false;
+    const hasGroups = tabs.some((tab) => tab.groupsData?.length);
     const hasStatistics = tabs.some((tab) => tab.statisticsData?.length);
     const hasFlags = tabs.some((tab) => tab.flagsData?.length);
     const includedItems: Set<ElementOrder> = new Set(

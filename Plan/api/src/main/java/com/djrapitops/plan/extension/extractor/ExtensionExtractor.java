@@ -249,7 +249,7 @@ public final class ExtensionExtractor {
         Method method = extensionMethod.getMethod();
 
         validateReturnType(method, Flags.class);
-        validateMethodArguments(method, false, UUID.class, String.class);
+        validateMethodArguments(method, false, UUID.class, String.class, Group.class);
         validateMethodAnnotationPropertyLength(annotation.text(), "text", 50, method);
     }
 
@@ -365,7 +365,7 @@ public final class ExtensionExtractor {
             if (!hasAnyOf(conditionalMethod,
                     BooleanProvider.class, DoubleProvider.class, NumberProvider.class,
                     PercentageProvider.class, StringProvider.class, ComponentProvider.class,
-                    TableProvider.class, StatisticsProvider.class,
+                    TableProvider.class, StatisticsProvider.class, FlagsProvider.class,
                     GroupProvider.class, DataBuilderProvider.class, GraphProvider.class
             )) {
                 throw new IllegalArgumentException(extensionName + "." + conditionalMethod.getName() + " did not have any associated Provider for Conditional.");
@@ -375,6 +375,10 @@ public final class ExtensionExtractor {
             }
             if (hasAnyOf(conditionalMethod, GraphProvider.class)) {
                 throw new IllegalArgumentException(extensionName + "." + conditionalMethod.getName() + " had Conditional, but GraphProvider does not support it!");
+            }
+            Class<?>[] parameters = conditionalMethod.getParameterTypes();
+            if (parameters.length >= 1 && Group.class.equals(parameters[0])) {
+                throw new IllegalArgumentException(extensionName + "." + conditionalMethod.getName() + " had Conditional, but Group parameter does not support it!");
             }
         }
     }

@@ -115,7 +115,7 @@ public class ExtensionAggregateGroupsQuery implements Query<Map<Integer, Extensi
             int tableID = set.getInt(ExtensionPlayerTableValueTable.TABLE_ID);
 
             if (!tables.contains(pluginID, tableID)) {
-                tables.put(pluginID, tableID, extractTable(set));
+                tables.putGroupTable(pluginID, tableID, extractTable(set));
             }
             tables.addRow(pluginID, tableID, set.getString("group_name"), set.getInt("count"));
         }

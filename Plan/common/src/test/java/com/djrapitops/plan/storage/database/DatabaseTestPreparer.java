@@ -31,6 +31,11 @@ import java.io.File;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 
+/**
+ * Any interface that extends this should be added to {@link DatabaseTestAggregate} and the tests are run with {@link SQLiteTest} or {@link MySQLTest}.
+ *
+ * @author AuroraLS3
+ */
 public interface DatabaseTestPreparer {
 
     String[] worlds = new String[]{"TestWorld", "TestWorld2"};

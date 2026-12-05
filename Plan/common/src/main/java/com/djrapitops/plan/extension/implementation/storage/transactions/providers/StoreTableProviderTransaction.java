@@ -18,7 +18,6 @@ package com.djrapitops.plan.extension.implementation.storage.transactions.provid
 
 import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.extension.icon.IconAccessor;
-import com.djrapitops.plan.extension.implementation.MethodType;
 import com.djrapitops.plan.extension.implementation.ProviderInformation;
 import com.djrapitops.plan.extension.implementation.providers.Parameters;
 import com.djrapitops.plan.extension.table.Table;
@@ -26,6 +25,7 @@ import com.djrapitops.plan.extension.table.TableColumnFormat;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionPluginTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionTabTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.TableType;
 import com.djrapitops.plan.storage.database.transactions.ExecStatement;
 import com.djrapitops.plan.storage.database.transactions.Executable;
 import com.djrapitops.plan.storage.database.transactions.ThrowawayTransaction;
@@ -47,17 +47,21 @@ public class StoreTableProviderTransaction extends ThrowawayTransaction {
     private final ServerUUID serverUUID;
     private final ProviderInformation information;
     private final Table table;
-    private final boolean forPlayer;
+    private final TableType valuesFor;
 
     public StoreTableProviderTransaction(ProviderInformation information, Parameters parameters, Table table) {
-        this(parameters.getServerUUID(), information, table, parameters.getMethodType() == MethodType.PLAYER);
+        this(parameters.getServerUUID(), information, table, TableType.forMethodType(parameters.getMethodType()));
     }
 
     public StoreTableProviderTransaction(ServerUUID serverUUID, ProviderInformation information, Table table, boolean forPlayer) {
+        this(serverUUID, information, table, forPlayer ? TableType.PLAYER : TableType.SERVER);
+    }
+
+    private StoreTableProviderTransaction(ServerUUID serverUUID, ProviderInformation information, Table table, TableType valuesFor) {
         this.information = information;
         this.table = table;
         this.serverUUID = serverUUID;
-        this.forPlayer = forPlayer;
+        this.valuesFor = valuesFor;
     }
 
     @Override
@@ -123,7 +127,7 @@ public class StoreTableProviderTransaction extends ThrowawayTransaction {
                 setStringOrNull(statement, 18, formats[2] == TableColumnFormat.NONE ? null : formats[2].name());
                 setStringOrNull(statement, 19, formats[3] == TableColumnFormat.NONE ? null : formats[3].name());
                 setStringOrNull(statement, 20, formats[4] == TableColumnFormat.NONE ? null : formats[4].name());
-                statement.setInt(21, forPlayer ? VALUES_FOR_PLAYER : VALUES_FOR_SERVER);
+                statement.setInt(21, valuesFor.getTableType());
                 statement.setString(22, information.getName());
                 ExtensionPluginTable.set2PluginValuesToStatement(statement, 23, information.getPluginName(), serverUUID);
             }
@@ -196,7 +200,7 @@ public class StoreTableProviderTransaction extends ThrowawayTransaction {
                 setStringOrNull(statement, 21, formats[2] == TableColumnFormat.NONE ? null : formats[2].name());
                 setStringOrNull(statement, 22, formats[3] == TableColumnFormat.NONE ? null : formats[3].name());
                 setStringOrNull(statement, 23, formats[4] == TableColumnFormat.NONE ? null : formats[4].name());
-                statement.setInt(24, forPlayer ? VALUES_FOR_PLAYER : VALUES_FOR_SERVER);
+                statement.setInt(24, valuesFor.getTableType());
             }
         };
     }

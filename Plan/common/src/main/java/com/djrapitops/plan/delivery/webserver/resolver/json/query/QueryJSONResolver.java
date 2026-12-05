@@ -120,7 +120,9 @@ public class QueryJSONResolver implements AsyncResolver {
                 || user.hasPermission(WebPermission.PAGE_NETWORK_OVERVIEW_GRAPHS_CALENDAR)
                 || user.hasPermission(WebPermission.PAGE_SERVER_ONLINE_ACTIVITY_GRAPHS_CALENDAR)
                 || user.hasPermission(WebPermission.PAGE_NETWORK_GEOLOCATIONS_MAP)
-                || user.hasPermission(WebPermission.PAGE_SERVER_GEOLOCATIONS_MAP);
+                || user.hasPermission(WebPermission.PAGE_SERVER_GEOLOCATIONS_MAP)
+                || user.hasPermission(WebPermission.PAGE_NETWORK_PLUGINS)
+                || user.hasPermission(WebPermission.PAGE_SERVER_PLUGINS);
     }
 
     @GET
@@ -210,7 +212,15 @@ public class QueryJSONResolver implements AsyncResolver {
                         WebPermission.PAGE_SERVER_GEOLOCATIONS_MAP
                 };
             default:
-                return new WebPermission[]{WebPermission.ACCESS_QUERY};
+                if (filterKind.startsWith("pluginGroups-")) {
+                    return new WebPermission[]{
+                            WebPermission.ACCESS_QUERY,
+                            WebPermission.PAGE_NETWORK_PLUGINS,
+                            WebPermission.PAGE_SERVER_PLUGINS
+                    };
+                } else {
+                    return new WebPermission[]{WebPermission.ACCESS_QUERY};
+                }
         }
     }
 

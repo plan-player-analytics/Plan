@@ -10,9 +10,10 @@ import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 
 type Props = {
     extension: ExtensionData;
+    groupName?: string;
 };
 
-export const ExtensionCard = ({ extension }: Props) => {
+export const ExtensionCard = ({ extension, groupName }: Props) => {
     const [collapsed, setCollapsed] = useState(false);
 
     const reorder = () => {
@@ -60,32 +61,48 @@ export const ExtensionCard = ({ extension }: Props) => {
                     </h6>
                 </Card.Header>
                 <div className={'collapse ' + (collapsed ? '' : 'show')}>
-                    <TopNavTabs
-                        onChange={reorder}
-                        tabs={
-                            extension.onlyGenericTab
-                                ? []
-                                : extension.tabs.map((tab) => ({
-                                      key: tab.tabInformation.tabName,
-                                      header: (
-                                          <>
-                                              <ExtensionIcon
-                                                  icon={tab.tabInformation.icon}
-                                              />{' '}
-                                              {tab.tabInformation.tabName}
-                                          </>
-                                      ),
-                                  }))
-                        }>
-                        {(activeIndex) => (
-                            <ExtensionTab
-                                tab={extension.tabs[activeIndex]}
-                                widths={extension.widths}
-                            />
-                        )}
-                    </TopNavTabs>
+                    <ExtensionCardContent
+                        extension={extension}
+                        groupName={groupName}
+                        reorder={reorder}
+                    />
                 </div>
             </Card>
         </Col>
+    );
+};
+
+export const ExtensionCardContent = ({
+    extension,
+    groupName,
+    reorder,
+}: Props & { reorder?: () => void }) => {
+    return (
+        <TopNavTabs
+            onChange={reorder}
+            tabs={
+                extension.onlyGenericTab
+                    ? []
+                    : extension.tabs.map((tab) => ({
+                          key: tab.tabInformation.tabName,
+                          header: (
+                              <>
+                                  <ExtensionIcon
+                                      icon={tab.tabInformation.icon}
+                                  />{' '}
+                                  {tab.tabInformation.tabName}
+                              </>
+                          ),
+                      }))
+            }>
+            {(activeIndex) => (
+                <ExtensionTab
+                    tab={extension.tabs[activeIndex]}
+                    widths={extension.widths}
+                    groupName={groupName}
+                    pluginName={extension.extensionInformation.pluginName}
+                />
+            )}
+        </TopNavTabs>
     );
 };

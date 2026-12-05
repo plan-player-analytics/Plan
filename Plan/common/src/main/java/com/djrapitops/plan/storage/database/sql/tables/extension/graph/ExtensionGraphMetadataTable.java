@@ -138,6 +138,15 @@ public class ExtensionGraphMetadataTable {
                     .foreignKey("user_id", UsersTable.TABLE_NAME, UsersTable.ID)
                     .foreignKey(serverIdColumn, ServerTable.TABLE_NAME, ServerTable.ID)
                     .build();
+        } else if (type == TableType.GROUP) {
+            return CreateTableBuilder.create(getTableName(pluginName, methodName), dbType)
+                    .column(ID, Sql.INT).primaryKey()
+                    .column(serverIdColumn, INT).notNull()
+                    .column("x", Sql.LONG).notNull()
+                    .column("group_name", Sql.varchar(50)).notNull()
+                    .column("value_1", Sql.DOUBLE)
+                    .foreignKey(serverIdColumn, ServerTable.TABLE_NAME, ServerTable.ID)
+                    .build();
         }
         throw new DBOpException("Unsupported table type " + type.name());
     }
@@ -154,15 +163,17 @@ public class ExtensionGraphMetadataTable {
     }
 
     public static String insertToGraphTableSql(String pluginName, String methodName, int columnCount, TableType type) {
+        String contextColumn = type == TableType.PLAYER ? "user_id" : type == TableType.GROUP ? "group_name" : "";
+        String contextValue = type == TableType.PLAYER ? UsersTable.SELECT_USER_ID : type == TableType.GROUP ? "?" : "";
         if (columnCount == 0) {
             return INSERT_INTO + getTableName(pluginName, methodName) + " (" +
                     "server_id," +
                     "x" +
-                    (type == TableType.PLAYER ? ",user_id" : "") +
+                    (contextColumn.isEmpty() ? "" : "," + contextColumn) +
                     ") VALUES (" +
                     ServerTable.SELECT_SERVER_ID + ',' +
                     "?" +
-                    (type == TableType.PLAYER ? ',' + UsersTable.SELECT_USER_ID : "") +
+                    (contextValue.isEmpty() ? "" : ',' + contextValue) +
                     ")"; // Handles 0 value insert
         }
 
@@ -173,12 +184,12 @@ public class ExtensionGraphMetadataTable {
         return INSERT_INTO + getTableName(pluginName, methodName) + " (" +
                 "server_id," +
                 "x," +
-                (type == TableType.PLAYER ? "user_id," : "") +
+                (contextColumn.isEmpty() ? "" : contextColumn + ',') +
                 valueList +
                 ") VALUES (" +
                 ServerTable.SELECT_SERVER_ID + ',' +
                 "?," +
-                (type == TableType.PLAYER ? UsersTable.SELECT_USER_ID + ',' : "") +
+                (contextValue.isEmpty() ? "" : contextValue + ',') +
                 Sql.nParameters(columnCount) +
                 ")";
     }
@@ -193,19 +204,30 @@ public class ExtensionGraphMetadataTable {
                 valueList +
                 WHERE + "server_id=" + ServerTable.SELECT_SERVER_ID +
                 AND + "x=?" +
-                (type == TableType.PLAYER ? AND + "user_id=" + UsersTable.SELECT_USER_ID : "");
+                (type == TableType.PLAYER ? AND + "user_id=" + UsersTable.SELECT_USER_ID
+                        : type == TableType.GROUP ? AND + "group_name=?" : "");
     }
 
     public static String selectFromGraphTableSql(String graphTableName, TableType type) {
+        return selectFromGraphTableSql(graphTableName, type, null);
+    }
+
+    public static String selectFromGraphTableSql(String graphTableName, TableType type, String groupName) {
         return SELECT + "*" + FROM + graphTableName + WHERE +
                 "server_id=" + ServerTable.SELECT_SERVER_ID +
                 (type == TableType.PLAYER ? AND + "user_id=" + UsersTable.SELECT_USER_ID : "") +
+                (type == TableType.GROUP && groupName != null ? AND + "group_name=?" : "") +
                 ORDER_BY + "x ASC";
     }
 
     public static String selectXValuesSql(String pluginName, String providerName, TableType type) {
+        return selectXValuesSql(pluginName, providerName, type, null);
+    }
+
+    public static String selectXValuesSql(String pluginName, String providerName, TableType type, String groupName) {
         return SELECT + "x" + FROM + getTableName(pluginName, providerName) +
                 WHERE + "server_id=" + ServerTable.SELECT_SERVER_ID +
-                (type == TableType.PLAYER ? AND + "user_id=" + UsersTable.SELECT_USER_ID : "");
+                (type == TableType.PLAYER ? AND + "user_id=" + UsersTable.SELECT_USER_ID : "") +
+                (type == TableType.GROUP && groupName != null ? AND + "group_name=?" : "");
     }
 }

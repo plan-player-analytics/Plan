@@ -65,6 +65,8 @@ public class CreateTablesTransaction extends OperationCriticalTransaction {
                 ExtensionPlayerTableValueTable.TABLE_NAME,
                 ExtensionServerTableValueTable.TABLE_NAME,
                 ExtensionGroupsTable.TABLE_NAME,
+                ExtensionGroupValueTable.TABLE_NAME,
+                ExtensionGroupTableValueTable.TABLE_NAME,
                 ExtensionGraphMetadataTable.TABLE_NAME,
                 ExtensionGraphLabelTable.TABLE_NAME,
                 ExtensionGraphLabelTable.ToProviderTable.TABLE_NAME,
@@ -79,9 +81,11 @@ public class CreateTablesTransaction extends OperationCriticalTransaction {
                 ExtensionStatisticTable.TABLE_NAME,
                 ExtensionStatisticPlayerValueTable.TABLE_NAME,
                 ExtensionStatisticServerValueTable.TABLE_NAME,
+                ExtensionStatisticGroupValueTable.TABLE_NAME,
                 ExtensionFlagTable.TABLE_NAME,
                 ExtensionFlagPlayerValueTable.TABLE_NAME,
-                ExtensionFlagServerValueTable.TABLE_NAME
+                ExtensionFlagServerValueTable.TABLE_NAME,
+                ExtensionFlagGroupValueTable.TABLE_NAME
         };
     }
 
@@ -130,6 +134,8 @@ public class CreateTablesTransaction extends OperationCriticalTransaction {
         execute(ExtensionPlayerTableValueTable.createTableSQL(dbType));
         execute(ExtensionServerTableValueTable.createTableSQL(dbType));
         execute(ExtensionGroupsTable.createTableSQL(dbType));
+        execute(ExtensionGroupValueTable.createTableSQL(dbType));
+        execute(ExtensionGroupTableValueTable.createTableSQL(dbType));
         execute(ExtensionGraphMetadataTable.createTableSQL(dbType));
         execute(ExtensionGraphLabelTable.createTableSQL(dbType));
         execute(ExtensionGraphLabelTable.ToProviderTable.createTableSQL(dbType));
@@ -144,8 +150,10 @@ public class CreateTablesTransaction extends OperationCriticalTransaction {
         execute(ExtensionStatisticTable.createTableSQL(dbType));
         execute(ExtensionStatisticPlayerValueTable.createTableSQL(dbType));
         execute(ExtensionStatisticServerValueTable.createTableSQL(dbType));
+        execute(ExtensionStatisticGroupValueTable.createTableSQL(dbType));
         execute(ExtensionFlagTable.createTableSQL(dbType));
         execute(ExtensionFlagPlayerValueTable.createTableSQL(dbType));
         execute(ExtensionFlagServerValueTable.createTableSQL(dbType));
+        execute(ExtensionFlagGroupValueTable.createTableSQL(dbType));
     }
 }

@@ -23,6 +23,7 @@ import com.djrapitops.plan.extension.annotation.*;
 import com.djrapitops.plan.extension.builder.ExtensionDataBuilder;
 import com.djrapitops.plan.extension.graph.ServerGraphDataSource;
 import com.djrapitops.plan.extension.statistic.Flags;
+import com.djrapitops.plan.extension.statistic.Statistics;
 import com.djrapitops.plan.extension.table.Table;
 import org.junit.jupiter.api.Test;
 
@@ -668,16 +669,72 @@ class ExtensionExtractorTest {
     }
 
     @Test
-    void flagsProviderDoesNotSupportGroupParameter() {
+    void providersSupportGroupParameter() {
         @PluginInfo(name = "Extension")
         class Extension implements DataExtension {
+            @BooleanProvider(text = "Boolean")
+            public boolean booleanValue(Group group) {
+                return false;
+            }
+
+            @NumberProvider(text = "Number")
+            public long numberValue(Group group) {
+                return 0;
+            }
+
+            @DoubleProvider(text = "Double")
+            public double doubleValue(Group group) {
+                return 0;
+            }
+
+            @PercentageProvider(text = "Percentage")
+            public double percentageValue(Group group) {
+                return 0;
+            }
+
+            @StringProvider(text = "String")
+            public String stringValue(Group group) {
+                return null;
+            }
+
+            @ComponentProvider(text = "Component")
+            public Component componentValue(Group group) {
+                return null;
+            }
+
+            @TableProvider
+            public Table tableValue(Group group) {
+                return null;
+            }
+
+            @StatisticsProvider
+            public Statistics statisticsValue(Group group) {
+                return null;
+            }
+
             @FlagsProvider(text = "Flags")
-            public Flags method(Group group) {
+            public Flags flagsValue(Group group) {
                 return Flags.create();
+            }
+
+            @DataBuilderProvider
+            public ExtensionDataBuilder dataBuilderValue(Group group) {
+                return null;
             }
         }
 
         ExtensionExtractor underTest = new ExtensionExtractor(new Extension());
-        assertThrows(IllegalArgumentException.class, underTest::validateAnnotations);
+        underTest.validateAnnotations();
+        ExtensionMethods groupMethods = underTest.getMethods().get(ExtensionMethod.ParameterType.GROUP);
+        assertEquals(1, groupMethods.getBooleanProviders().size());
+        assertEquals(1, groupMethods.getNumberProviders().size());
+        assertEquals(1, groupMethods.getDoubleProviders().size());
+        assertEquals(1, groupMethods.getPercentageProviders().size());
+        assertEquals(1, groupMethods.getStringProviders().size());
+        assertEquals(1, groupMethods.getComponentProviders().size());
+        assertEquals(1, groupMethods.getTableProviders().size());
+        assertEquals(1, groupMethods.getStatisticsProviders().size());
+        assertEquals(1, groupMethods.getFlagsProviders().size());
+        assertEquals(1, groupMethods.getDataBuilderProviders().size());
     }
 }

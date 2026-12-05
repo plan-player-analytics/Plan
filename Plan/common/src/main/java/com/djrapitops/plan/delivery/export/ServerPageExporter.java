@@ -23,6 +23,9 @@ import com.djrapitops.plan.delivery.web.resolver.exception.NotFoundException;
 import com.djrapitops.plan.delivery.web.resolver.request.Request;
 import com.djrapitops.plan.delivery.webserver.resolver.json.RootJSONResolver;
 import com.djrapitops.plan.exceptions.WebUserAuthException;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataIdentifier;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionInformationQueries;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerInfo;
@@ -133,6 +136,7 @@ public class ServerPageExporter extends FileExporter {
         String server = "&server=" + serverUUID;
         String afterMillis = "&afterMillisAgo=";
         String beforeMillis = "&beforeMillisAgo=";
+        exportExtensionGroupDataJSON(toDirectory, serverUUID);
         exportJSON(toDirectory,
                 "onlineInsights?server=" + serverUUID,
                 "graph?type=playersOnline&server=" + serverUUID,
@@ -301,6 +305,13 @@ public class ServerPageExporter extends FileExporter {
         for (String graphTableName : dbSystem.getDatabase().query(ExtensionGraphQueries.findGraphTableNames(TableType.SERVER))) {
             exportJSON(toDirectory, "extensionGraph?graph=" + graphTableName + "&server=" + serverUUID);
         }
+        var groupGraphTableNames = dbSystem.getDatabase().query(ExtensionGraphQueries.findGraphTableNames(serverUUID, TableType.GROUP));
+        var groupNames = dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forServer(serverUUID));
+        for (String graphTableName : groupGraphTableNames) {
+            for (String groupName : groupNames) {
+                exportJSON(toDirectory, "extensionGraph?graph=" + graphTableName + "&server=" + serverUUID + "&group=" + groupName);
+            }
+        }
     }
 
     private void exportDatapointJSON(Path toDirectory, DatapointType type, ServerUUID serverUUID) throws IOException {
@@ -348,6 +359,16 @@ public class ServerPageExporter extends FileExporter {
         );
     }
 
+
+    private void exportExtensionGroupDataJSON(Path toDirectory, ServerUUID serverUUID) throws IOException {
+        for (ExtensionGroupDataIdentifier identifier : dbSystem.getDatabase().query(ExtensionInformationQueries.extensionGroupDataIdentifiers(serverUUID))) {
+            String pluginName = identifier.pluginName();
+            String providerName = identifier.providerName();
+            String groupName = identifier.groupName();
+            String resource = "extensionGroupData?server=" + serverUUID + "&pluginName=" + pluginName + "&providerName=" + providerName + "&group=" + groupName;
+            exportJSON(toDirectory, resource);
+        }
+    }
 
     private void exportJSON(Path toDirectory, String... resources) throws IOException {
         for (String resource : resources) {

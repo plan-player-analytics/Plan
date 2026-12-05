@@ -22,9 +22,12 @@ import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.ExtensionSvc;
 import com.djrapitops.plan.extension.NotReadyException;
 import com.djrapitops.plan.extension.implementation.providers.gathering.ExtensionMetadataStorage;
+import com.djrapitops.plan.extension.implementation.providers.gathering.GroupGraphSampler;
 import com.djrapitops.plan.extension.implementation.providers.gathering.ServerGraphSampler;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionPlayerDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionServerDataQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
 import com.djrapitops.plan.identification.Server;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.PlanConfig;
@@ -47,7 +50,10 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.testcontainers.shaded.org.awaitility.Awaitility;
-import utilities.*;
+import utilities.RandomData;
+import utilities.TestConstants;
+import utilities.TestErrorLogger;
+import utilities.TestExtensions;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -147,7 +153,7 @@ class ExtensionGraphTest {
                 Arguments.of("10. Length mismatch: empty metadata, non-empty data points", new TestExtensions.PlayerGraphExtension()
                         .point(() -> Optional.of(new DataPoint(System.currentTimeMillis(), 10.0, 20.0)))
                         .pointHistory(() -> List.of(new DataPoint(System.currentTimeMillis(), 10.0, 20.0)))
-                        .seriesMetadata(() -> List.of())
+                        .seriesMetadata(List::of)
                 ),
                 Arguments.of("11. Length mismatch: non-empty metadata, empty data points", new TestExtensions.PlayerGraphExtension()
                         .point(() -> Optional.of(new DataPoint(System.currentTimeMillis())))
@@ -239,7 +245,7 @@ class ExtensionGraphTest {
                 Arguments.of("10. Length mismatch: empty metadata, non-empty data points", new TestExtensions.ServerGraphExtension()
                         .point(() -> Optional.of(new DataPoint(System.currentTimeMillis(), 10.0, 20.0)))
                         .pointHistory(() -> List.of(new DataPoint(System.currentTimeMillis(), 10.0, 20.0)))
-                        .seriesMetadata(() -> List.of())
+                        .seriesMetadata(List::of)
                 ),
                 Arguments.of("11. Length mismatch: non-empty metadata, empty data points", new TestExtensions.ServerGraphExtension()
                         .point(() -> Optional.of(new DataPoint(System.currentTimeMillis())))
@@ -276,6 +282,79 @@ class ExtensionGraphTest {
         );
     }
 
+    static Stream<Arguments> groupTestCases() {
+        return Stream.of(
+                Arguments.of("1. Green path: n values and n metadata", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, 10.0, 20.0)))
+                        .pointHistory((currentTimestamp, groupName) -> List.of(
+                                new DataPoint(currentTimestamp - 1000, 5.0, 15.0),
+                                new DataPoint(currentTimestamp, 10.0, 20.0)
+                        ))
+                        .seriesMetadata(() -> List.of(
+                                new SeriesMetadata("Series A", "ms", GraphFormatType.MILLISECONDS, "#ff0000"),
+                                new SeriesMetadata("Series B", "MB", GraphFormatType.BYTES, "#00ff00")
+                        )), true),
+                Arguments.of("2. Empty defaults (omit builder methods)", new TestExtensions.GroupValuesExtension(), false),
+                Arguments.of("3. Nulls returned: point returns null", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> null), false),
+                Arguments.of("4. Nulls returned: pointHistory returns null", new TestExtensions.GroupValuesExtension()
+                        .pointHistory((currentTimestamp, groupName) -> null), false),
+                Arguments.of("5. Nulls returned: seriesMetadata returns null", new TestExtensions.GroupValuesExtension()
+                        .seriesMetadata(() -> null), false),
+                Arguments.of("6. Nulls returned: all return null", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> null)
+                        .pointHistory((currentTimestamp, groupName) -> null)
+                        .seriesMetadata(() -> null), false),
+                Arguments.of("7. Nulls returned: DataPoint contains null values and series metadata contains null fields", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, Arrays.asList(null, 42.0))))
+                        .pointHistory((currentTimestamp, groupName) -> Collections.singletonList(null))
+                        .seriesMetadata(() -> List.of(
+                                new SeriesMetadata(null, null, null, null),
+                                new SeriesMetadata("Series 2", null, GraphFormatType.NONE, null)
+                        )), false),
+                Arguments.of("8. Length mismatch: metadata > dataPoint values", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, 10.0)))
+                        .pointHistory((currentTimestamp, groupName) -> List.of(new DataPoint(currentTimestamp, 10.0)))
+                        .seriesMetadata(() -> List.of(
+                                new SeriesMetadata("Series 1", "ms", GraphFormatType.MILLISECONDS, null),
+                                new SeriesMetadata("Series 2", "ms", GraphFormatType.MILLISECONDS, null),
+                                new SeriesMetadata("Series 3", "ms", GraphFormatType.MILLISECONDS, null)
+                        )), false),
+                Arguments.of("9. Length mismatch: metadata < dataPoint values", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, 10.0, 20.0, 30.0)))
+                        .pointHistory((currentTimestamp, groupName) -> List.of(new DataPoint(currentTimestamp, 10.0, 20.0, 30.0)))
+                        .seriesMetadata(() -> List.of(new SeriesMetadata("Series 1", "ms", GraphFormatType.MILLISECONDS, null))), false),
+                Arguments.of("10. Length mismatch: empty metadata, non-empty data points", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp, 10.0, 20.0)))
+                        .pointHistory((currentTimestamp, groupName) -> List.of(new DataPoint(currentTimestamp, 10.0, 20.0)))
+                        .seriesMetadata(List::of), false),
+                Arguments.of("11. Length mismatch: non-empty metadata, empty data points", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> Optional.of(new DataPoint(currentTimestamp)))
+                        .pointHistory((currentTimestamp, groupName) -> List.of(new DataPoint(currentTimestamp)))
+                        .seriesMetadata(() -> List.of(new SeriesMetadata("Series 1", "ms", GraphFormatType.MILLISECONDS, null))), false),
+                Arguments.of("12. Exceptions: point throws RuntimeException", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> {
+                            throw new RuntimeException("Error in getPoint");
+                        }), false),
+                Arguments.of("13. Exceptions: pointHistory throws RuntimeException", new TestExtensions.GroupValuesExtension()
+                        .pointHistory((currentTimestamp, groupName) -> {
+                            throw new RuntimeException("Error in getPointHistory");
+                        }), false),
+                Arguments.of("15. point NotReadyException", new TestExtensions.GroupValuesExtension()
+                        .point((currentTimestamp, groupName) -> {
+                            throw new NotReadyException();
+                        }), false),
+                Arguments.of("16. pointHistory NotReadyException", new TestExtensions.GroupValuesExtension()
+                        .pointHistory((currentTimestamp, groupName) -> {
+                            throw new NotReadyException();
+                        }), false),
+                Arguments.of("17. seriesMetadata NotReadyException", new TestExtensions.GroupValuesExtension()
+                        .seriesMetadata(() -> {
+                            throw new NotReadyException();
+                        }), false)
+        );
+    }
+
     @BeforeEach
     void setUp(Database database, ServerUUID serverUUID, ChromeDriver driver) {
         storePlayer(database, serverUUID);
@@ -287,11 +366,14 @@ class ExtensionGraphTest {
         // Remove data
         config.getExtensionSettings().setEnabled("PlayerGraphExtension", false);
         config.getExtensionSettings().setEnabled("ServerGraphExtension", false);
+        config.getExtensionSettings().setEnabled("GroupValuesExtension", false);
         database.executeTransaction(new RemoveOldExtensionsTransaction(new ExtensionMetadataStorage(dbSystem),
                         config.getExtensionSettings(), -TimeUnit.MINUTES.toMillis(60), serverUUID))
                 .join();
         assertEquals(Map.of(), database.query(new ExtensionPlayerDataQuery(TestConstants.PLAYER_ONE_UUID)));
         assertEquals(List.of(), database.query(new ExtensionServerDataQuery(serverUUID)));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "Miner", "GroupValuesExtension", "groups")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "Woodcutter", "GroupValuesExtension", "groups")));
         // Clear caches
         extensionService.getGraphSamplers().enableDisabled();
         asyncJSONResolverService.clearCache();
@@ -325,6 +407,63 @@ class ExtensionGraphTest {
             SeleniumExtension.waitForElementToBeVisible(By.id("player-plugin-data"), driver);
             assertAll(
                     () -> assertDoesNotThrow(() -> driver.findElement(By.id(element)), () -> "Did not see #" + element + " at " + address),
+                    () -> assertNoLogs(driver, address)
+            );
+        } finally {
+            extensionService.unregister(graphExtension);
+        }
+    }
+
+    @DisplayName("Group extension graph functionality")
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("groupTestCases")
+    void groupGraphVisible(String testCase, TestExtensions.GroupValuesExtension graphExtension, boolean pointStored, PlanConfig config, ServerUUID serverUUID, ExtensionSvc extensionService, ChromeDriver driver, Database database) {
+        String groupName = "Woodcutter";
+        String graphName = "plan_extension_graph_groupvaluesextension_groupgraph";
+        try {
+            TestErrorLogger.throwErrors(!testCase.contains("throws"));
+            config.getExtensionSettings().setEnabled("GroupValuesExtension", true);
+            assertDoesNotThrow(() -> extensionService.register(graphExtension));
+            // Player join registers the group and gathers its extension data
+            assertDoesNotThrow(() -> extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.PLAYER_JOIN));
+            assertDoesNotThrow(() -> extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.PLAYER_LEAVE));
+
+            Awaitility.await()
+                    .atMost(5, TimeUnit.SECONDS)
+                    .until(() -> database.getTransactionQueueSize() == 0
+                            && database.query(new ExtensionGroupDataQuery(serverUUID, groupName, graphExtension.getPluginName(), "groups"))
+                            .stream()
+                            .anyMatch(extension -> extension.getTabs().stream()
+                                    .anyMatch(tab -> tab.getGraphNames().contains(graphName))));
+
+            Awaitility.await()
+                    .atMost(4, TimeUnit.SECONDS)
+                    .until(() -> extensionService.getGraphSamplers().getActiveGroupGraphSamplers()
+                            .containsKey(graphExtension.getPluginName()));
+            extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get(graphExtension.getPluginName())
+                    .forEach(GroupGraphSampler::run);
+            TestErrorLogger.throwErrors(true);
+
+            Awaitility.await()
+                    .atMost(6, TimeUnit.SECONDS)
+                    .until(() -> !graphExtension.getGraphGroupNamesReceived().isEmpty());
+
+            Awaitility.await()
+                    .atMost(3, TimeUnit.SECONDS)
+                    .until(() -> database.getTransactionQueueSize() == 0
+                            && (!pointStored || database.query(ExtensionGraphQueries.findLastModified(serverUUID, groupName, graphName)).isPresent()));
+
+            String address = "http://localhost:" + TEST_PORT_NUMBER + "/server/" + serverUUID + "/plugins-overview";
+            driver.get(address);
+
+            SeleniumExtension.waitForElementToBeVisible(By.id("server-plugin-data"), driver);
+            By groupNameButton = By.cssSelector("button[id^='extension-group-name-'][id$='-" + groupName + "']");
+            SeleniumExtension.waitForElementToBeVisible(groupNameButton, driver);
+            driver.findElement(groupNameButton).click();
+            SeleniumExtension.waitForElementToBeVisible(By.id("extension-group-modal"), driver);
+            SeleniumExtension.waitForElementToBeVisible(By.id(graphName), driver, 15);
+            assertAll(
+                    () -> assertDoesNotThrow(() -> driver.findElement(By.id(graphName)), () -> "Did not see #" + graphName + " at " + address),
                     () -> assertNoLogs(driver, address)
             );
         } finally {

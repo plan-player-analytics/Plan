@@ -22,8 +22,7 @@ import com.djrapitops.plan.extension.ExtensionSvc;
 import com.djrapitops.plan.extension.icon.Color;
 import com.djrapitops.plan.extension.icon.Icon;
 import com.djrapitops.plan.extension.implementation.results.*;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionPlayerDataQuery;
-import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionServerDataQuery;
+import com.djrapitops.plan.extension.implementation.storage.queries.*;
 import com.djrapitops.plan.extension.implementation.storage.queries.playertable.ExtensionServerTableDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionPlayerStatisticsQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionServerStatisticsQuery;
@@ -50,10 +49,7 @@ import utilities.TestConstants;
 import utilities.TestErrorLogger;
 import utilities.TestExtensions.*;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -228,13 +224,13 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         OptionalAssert.equals("5", tabData.getNumber("value_avg").map(data -> data.getFormattedValue(Objects::toString)));
         OptionalAssert.equals("5", tabData.getNumber("value_total").map(data -> data.getFormattedValue(Objects::toString)));
 
-        List<ExtensionTableData> tableData = tabData.getTableData();
-        assertEquals(1, tableData.size());
+        List<ExtensionTableData> groupsData = tabData.getGroupsData();
+        assertEquals(1, groupsData.size());
         Table expected = Table.builder()
                 .columnOne("a group", Icon.called("user-group").build())
                 .columnTwo("Players", Icon.called("user").build())
                 .addRow("Group", 1).build();
-        Table result = tableData.get(0).getTable();
+        Table result = groupsData.get(0).getTable();
         assertEquals(expected, result);
     }
 
@@ -393,6 +389,7 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
     default void extensionServerTableValuesAreInserted() {
         ExtensionSvc extensionService = extensionService();
 
+        extensionService.register(new ServerExtension());
         extensionService.register(new TableExtension());
         extensionService.updateServerValues(CallEvents.MANUAL);
         extensionService.updateServerValues(CallEvents.MANUAL);
@@ -400,7 +397,10 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         List<ExtensionData> ofServer = db().query(new ExtensionServerDataQuery(serverUUID()));
         assertFalse(ofServer.isEmpty());
 
-        ExtensionData extensionData = ofServer.get(0);
+        ExtensionData extensionData = ofServer.stream()
+                .filter(data -> "TableExtension".equals(data.getExtensionInformation().getPluginName()))
+                .findFirst()
+                .orElseThrow(AssertionError::new);
         List<ExtensionTabData> tabs = extensionData.getTabs();
         assertEquals(1, tabs.size()); // No tab defined, should contain 1 tab
         ExtensionTabData tabData = tabs.get(0);

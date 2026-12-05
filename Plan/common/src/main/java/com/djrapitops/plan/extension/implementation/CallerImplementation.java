@@ -19,6 +19,7 @@ package com.djrapitops.plan.extension.implementation;
 import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.Caller;
 import com.djrapitops.plan.extension.ExtensionSvc;
+import com.djrapitops.plan.extension.Group;
 import com.djrapitops.plan.extension.implementation.providers.gathering.DataValueGatherer;
 import com.djrapitops.plan.processing.Processing;
 
@@ -56,5 +57,10 @@ public class CallerImplementation implements Caller {
     @Override
     public void updateServerData() {
         processing.submitNonCritical(() -> extensionService.updateServerValues(gatherer, CallEvents.MANUAL));
+    }
+
+    @Override
+    public void updateGroupData(Group group) {
+        processing.submitNonCritical(() -> extensionService.updateGroupValues(gatherer, CallEvents.MANUAL));
     }
 }

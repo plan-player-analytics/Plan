@@ -29,6 +29,8 @@ import com.djrapitops.plan.utilities.java.Maps;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Query utility for extracting Tables.
@@ -39,9 +41,11 @@ public class QueriedTables {
 
     // Map: <Plugin ID - <Table ID - Table.Factory>>
     private final Map<Integer, Map<Integer, Table.Factory>> byPluginID;
+    private final Set<Integer> groupTables;
 
     public QueriedTables() {
         byPluginID = new HashMap<>();
+        groupTables = new HashSet<>();
     }
 
     public boolean contains(int pluginID, int tableID) {
@@ -52,6 +56,11 @@ public class QueriedTables {
     public void put(int pluginID, int tableID, Table.Factory table) {
         Map<Integer, Table.Factory> byTableID = byPluginID.computeIfAbsent(pluginID, Maps::create);
         byTableID.put(tableID, table);
+    }
+
+    public void putGroupTable(int pluginID, int tableID, Table.Factory table) {
+        put(pluginID, tableID, table);
+        groupTables.add(tableID);
     }
 
     public void addRow(int pluginID, int tableID, Object... row) {
@@ -72,7 +81,8 @@ public class QueriedTables {
         for (Map.Entry<Integer, Map<Integer, Table.Factory>> entry : byPluginID.entrySet()) {
             Integer pluginID = entry.getKey();
 
-            for (Table.Factory table : entry.getValue().values()) {
+            for (Map.Entry<Integer, Table.Factory> tableEntry : entry.getValue().entrySet()) {
+                Table.Factory table = tableEntry.getValue();
                 // Extra Table information
                 String tableName = TableAccessor.getTableName(table);
                 Color tableColor = TableAccessor.getColor(table);
@@ -81,9 +91,12 @@ public class QueriedTables {
                 String tabName = TableAccessor.getTabName(table);
 
                 ExtensionTabData.Builder tab = tabData.getTab(pluginID, tabName, () -> extractTabInformation(table));
-                tab.putTableData(new ExtensionTableData(
-                        tableName, table.build(), tableColor
-                ));
+                ExtensionTableData tableData = new ExtensionTableData(tableName, table.build(), tableColor);
+                if (groupTables.contains(tableEntry.getKey())) {
+                    tab.putGroupsData(tableData);
+                } else {
+                    tab.putTableData(tableData);
+                }
             }
         }
 

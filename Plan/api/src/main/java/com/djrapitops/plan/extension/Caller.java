@@ -47,4 +47,15 @@ public interface Caller {
      */
     void updateServerData();
 
+    /**
+     * Calls all group methods of the associated {@link DataExtension}
+     * <p>
+     * Group methods have {@code Group} as a method parameter and a Provider annotation.
+     * <p>
+     * Requires capability DATA_EXTENSION_GROUP_API.
+     *
+     * @param group Group to update
+     */
+    void updateGroupData(Group group);
+
 }

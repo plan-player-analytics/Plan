@@ -76,12 +76,16 @@ public class RemoveServerTransaction extends ThrowawayTransaction {
         // Statistics
         executeServerRemoval(DELETE_FROM + ExtensionStatisticPlayerValueTable.TABLE_NAME + WHERE + ExtensionStatisticPlayerValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
         executeServerRemoval(DELETE_FROM + ExtensionStatisticServerValueTable.TABLE_NAME + WHERE + ExtensionStatisticServerValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
+        executeServerRemoval(DELETE_FROM + ExtensionStatisticGroupValueTable.TABLE_NAME + WHERE + ExtensionStatisticGroupValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
         executeServerRemoval(DELETE_FROM + ExtensionFlagPlayerValueTable.TABLE_NAME + WHERE + ExtensionFlagPlayerValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
         executeServerRemoval(DELETE_FROM + ExtensionFlagServerValueTable.TABLE_NAME + WHERE + ExtensionFlagServerValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
+        executeServerRemoval(DELETE_FROM + ExtensionFlagGroupValueTable.TABLE_NAME + WHERE + ExtensionFlagGroupValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
         executeServerRemoval(DELETE_FROM + ExtensionStatisticTable.TABLE_NAME + WHERE + ExtensionStatisticTable.PROVIDER_ID + in + selectProviderIdsOfServer + ')');
         executeServerRemoval(DELETE_FROM + ExtensionFlagTable.TABLE_NAME + WHERE + ExtensionFlagTable.PROVIDER_ID + in + selectProviderIdsOfServer + ')');
         // Provider values
         executeServerRemoval(DELETE_FROM + ExtensionGroupsTable.TABLE_NAME + WHERE + ExtensionGroupsTable.PROVIDER_ID + in + selectProviderIdsOfServer + ')');
+        executeServerRemoval(DELETE_FROM + ExtensionGroupValueTable.TABLE_NAME + WHERE + ExtensionGroupValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
+        executeServerRemoval(DELETE_FROM + ExtensionGroupTableValueTable.TABLE_NAME + WHERE + ExtensionGroupTableValueTable.SERVER_ID + "=" + ServerTable.SELECT_SERVER_ID);
         executeServerRemoval(DELETE_FROM + ExtensionServerValueTable.TABLE_NAME + WHERE + ExtensionServerValueTable.PROVIDER_ID + in + selectProviderIdsOfServer + ')');
         executeServerRemoval(DELETE_FROM + ExtensionPlayerValueTable.TABLE_NAME + WHERE + ExtensionPlayerValueTable.PROVIDER_ID + in + selectProviderIdsOfServer + ')');
         executeServerRemoval(DELETE_FROM + ExtensionServerTableValueTable.TABLE_NAME + WHERE + ExtensionServerTableValueTable.TABLE_ID + in + selectTableIdsOfServer + ')');

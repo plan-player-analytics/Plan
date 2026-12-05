@@ -93,7 +93,9 @@ public interface DataExtension {
         return new CallEvents[]{
                 CallEvents.PLAYER_JOIN,
                 CallEvents.PLAYER_LEAVE,
-                CallEvents.SERVER_EXTENSION_REGISTER
+                CallEvents.SERVER_EXTENSION_REGISTER,
+                CallEvents.GROUP_EXTENSION_REGISTER,
+                CallEvents.GROUP_PERIODICAL
         };
     }
 

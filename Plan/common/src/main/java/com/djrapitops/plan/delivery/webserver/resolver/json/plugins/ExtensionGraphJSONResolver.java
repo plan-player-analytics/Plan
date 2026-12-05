@@ -31,6 +31,7 @@ import com.djrapitops.plan.delivery.web.resolver.request.WebUser;
 import com.djrapitops.plan.delivery.webserver.CacheStrategy;
 import com.djrapitops.plan.delivery.webserver.resolver.ETag;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionGraphQueries;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionPlayerGraphQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.graph.ExtensionServerGraphQuery;
 import com.djrapitops.plan.identification.Identifiers;
@@ -115,6 +116,9 @@ public class ExtensionGraphJSONResolver implements Resolver {
                     @Parameter(in = ParameterIn.QUERY, name = "player", description = "Player identifier to get data for", examples = {
                             @ExampleObject("AuroraLS3"),
                             @ExampleObject("1fb39d2a-eb82-4868-b245-1fad17d823b3"),
+                    }),
+                    @Parameter(in = ParameterIn.QUERY, name = "group", description = "Group name to get data for", examples = {
+                            @ExampleObject("Miner")
                     })
             },
             requestBody = @RequestBody(content = @Content(examples = @ExampleObject()))
@@ -141,9 +145,36 @@ public class ExtensionGraphJSONResolver implements Resolver {
         if (query.contains("player")) {
             UUID playerUUID = identifiers.getPlayerUUID(request); // Can throw BadRequestException
             return getPlayerResponse(serverUUID, playerUUID, graph, etag);
+        } else if (query.contains("group")) {
+            @Untrusted String groupName = query.get("group")
+                    .filter(name -> !name.isBlank())
+                    .orElseThrow(() -> new BadRequestException("'group' parameter was not given"));
+            return getGroupResponse(serverUUID, groupName, graph, etag);
         } else {
             return getServerResponse(serverUUID, graph, etag);
         }
+    }
+
+    private Response getGroupResponse(ServerUUID serverUUID, String groupName, String graph, Long etag) {
+        if (!dbSystem.getDatabase().query(ExtensionGroupNamesQuery.forServer(serverUUID)).contains(groupName)) {
+            throw new NotFoundException("Group not found");
+        }
+        long lastModified = getLastModified(serverUUID, groupName, graph);
+        if (etag != null && etag == lastModified) {
+            return Response.builder()
+                    .setStatus(304)
+                    .setContent(new byte[0])
+                    .build();
+        }
+        ExtensionGraphDto data = dbSystem.getDatabase().query(new ExtensionServerGraphQuery(serverUUID, graph, groupName))
+                .orElseThrow(() -> new NotFoundException("Graph not found"));
+        return Response.builder()
+                .setStatus(200)
+                .setJSONContent(data)
+                .setHeader(HttpHeader.CACHE_CONTROL.asString(), CacheStrategy.CHECK_ETAG)
+                .setHeader(HttpHeader.LAST_MODIFIED.asString(), httpLastModifiedFormatter.apply(lastModified))
+                .setHeader(HttpHeader.ETAG.asString(), lastModified)
+                .build();
     }
 
     private Response getServerResponse(ServerUUID serverUUID, String graph, Long etag) {
@@ -192,6 +223,11 @@ public class ExtensionGraphJSONResolver implements Resolver {
 
     private long getLastModified(ServerUUID serverUUID, String graph) {
         return dbSystem.getDatabase().query(ExtensionGraphQueries.findLastModified(serverUUID, graph))
+                .orElse(0L);
+    }
+
+    private long getLastModified(ServerUUID serverUUID, String groupName, String graph) {
+        return dbSystem.getDatabase().query(ExtensionGraphQueries.findLastModified(serverUUID, groupName, graph))
                 .orElse(0L);
     }
 }

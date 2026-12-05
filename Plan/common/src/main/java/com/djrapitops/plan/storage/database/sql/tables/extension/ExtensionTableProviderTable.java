@@ -66,6 +66,7 @@ public class ExtensionTableProviderTable {
 
     public static final int VALUES_FOR_PLAYER = 0;
     public static final int VALUES_FOR_SERVER = 1;
+    public static final int VALUES_FOR_GROUP = 2;
 
     public static final String STATEMENT_SELECT_TABLE_ID = '(' + SELECT + ID + FROM + TABLE_NAME +
             WHERE + PROVIDER_NAME + "=?" +

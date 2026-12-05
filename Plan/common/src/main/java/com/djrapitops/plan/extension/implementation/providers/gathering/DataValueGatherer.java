@@ -33,6 +33,7 @@ import com.djrapitops.plan.extension.implementation.TabInformation;
 import com.djrapitops.plan.extension.implementation.builder.*;
 import com.djrapitops.plan.extension.implementation.providers.MethodWrapper;
 import com.djrapitops.plan.extension.implementation.providers.Parameters;
+import com.djrapitops.plan.extension.implementation.storage.queries.ExtensionGroupNamesQuery;
 import com.djrapitops.plan.extension.implementation.storage.transactions.StoreIconTransaction;
 import com.djrapitops.plan.extension.implementation.storage.transactions.StorePluginTransaction;
 import com.djrapitops.plan.extension.implementation.storage.transactions.StoreTabInformationTransaction;
@@ -365,21 +366,41 @@ public class DataValueGatherer {
         dbSystem.getDatabase().executeTransaction(new RemoveInvalidResultsTransaction(extension.getPluginName(), serverInfo.getServerUUID(), ((ExtDataBuilder) dataBuilder).getInvalidatedValues()));
     }
 
-    public void updateValues() {
+    public void updateServerValues() {
         try {
-            tryToUpdateValues();
+            tryToUpdateServerValues();
         } catch (RejectedExecutionException ignore) {
             // Database has shut down
         }
     }
 
-    private void tryToUpdateValues() {
+    public void updateGroupValues() {
+        try {
+            tryToUpdateGroupValues();
+        } catch (RejectedExecutionException ignore) {
+            // Database has shut down
+        }
+    }
+
+    private void tryToUpdateServerValues() {
         Parameters parameters = Parameters.server(serverInfo.getServerUUID());
         ExtensionDataBuilder dataBuilder = extension.getExtension().newExtensionDataBuilder();
 
         addValuesToBuilder(dataBuilder, extension.getMethods().get(ExtensionMethod.ParameterType.SERVER_NONE), parameters);
 
         gather(parameters, (ExtDataBuilder) dataBuilder);
+    }
+
+    private void tryToUpdateGroupValues() {
+        ServerUUID serverUUID = serverInfo.getServerUUID();
+        Database database = dbSystem.getDatabase();
+        Set<String> groupNames = database.query(ExtensionGroupNamesQuery.forPlugin(serverUUID, extension.getPluginName()));
+        for (String groupName : groupNames) {
+            Parameters parameters = Parameters.group(serverUUID, groupName);
+            ExtensionDataBuilder dataBuilder = extension.getExtension().newExtensionDataBuilder();
+            addValuesToBuilder(dataBuilder, extension.getMethods().get(ExtensionMethod.ParameterType.GROUP), parameters);
+            gatherGroup(parameters, groupName, (ExtDataBuilder) dataBuilder);
+        }
     }
 
 
@@ -442,6 +463,88 @@ public class DataValueGatherer {
                 logFailure(unexpectedError);
             }
         }
+    }
+
+    private void gatherGroup(Parameters parameters, String groupName, ExtDataBuilder dataBuilder) {
+        Conditions conditions = new Conditions();
+        for (ExtDataBuilder.ClassValuePair pair : dataBuilder.getValues()) {
+            try {
+                valueFromPair(pair, Boolean.class, BooleanDataValue.class).ifPresent(data ->
+                        storeGroupValue(parameters, groupName, conditions, data, StoreGroupResultTransaction.Type.BOOLEAN));
+                valueFromPair(pair, Long.class, NumberDataValue.class).ifPresent(data ->
+                        storeGroupValue(parameters, groupName, conditions, data, StoreGroupResultTransaction.Type.NUMBER));
+                valueFromPair(pair, Double.class, DoubleDataValue.class).ifPresent(data ->
+                        storeGroupValue(parameters, groupName, conditions, data, data.getInformation().isPercentage()
+                                ? StoreGroupResultTransaction.Type.PERCENTAGE
+                                : StoreGroupResultTransaction.Type.DOUBLE));
+                valueFromPair(pair, String.class, StringDataValue.class).ifPresent(data ->
+                        storeGroupValue(parameters, groupName, conditions, data, StoreGroupResultTransaction.Type.STRING));
+                valueFromPair(pair, Component.class, ComponentDataValue.class).ifPresent(data ->
+                        storeGroupComponent(parameters, groupName, conditions, data));
+                valueFromPair(pair, Table.class, TableDataValue.class).ifPresent(data ->
+                        storeGroupTable(parameters, groupName, conditions, data));
+                valueFromPair(pair, Statistics.class, StatisticsDataValue.class).ifPresent(data ->
+                        storeGroupStatistics(parameters, groupName, conditions, data));
+                valueFromPair(pair, Flags.class, FlagsDataValue.class).ifPresent(data ->
+                        storeGroupFlags(parameters, groupName, conditions, data));
+            } catch (DataExtensionMethodCallException methodError) {
+                logFailure(methodError);
+            } catch (RejectedExecutionException ignore) {
+                // Processing or Database has shut down, which can be ignored
+            } catch (Exception | ExceptionInInitializerError | NoClassDefFoundError | NoSuchFieldError |
+                     NoSuchMethodError unexpectedError) {
+                logFailure(unexpectedError);
+            }
+        }
+    }
+
+    private void storeGroupComponent(Parameters parameters, String groupName, Conditions conditions, ComponentDataValue data) {
+        var information = data.getInformation();
+        String value = getComponentAsJson(getValue(conditions, data, information));
+        if (value == null) return;
+        extensionMetadataStorage.storeProvider(information, parameters);
+        dbSystem.getDatabase().executeTransaction(new StoreGroupResultTransaction(
+                information, parameters, groupName, StoreGroupResultTransaction.Type.COMPONENT, value));
+    }
+
+    private void storeGroupValue(
+            Parameters parameters, String groupName, Conditions conditions, BuiltDataValue<?> data,
+            StoreGroupResultTransaction.Type type
+    ) {
+        var information = data.getInformation();
+        Object value = getValue(conditions, data, information);
+        if (value == null) return;
+
+        extensionMetadataStorage.storeProvider(information, parameters);
+        dbSystem.getDatabase().executeTransaction(new StoreGroupResultTransaction(information, parameters, groupName, type, value));
+    }
+
+    private void storeGroupTable(Parameters parameters, String groupName, Conditions conditions, TableDataValue data) {
+        var information = data.getInformation();
+        var value = getValue(conditions, data, information);
+        if (value == null) return;
+
+        extensionMetadataStorage.storeTableProvider(information, parameters, value);
+        dbSystem.getDatabase().executeTransaction(new StoreGroupTableResultTransaction(information, parameters, groupName, value));
+    }
+
+    private void storeGroupStatistics(Parameters parameters, String groupName, Conditions conditions, StatisticsDataValue data) {
+        var information = data.getInformation();
+        var value = getValue(conditions, data, information);
+        if (value == null) return;
+
+        extensionMetadataStorage.storeProvider(information, parameters);
+        dbSystem.getDatabase().executeTransaction(new StoreGroupStatisticsResultTransaction(information, parameters, groupName, value));
+    }
+
+    private void storeGroupFlags(Parameters parameters, String groupName, Conditions conditions, FlagsDataValue data) {
+        var information = data.getInformation();
+        var value = getValue(conditions, data, information);
+        if (value == null) return;
+
+        extensionMetadataStorage.storeProvider(information, parameters);
+        TableType tableType = TableType.forParameterType(data.getParameterType());
+        dbSystem.getDatabase().executeTransaction(new StoreGroupFlagsResultTransaction(information, parameters, groupName, value, tableType));
     }
 
     private <T extends BuiltDataValue<V>, V> Optional<T> valueFromPair(ExtDataBuilder.ClassValuePair pair, Class<V> type, Class<T> valueWrapper) {

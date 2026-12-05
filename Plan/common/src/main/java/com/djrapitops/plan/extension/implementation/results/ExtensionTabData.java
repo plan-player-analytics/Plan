@@ -38,6 +38,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
     private final Map<String, ExtensionComponentData> componentData;
 
     private final List<ExtensionTableData> tableData;
+    private final List<ExtensionTableData> groupsData;
     private final List<ExtensionStatisticsData> statisticsData;
     private final List<ExtensionFlagsData> flagsData;
     private final List<String> graphNames;
@@ -58,6 +59,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
         componentData = new HashMap<>();
 
         tableData = new ArrayList<>();
+        groupsData = new ArrayList<>();
         graphNames = new ArrayList<>();
         descriptions = new ArrayList<>();
         statisticsData = new ArrayList<>();
@@ -88,6 +90,22 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
         return Optional.ofNullable(numberData.get(providerName));
     }
 
+    public void addNumberData(ExtensionNumberData data) {
+        String name = data.getDescription().getName();
+        if (numberData.containsKey(name)) return; // Don't override if given via API by plugin already
+
+        numberData.put(name, data);
+        descriptions.add(data.getDescription());
+
+        List<String> valueOrder = new ArrayList<>(descriptions.stream().sorted()
+                .map(ExtensionDescription::getName)
+                .distinct()
+                .toList());
+        valueOrder.remove(name);
+        valueOrder.add(0, name);
+        order = valueOrder;
+    }
+
     public Optional<ExtensionStringData> getString(String providerName) {
         return Optional.ofNullable(stringData.get(providerName));
     }
@@ -98,6 +116,10 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
 
     public List<ExtensionTableData> getTableData() {
         return tableData;
+    }
+
+    public List<ExtensionTableData> getGroupsData() {
+        return groupsData;
     }
 
     public List<String> getGraphNames() {
@@ -151,6 +173,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
 
         this.graphNames.addAll(other.graphNames);
         this.tableData.addAll(other.tableData);
+        this.groupsData.addAll(other.groupsData);
         this.statisticsData.addAll(other.statisticsData);
         this.flagsData.addAll(other.flagsData);
 
@@ -229,6 +252,11 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
             return this;
         }
 
+        public Builder putGroupsData(ExtensionTableData extensionTableData) {
+            data.groupsData.add(extensionTableData);
+            return this;
+        }
+
         public Builder putStatisticsData(ExtensionStatisticsData statisticsData) {
             data.statisticsData.add(statisticsData);
             return this;
@@ -247,6 +275,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
         public ExtensionTabData build() {
             data.createOrderingList();
             Collections.sort(data.tableData);
+            Collections.sort(data.groupsData);
             Collections.sort(data.flagsData);
             return data;
         }

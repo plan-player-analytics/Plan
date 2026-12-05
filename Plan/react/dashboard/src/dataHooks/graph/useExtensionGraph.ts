@@ -8,14 +8,15 @@ type Props = {
     graph: string;
     server: string;
     player?: string;
+    groupName?: string;
 };
 
-export const useExtensionGraph = ({ graph, server, player }: Props) => {
+export const useExtensionGraph = ({ graph, server, player, groupName }: Props) => {
     const { updateRequested } = useNavigation() as { updateRequested: number };
     const prevUpdateRef = useRef<number | undefined>(undefined);
     const query = useQuery({
-        queryKey: ['extensionGraph', graph, server, player],
-        queryFn: () => getExtensionGraph(graph, server, player),
+        queryKey: ['extensionGraph', graph, server, player, groupName],
+        queryFn: () => getExtensionGraph(graph, server, player, groupName),
 
         enabled: true,
     });
@@ -32,15 +33,19 @@ async function getExtensionGraph(
     graph: string,
     server: string,
     player?: string,
+    groupName?: string,
 ) {
     const staticUrl = player
         ? `/player/${player}/extensionGraph-${graph}_${server}_${player}.json`
-        : `/data/extensionGraph-${graph}_${server}.json`;
+        : groupName
+          ? `/data/extensionGraph-${graph}_${server}_${groupName}.json`
+          : `/data/extensionGraph-${graph}_${server}.json`;
 
     const playerParam = player ? `&player=${player}` : '';
+    const groupParam = groupName ? `&group=${encodeURIComponent(groupName)}` : '';
     const url = staticSite
         ? staticUrl
-        : `/v1/extensionGraph?graph=${graph}&server=${server}${playerParam}`;
+        : `/v1/extensionGraph?graph=${encodeURIComponent(graph)}&server=${encodeURIComponent(server)}${playerParam}${groupParam}`;
     const response = await fetch(url);
     if (!response.ok)
         throw {

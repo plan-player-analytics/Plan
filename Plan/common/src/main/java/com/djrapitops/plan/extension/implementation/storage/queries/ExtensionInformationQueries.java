@@ -26,6 +26,7 @@ import com.djrapitops.plan.storage.database.queries.Query;
 import com.djrapitops.plan.storage.database.queries.QueryAllStatement;
 import com.djrapitops.plan.storage.database.queries.QueryStatement;
 import com.djrapitops.plan.storage.database.sql.building.Sql;
+import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionGroupsTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionIconTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionPluginTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionProviderTable;
@@ -47,6 +48,25 @@ public class ExtensionInformationQueries {
 
     private ExtensionInformationQueries() {
         /* Static method class */
+    }
+
+    public static Query<List<ExtensionGroupDataIdentifier>> extensionGroupDataIdentifiers(ServerUUID serverUUID) {
+        String sql = SELECT + DISTINCT +
+                "g." + ExtensionGroupsTable.GROUP_NAME + " AS group_name, " +
+                "pl." + ExtensionPluginTable.PLUGIN_NAME + " AS plugin_name, " +
+                "p." + ExtensionProviderTable.PROVIDER_NAME + " AS provider_name" +
+                FROM + ExtensionGroupsTable.TABLE_NAME + " g" +
+                INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p on p." + ExtensionProviderTable.ID + "=g." + ExtensionGroupsTable.PROVIDER_ID +
+                INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " pl on pl." + ExtensionPluginTable.ID + "=p." + ExtensionProviderTable.PLUGIN_ID +
+                WHERE + "pl." + ExtensionPluginTable.SERVER_UUID + "=?" +
+                AND + "g." + ExtensionGroupsTable.GROUP_NAME + " IS NOT NULL" +
+                ORDER_BY + "plugin_name, provider_name, group_name";
+
+        return db -> db.queryList(sql, row -> new ExtensionGroupDataIdentifier(
+                row.getString("group_name"),
+                row.getString("plugin_name"),
+                row.getString("provider_name")
+        ), serverUUID);
     }
 
     public static Query<List<ExtensionInformation>> extensionsOfServer(ServerUUID serverUUID) {
@@ -134,10 +154,14 @@ public class ExtensionInformationQueries {
     }
 
     public static Query<Optional<Integer>> findProviderId(String pluginName, String providerName, ServerUUID serverUUID) {
+        return findProviderId(pluginName, providerName, serverUUID, "");
+    }
+
+    public static Query<Optional<Integer>> findProviderId(String pluginName, String providerName, ServerUUID serverUUID, String lockClause) {
         String selectProviderId = SELECT + ExtensionProviderTable.ID +
                 FROM + ExtensionProviderTable.TABLE_NAME +
                 WHERE + ExtensionProviderTable.PROVIDER_NAME + "=?" +
-                AND + ExtensionProviderTable.PLUGIN_ID + "=" + ExtensionPluginTable.STATEMENT_SELECT_PLUGIN_ID;
+                AND + ExtensionProviderTable.PLUGIN_ID + "=" + ExtensionPluginTable.STATEMENT_SELECT_PLUGIN_ID + lockClause;
 
         return db -> db.queryOptional(selectProviderId,
                 row -> row.getInt(ExtensionProviderTable.ID),

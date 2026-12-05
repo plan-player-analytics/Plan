@@ -29,6 +29,7 @@ public record ExtensionTabDataDto(
         @Nullable(/* no tab was defined for provider */) TabInformationDto tabInformation,
         List<ExtensionValueDataDto> values,
         List<ExtensionTableDataDto> tableData,
+        List<ExtensionTableDataDto> groupsData,
         List<ExtensionStatisticsDataDto> statisticsData,
         List<ExtensionFlagsDataDto> flagsData,
         List<String> graphNames
@@ -39,6 +40,7 @@ public record ExtensionTabDataDto(
                 new TabInformationDto(extensionTabData.getTabInformation()),
                 constructValues(extensionTabData.getValueOrder(), extensionTabData),
                 extensionTabData.getTableData().stream().map(ExtensionTableDataDto::new).toList(),
+                extensionTabData.getGroupsData().stream().map(ExtensionTableDataDto::new).toList(),
                 extensionTabData.getStatisticsData().stream().map(ExtensionStatisticsDataDto::new).toList(),
                 extensionTabData.getFlagsData().stream().map(ExtensionFlagsDataDto::new).toList(),
                 extensionTabData.getGraphNames()

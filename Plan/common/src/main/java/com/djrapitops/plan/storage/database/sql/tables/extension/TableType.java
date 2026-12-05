@@ -17,19 +17,24 @@
 package com.djrapitops.plan.storage.database.sql.tables.extension;
 
 import com.djrapitops.plan.extension.extractor.ExtensionMethod.ParameterType;
+import com.djrapitops.plan.extension.implementation.MethodType;
+
+import static com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionTableProviderTable.*;
 
 /**
  * @author AuroraLS3
  */
 public enum TableType {
-    SERVER(0),
-    PLAYER(1),
-    GROUP(2);
+    SERVER(0, VALUES_FOR_SERVER),
+    PLAYER(1, VALUES_FOR_PLAYER),
+    GROUP(2, VALUES_FOR_GROUP);
 
     private final int type;
+    private final int tableType;
 
-    TableType(int type) {
+    TableType(int type, int tableType) {
         this.type = type;
+        this.tableType = tableType;
     }
 
     public static TableType fromType(int type) {
@@ -49,7 +54,19 @@ public enum TableType {
         };
     }
 
+    public static TableType forMethodType(MethodType methodType) {
+        return switch (methodType) {
+            case PLAYER -> PLAYER;
+            case GROUP -> GROUP;
+            case SERVER -> SERVER;
+        };
+    }
+
     public int getType() {
         return type;
+    }
+
+    public int getTableType() {
+        return tableType;
     }
 }

@@ -140,6 +140,7 @@ public class ExtensionSvc implements ExtensionService {
         processing.submitNonCritical(() -> {
             graphSamplers.registerGraphSamplers(extension);
             updateServerValues(gatherer, CallEvents.SERVER_EXTENSION_REGISTER);
+            updateGroupValues(gatherer, CallEvents.GROUP_EXTENSION_REGISTER);
         });
 
         logger.info(locale.getString(PluginLang.EXTENSION_REGISTERED, pluginName));
@@ -214,11 +215,26 @@ public class ExtensionSvc implements ExtensionService {
         graphSamplers.updateServerHistory(event);
     }
 
+    public void updateGroupValues(CallEvents event) {
+        if (!enabled.get()) return; // Plugin is disabling
+        for (DataValueGatherer gatherer : extensionGatherers.values()) {
+            updateGroupValues(gatherer, event);
+        }
+        graphSamplers.updateServerHistory(event);
+    }
+
     public void updateServerValues(DataValueGatherer gatherer, CallEvents event) {
         if (!enabled.get()) return; // Plugin is disabling
         if (gatherer.shouldSkipEvent(event)) return;
 
-        gatherer.updateValues();
+        gatherer.updateServerValues();
+    }
+
+    public void updateGroupValues(DataValueGatherer gatherer, CallEvents event) {
+        if (!enabled.get()) return; // Plugin is disabling
+        if (gatherer.shouldSkipEvent(event)) return;
+
+        gatherer.updateGroupValues();
     }
 
     public void disableUpdates() {
