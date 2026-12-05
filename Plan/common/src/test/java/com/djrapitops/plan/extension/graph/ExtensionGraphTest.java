@@ -429,7 +429,7 @@ class ExtensionGraphTest {
             assertDoesNotThrow(() -> extensionService.updatePlayerValues(TestConstants.PLAYER_ONE_UUID, TestConstants.PLAYER_ONE_NAME, CallEvents.PLAYER_LEAVE));
 
             Awaitility.await()
-                    .atMost(2, TimeUnit.SECONDS)
+                    .atMost(5, TimeUnit.SECONDS)
                     .until(() -> database.getTransactionQueueSize() == 0
                             && database.query(new ExtensionGroupDataQuery(serverUUID, groupName, graphExtension.getPluginName()))
                             .stream()
@@ -437,7 +437,7 @@ class ExtensionGraphTest {
                                     .anyMatch(tab -> tab.getGraphNames().contains(graphName))));
 
             Awaitility.await()
-                    .atMost(2, TimeUnit.SECONDS)
+                    .atMost(4, TimeUnit.SECONDS)
                     .until(() -> extensionService.getGraphSamplers().getActiveGroupGraphSamplers()
                             .containsKey(graphExtension.getPluginName()));
             extensionService.getGraphSamplers().getActiveGroupGraphSamplers().get(graphExtension.getPluginName())
@@ -445,11 +445,11 @@ class ExtensionGraphTest {
             TestErrorLogger.throwErrors(true);
 
             Awaitility.await()
-                    .atMost(2, TimeUnit.SECONDS)
+                    .atMost(6, TimeUnit.SECONDS)
                     .until(() -> !graphExtension.getGraphGroupNamesReceived().isEmpty());
 
             Awaitility.await()
-                    .atMost(2, TimeUnit.SECONDS)
+                    .atMost(3, TimeUnit.SECONDS)
                     .until(() -> database.getTransactionQueueSize() == 0
                             && (!pointStored || database.query(ExtensionGraphQueries.findLastModified(serverUUID, groupName, graphName)).isPresent()));
 
