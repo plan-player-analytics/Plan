@@ -59,13 +59,10 @@ public class ExtensionServerStatisticsQuery implements Query<Map<Integer, Extens
     @Override
     public Map<Integer, ExtensionData.Builder> executeQuery(SQLDB db) {
         boolean forGroup = groupName != null;
-        String valuesTable = forGroup ? ExtensionStatisticGroupValueTable.TABLE_NAME : ExtensionStatisticServerValueTable.TABLE_NAME;
-        String valueColumn = forGroup ? ExtensionStatisticGroupValueTable.VALUE : ExtensionStatisticServerValueTable.VALUE;
-        String serverValueJoin = INNER_JOIN + ServerTable.TABLE_NAME + " s1_server on s1_server." + ServerTable.ID + "=v1." +
-                (forGroup ? ExtensionStatisticGroupValueTable.SERVER_ID : ExtensionStatisticServerValueTable.SERVER_ID);
-        String serverFilter = forGroup
-                ? "s1_server." + ServerTable.SERVER_UUID + "=?" + AND + "v1." + ExtensionStatisticGroupValueTable.GROUP_NAME + "=?" + AND + "e1." + ExtensionPluginTable.SERVER_UUID + "=?"
-                : "s1_server." + ServerTable.SERVER_UUID + "=?" + AND + "e1." + ExtensionPluginTable.SERVER_UUID + "=?";
+        return forGroup ? queryGroup(db) : queryServer(db);
+    }
+
+    private Map<Integer, ExtensionData.Builder> queryGroup(SQLDB db) {
         String sql = SELECT +
                 "p1." + ExtensionProviderTable.PLUGIN_ID + " as plugin_id," +
                 "p1." + ExtensionProviderTable.ID + " as provider_id," +
@@ -80,28 +77,57 @@ public class ExtensionServerStatisticsQuery implements Query<Map<Integer, Extens
                 "i2." + ExtensionIconTable.FAMILY + " as tab_icon_family," +
                 "i2." + ExtensionIconTable.COLOR + " as tab_icon_color," +
                 "s1." + ExtensionStatisticTable.STATISTIC_NAME + " as statistic_name," +
-                "v1." + valueColumn + " as statistic_value" +
-                FROM + valuesTable + " v1" +
-                serverValueJoin +
-                INNER_JOIN + ExtensionStatisticTable.TABLE_NAME + " s1 on s1." + ExtensionStatisticTable.ID + "=v1." + (forGroup ? ExtensionStatisticGroupValueTable.STATISTIC_ID : ExtensionStatisticServerValueTable.STATISTIC_ID) +
+                "v1." + ExtensionStatisticGroupValueTable.VALUE + " as statistic_value" +
+                FROM + ExtensionStatisticGroupValueTable.TABLE_NAME + " v1" +
+                INNER_JOIN + ServerTable.TABLE_NAME + " s1_server on s1_server." + ServerTable.ID + "=v1." + ExtensionStatisticGroupValueTable.SERVER_ID +
+                INNER_JOIN + ExtensionStatisticTable.TABLE_NAME + " s1 on s1." + ExtensionStatisticTable.ID + "=v1." + ExtensionStatisticGroupValueTable.STATISTIC_ID +
                 INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p1 on p1." + ExtensionProviderTable.ID + "=s1." + ExtensionStatisticTable.PROVIDER_ID +
                 INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " e1 on e1." + ExtensionPluginTable.ID + "=p1." + ExtensionProviderTable.PLUGIN_ID +
                 LEFT_JOIN + ExtensionTabTable.TABLE_NAME + " t1 on t1." + ExtensionTabTable.ID + "=p1." + ExtensionProviderTable.TAB_ID +
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i1 on i1." + ExtensionIconTable.ID + "=p1." + ExtensionProviderTable.ICON_ID +
                 LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i2 on i2." + ExtensionIconTable.ID + "=t1." + ExtensionTabTable.ICON_ID +
-                WHERE + serverFilter +
+                WHERE + "s1_server." + ServerTable.SERVER_UUID + "=?" + AND + "v1." + ExtensionStatisticGroupValueTable.GROUP_NAME + "=?" + AND + "e1." + ExtensionPluginTable.SERVER_UUID + "=?" +
                 ORDER_BY + "provider_id ASC, statistic_name ASC";
 
+        return query(db, sql, serverUUID.toString(), groupName, serverUUID.toString());
+    }
+
+    private Map<Integer, ExtensionData.Builder> queryServer(SQLDB db) {
+        String sql = SELECT +
+                "p1." + ExtensionProviderTable.PLUGIN_ID + " as plugin_id," +
+                "p1." + ExtensionProviderTable.ID + " as provider_id," +
+                "p1." + ExtensionProviderTable.PROVIDER_NAME + " as provider_name," +
+                "i1." + ExtensionIconTable.ICON_NAME + " as provider_icon_name," +
+                "i1." + ExtensionIconTable.FAMILY + " as provider_icon_family," +
+                "i1." + ExtensionIconTable.COLOR + " as provider_icon_color," +
+                "t1." + ExtensionTabTable.TAB_NAME + " as tab_name," +
+                "t1." + ExtensionTabTable.TAB_PRIORITY + " as tab_priority," +
+                "t1." + ExtensionTabTable.ELEMENT_ORDER + " as element_order," +
+                "i2." + ExtensionIconTable.ICON_NAME + " as tab_icon_name," +
+                "i2." + ExtensionIconTable.FAMILY + " as tab_icon_family," +
+                "i2." + ExtensionIconTable.COLOR + " as tab_icon_color," +
+                "s1." + ExtensionStatisticTable.STATISTIC_NAME + " as statistic_name," +
+                "v1." + ExtensionStatisticServerValueTable.VALUE + " as statistic_value" +
+                FROM + ExtensionStatisticServerValueTable.TABLE_NAME + " v1" +
+                INNER_JOIN + ServerTable.TABLE_NAME + " s1_server on s1_server." + ServerTable.ID + "=v1." + ExtensionStatisticServerValueTable.SERVER_ID +
+                INNER_JOIN + ExtensionStatisticTable.TABLE_NAME + " s1 on s1." + ExtensionStatisticTable.ID + "=v1." + ExtensionStatisticServerValueTable.STATISTIC_ID +
+                INNER_JOIN + ExtensionProviderTable.TABLE_NAME + " p1 on p1." + ExtensionProviderTable.ID + "=s1." + ExtensionStatisticTable.PROVIDER_ID +
+                INNER_JOIN + ExtensionPluginTable.TABLE_NAME + " e1 on e1." + ExtensionPluginTable.ID + "=p1." + ExtensionProviderTable.PLUGIN_ID +
+                LEFT_JOIN + ExtensionTabTable.TABLE_NAME + " t1 on t1." + ExtensionTabTable.ID + "=p1." + ExtensionProviderTable.TAB_ID +
+                LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i1 on i1." + ExtensionIconTable.ID + "=p1." + ExtensionProviderTable.ICON_ID +
+                LEFT_JOIN + ExtensionIconTable.TABLE_NAME + " i2 on i2." + ExtensionIconTable.ID + "=t1." + ExtensionTabTable.ICON_ID +
+                WHERE + "s1_server." + ServerTable.SERVER_UUID + "=?" + AND + "e1." + ExtensionPluginTable.SERVER_UUID + "=?" +
+                ORDER_BY + "provider_id ASC, statistic_name ASC";
+
+        return query(db, sql, serverUUID.toString(), serverUUID.toString());
+    }
+
+    private Map<Integer, ExtensionData.Builder> query(SQLDB db, String sql, String... parameters) {
         return db.query(new QueryStatement<>(sql, 1000) {
             @Override
             public void prepare(PreparedStatement statement) throws SQLException {
-                if (forGroup) {
-                    statement.setString(1, serverUUID.toString());
-                    statement.setString(2, groupName);
-                    statement.setString(3, serverUUID.toString());
-                } else {
-                    statement.setString(1, serverUUID.toString());
-                    statement.setString(2, serverUUID.toString());
+                for (int i = 0; i < parameters.length; i++) {
+                    statement.setString(i + 1, parameters[i]);
                 }
             }
 
