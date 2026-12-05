@@ -13,7 +13,7 @@ import { Row } from 'react-bootstrap';
 import { randomUuid } from '../../util/uuid';
 import { ExtensionStatistics } from './ExtensionStatistics';
 import { ExtensionFlags } from './ExtensionFlags';
-import { GroupsTable } from './GroupsTable';
+import { ExtensionGroupsTable } from './ExtensionGroupsTable';
 
 type Props = {
     tab: DataType;
@@ -72,7 +72,7 @@ export const ExtensionTab = ({ tab, widths, groupName, pluginName }: Props) => {
                         );
                     case 'GROUPS':
                         return (
-                            <GroupsTable
+                            <ExtensionGroupsTable
                                 key={type}
                                 uuid={uuid}
                                 tab={tab}

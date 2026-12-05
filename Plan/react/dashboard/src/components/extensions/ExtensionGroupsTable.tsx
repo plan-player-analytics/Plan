@@ -6,7 +6,7 @@ import {
     ExtensionTab,
     ExtensionTableData,
 } from '../../dataHooks/model/extension/ExtensionData';
-import { useExtensionGroupData } from '../../dataHooks/extensionHooks';
+import { useExtensionGroupData } from '../../dataHooks/useExtensionGruopData';
 import { useCurrentServer } from '../../hooks/useCurrentServer';
 import { ExtensionCardContent } from './ExtensionCard';
 import { CardSection } from '../cards/CardSection';
@@ -31,7 +31,12 @@ type Props = {
     pluginName: string;
 };
 
-export const GroupsTable = ({ uuid, tab, width, pluginName }: Props) => {
+export const ExtensionGroupsTable = ({
+    uuid,
+    tab,
+    width,
+    pluginName,
+}: Props) => {
     const [selectedGroup, setSelectedGroup] = useState<{
         providerName: string;
         groupName: string;
