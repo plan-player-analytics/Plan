@@ -372,8 +372,8 @@ class ExtensionGraphTest {
                 .join();
         assertEquals(Map.of(), database.query(new ExtensionPlayerDataQuery(TestConstants.PLAYER_ONE_UUID)));
         assertEquals(List.of(), database.query(new ExtensionServerDataQuery(serverUUID)));
-        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "alpha")));
-        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "beta")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "alpha", "GroupValuesExtension", "groups")));
+        assertEquals(List.of(), database.query(new ExtensionGroupDataQuery(serverUUID, "beta", "GroupValuesExtension", "groups")));
         // Clear caches
         extensionService.getGraphSamplers().enableDisabled();
         asyncJSONResolverService.clearCache();
@@ -431,7 +431,7 @@ class ExtensionGraphTest {
             Awaitility.await()
                     .atMost(5, TimeUnit.SECONDS)
                     .until(() -> database.getTransactionQueueSize() == 0
-                            && database.query(new ExtensionGroupDataQuery(serverUUID, groupName, graphExtension.getPluginName()))
+                            && database.query(new ExtensionGroupDataQuery(serverUUID, groupName, graphExtension.getPluginName(), "groups"))
                             .stream()
                             .anyMatch(extension -> extension.getTabs().stream()
                                     .anyMatch(tab -> tab.getGraphNames().contains(graphName))));
