@@ -2,7 +2,7 @@ dependencies {
     implementation project(path: ":api")
     implementation "net.playeranalytics:Extension-AAC:4.4.2-R1.1"
     implementation "net.playeranalytics:Extension-AdvancedAchievements:8.0.2-R1.0"
-    implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.0"
+    implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.1"
     implementation "net.playeranalytics:Extension-ASkyBlock:3.0.9.4-R1.5"
     implementation "net.playeranalytics:Extension-AuthMe:6.0.1-R1.0"
     implementation "net.playeranalytics:Extension-BanManager:7.3.1-R1.2"
