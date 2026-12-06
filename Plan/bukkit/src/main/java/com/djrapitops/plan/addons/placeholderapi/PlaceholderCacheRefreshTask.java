@@ -49,18 +49,22 @@ public class PlaceholderCacheRefreshTask extends TaskSystem.Task {
 
     @Override
     public void run() {
-        if (config.getNode("Plugins.PlaceholderAPI").isEmpty()) {
-            cancel(); // Cancel the task and don't do anything if PlaceholderAPI is not installed.
-            return;
-        }
-        List<String> placeholders = config.getStringList("Plugins.PlaceholderAPI.Load_these_placeholders_on_join");
-        if (placeholders.isEmpty() || placeholders.size() == 1 && placeholders.contains("%plan_serverUUID%")) {
-            // Don't do anything if using default settings or placeholder api is not installed
-            return;
-        }
+        try {
+            if (config.getNode("Plugins.PlaceholderAPI").isEmpty()) {
+                cancel(); // Cancel the task and don't do anything if PlaceholderAPI is not installed.
+                return;
+            }
+            List<String> placeholders = config.getStringList("Plugins.PlaceholderAPI.Load_these_placeholders_on_join");
+            if (placeholders.isEmpty() || placeholders.size() == 1 && placeholders.contains("%plan_serverUUID%")) {
+                // Don't do anything if using default settings or placeholder api is not installed
+                return;
+            }
 
-        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            PlaceholderAPI.setPlaceholders(onlinePlayer, placeholders.toString());
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                PlaceholderAPI.setPlaceholders(onlinePlayer, placeholders.toString());
+            }
+        } catch (NoClassDefFoundError | NoSuchMethodError notInstalled) {
+            cancel();
         }
     }
 }
