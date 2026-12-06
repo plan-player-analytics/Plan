@@ -1,10 +1,10 @@
 dependencies {
     implementation project(path: ":api")
     implementation "net.playeranalytics:Extension-AAC:4.4.2-R1.1"
-    implementation "net.playeranalytics:Extension-AdvancedAchievements:6.4.0-R1.1"
-    implementation "net.playeranalytics:Extension-AdvancedBan:2.1.5-R2.0"
+    implementation "net.playeranalytics:Extension-AdvancedAchievements:8.0.2-R1.0"
+    implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.0"
     implementation "net.playeranalytics:Extension-ASkyBlock:3.0.9.4-R1.5"
-    implementation "net.playeranalytics:Extension-AuthMe:5.6.0-R1.2"
+    implementation "net.playeranalytics:Extension-AuthMe:6.0.1-R1.0"
     implementation "net.playeranalytics:Extension-BanManager:7.3.1-R1.2"
     implementation "net.playeranalytics:Extension-BentoBox:1.15.5-R2.0"
     implementation "net.playeranalytics:Extension-DiscordSRV:1.27.0-R1.4"
@@ -12,8 +12,8 @@ dependencies {
     implementation "net.playeranalytics:Extension-DKCoins:3.0.5-R1.1"
     implementation "net.playeranalytics:Extension-EssentialsX:2.15.0-R2.0"
     implementation "net.playeranalytics:Extension-CMI:9.7.4.1-R0.2"
-    implementation "net.playeranalytics:Extension-Factions:2.14.0-R1.1"
-    implementation "net.playeranalytics:Extension-FactionsUUID:1.6.9.5-U0.5.25-R1.1"
+    implementation "net.playeranalytics:Extension-Factions:2.14.0-R1.2"
+    implementation "net.playeranalytics:Extension-FactionsUUID:1.6.9.5-U0.6.20-R1.0"
     implementation "net.playeranalytics:Extension-FastLogin:R1.3"
     implementation "net.playeranalytics:Extension-Floodgate:2.2.0-R1.4"
     implementation "net.playeranalytics:Extension-GriefDefender:2.1.0-R1.1"
@@ -43,7 +43,7 @@ dependencies {
     implementation "net.playeranalytics:Extension-Sponge-Economy:8.0.0-R1.3"
     implementation "net.playeranalytics:Extension-SuperbVote:0.5.4-R1.1"
     implementation "net.playeranalytics:Extension-Tebex:R3.2"
-    implementation "net.playeranalytics:Extension-Towny:0.99-R1.3"
+    implementation "net.playeranalytics:Extension-Towny:0.103.3.0-R1.0"
     implementation "net.playeranalytics:Extension-Vault:1.7-R2.1"
     implementation "net.playeranalytics:Extension-ViaVersion:4.0.1-R1.5"
 }
