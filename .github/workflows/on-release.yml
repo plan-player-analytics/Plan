@@ -5,6 +5,27 @@ on:
     types: [ published ]
 
 jobs:
+  release_checksums:
+    name: SHA-256 checksums
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG_NAME: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Download release assets
+        run: gh release download "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --dir release-assets --clobber
+      - name: Generate SHA-256 checksums
+        run: |
+          rm -f release-assets/SHA256SUMS.txt
+          (
+            cd release-assets
+            sha256sum * > SHA256SUMS.txt
+          )
+      - name: Upload checksum file
+        run: gh release upload "$TAG_NAME" release-assets/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+
   update_versions_txt:
     name: Update versions.txt
     runs-on: ubuntu-latest
