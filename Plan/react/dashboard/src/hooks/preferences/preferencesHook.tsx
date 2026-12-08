@@ -15,9 +15,9 @@ import {
 import { Preferences } from '../model/Preferences';
 
 type ContextProps = {
-    getKeyedPreference: (
-        key: keyof Preferences,
-    ) => Preferences[keyof Preferences] | undefined;
+    getKeyedPreference: <T extends keyof Preferences>(
+        key: T,
+    ) => Preferences[T] | undefined;
     setSomePreferences: (somePreferences: Partial<Preferences>) => void;
     defaultPreferences: Partial<Preferences>;
     preferencesLoaded: boolean;
@@ -95,7 +95,7 @@ export const PreferencesContextProvider = ({ children }: PropsWithChildren) => {
     );
 
     const getKeyedPreference = useCallback(
-        (key: keyof Preferences) => {
+        <T extends keyof Preferences>(key: T) => {
             return preferences[key];
         },
         [preferences],

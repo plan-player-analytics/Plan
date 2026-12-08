@@ -3,7 +3,7 @@ import ExtendableRow from '../../layout/extension/ExtendableRow.tsx';
 import { Col } from 'react-bootstrap';
 import PlayerRetentionGraphCard from './PlayerRetentionGraphCard.jsx';
 import React, { useState } from 'react';
-import { JoinAddressListContextProvider } from '../../../hooks/context/joinAddressListContextHook.jsx';
+import { JoinAddressListContextProvider } from '../../../hooks/context/joinAddressListContextHook.tsx';
 import AddressGroupSelectorRow from './AddressGroupSelectorRow.jsx';
 
 const PlayerRetention = ({ id, seeRetention, identifier }) => {

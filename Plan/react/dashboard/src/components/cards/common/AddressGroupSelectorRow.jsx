@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useJoinAddressListContext } from '../../../hooks/context/joinAddressListContextHook.jsx';
+import { useJoinAddressListContext } from '../../../hooks/context/joinAddressListContextHook.tsx';
 import ActionButton from '../../input/button/ActionButton.tsx';
 
 const AddressGroupSelectorRow = () => {

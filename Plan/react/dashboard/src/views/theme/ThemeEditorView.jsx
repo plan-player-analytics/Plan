@@ -5,7 +5,7 @@ import { Card, Col, Row } from 'react-bootstrap';
 import EditorMenuToast from '../../components/theme/EditorMenuToast';
 import CardHeader from '../../components/cards/CardHeader.tsx';
 import TextInput from '../../components/input/TextInput.tsx';
-import { ColorEditContextProvider } from '../../hooks/context/colorEditContextHook.jsx';
+import { ColorEditContextProvider } from '../../hooks/context/colorEditContextHook.tsx';
 import ColorSection from '../../components/theme/ColorSection.jsx';
 import ColorEditForm from '../../components/theme/ColorEditForm.jsx';
 import UseCaseSection from '../../components/theme/UseCaseSection.jsx';
