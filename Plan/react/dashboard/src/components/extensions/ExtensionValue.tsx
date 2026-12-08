@@ -8,6 +8,7 @@ import FormattedDate from '../text/FormattedDate';
 import React, { PropsWithChildren, useState } from 'react';
 import { ExtensionValue as DataType } from '../../dataHooks/model/extension/ExtensionData';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
+import { useAuth } from '../../hooks/authenticationHook';
 import { ExtensionBoolean } from './ExtensionBoolean';
 import { useExtensionPluginNameContext } from './ExtensionPluginNameContext';
 import { ExtensionGroupModal, SelectedGroup } from './ExtensionGroupModal';
@@ -16,6 +17,7 @@ type Props = {
     data: DataType;
     pluginName?: string;
     onGroupClick?: (selectedGroup: SelectedGroup) => void;
+    canRenderGroupButtons?: boolean;
 };
 
 const valueOrUndefined = (value?: any) => {
@@ -87,7 +89,12 @@ const GroupButtons = ({ data, pluginName, onGroupClick }: {
     );
 };
 
-const Value = ({ data, pluginName, onGroupClick }: Props) => {
+const Value = ({
+    data,
+    pluginName,
+    onGroupClick,
+    canRenderGroupButtons,
+}: Props) => {
     switch (data.type) {
         case 'STRING':
             return <ColoredText text={data.value} />;
@@ -104,7 +111,7 @@ const Value = ({ data, pluginName, onGroupClick }: Props) => {
                 />
             );
         case 'GROUPS':
-            if (onGroupClick && pluginName) {
+            if (canRenderGroupButtons && onGroupClick && pluginName) {
                 return (
                     <GroupButtons
                         data={data}
@@ -130,6 +137,7 @@ const Value = ({ data, pluginName, onGroupClick }: Props) => {
 
 export const ExtensionValue = ({ data }: Props) => {
     const pluginName = useExtensionPluginNameContext();
+    const { hasPermission } = useAuth();
     const [selectedGroup, setSelectedGroup] = useState<SelectedGroup>();
 
     return (
@@ -139,6 +147,10 @@ export const ExtensionValue = ({ data }: Props) => {
                     data={data}
                     pluginName={pluginName}
                     onGroupClick={setSelectedGroup}
+                    canRenderGroupButtons={hasPermission([
+                        'page.network.plugins',
+                        'page.server.plugins',
+                    ])}
                 />
             </ValueWrapper>
             {pluginName && selectedGroup && (
