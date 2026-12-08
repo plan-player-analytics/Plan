@@ -14,72 +14,74 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { staticSite } from '../../service/backendConfiguration';
 import ActionButton from '../input/button/ActionButton';
+import { CardSection } from '../cards/CardSection';
 
-type ModalProps = {
+export type SelectedGroup = {
     pluginName: string;
     providerName: string;
     groupName: string;
-    openQuery: () => void;
+};
+
+type ModalProps = {
+    selectedGroup: SelectedGroup;
+    openQuery?: () => void;
     hide: boolean;
     onHide: () => void;
 };
 
 export const ExtensionGroupModal = ({
-    pluginName,
-    providerName,
-    groupName,
+    selectedGroup,
     openQuery,
     hide,
     onHide,
 }: ModalProps) => {
     const { t } = useTranslation();
     const { serverUUID } = useCurrentServer();
+    const { pluginName, providerName, groupName } = selectedGroup;
 
     return (
-        <>
-            <Modal
-                id='extension-group-modal'
-                show
-                onHide={onHide}
-                size='xl'
-                scrollable>
-                <Modal.Header>
-                    <Modal.Title>
-                        <FontAwesomeIcon icon={faUsers} /> {groupName}
-                    </Modal.Title>
-                    {!staticSite && (
-                        <ActionButton
-                            className='ms-2'
-                            title={t('html.query.title.text')}
-                            onClick={openQuery}>
-                            <FontAwesomeIcon icon={faSearch} />{' '}
-                            {t('html.label.query')}
-                        </ActionButton>
-                    )}
-                    <ModalCloseButton onClick={onHide} />
-                </Modal.Header>
-                {!hide && (
-                    <Modal.Body style={{ padding: 0, overflowX: 'hidden' }}>
-                        <ErrorBoundary
-                            fallbackFunction={(error) => (
-                                <ErrorViewBody error={error as PlanError} />
-                            )}>
-                            <React.Suspense fallback={<ChartLoader />}>
-                                {serverUUID && (
-                                    <ExtensionGroupModalData
-                                        server={serverUUID}
-                                        groupName={groupName}
-                                        pluginName={pluginName}
-                                        providerName={providerName}
-                                        noDataText={t('generic.noData')}
-                                    />
-                                )}
-                            </React.Suspense>
-                        </ErrorBoundary>
-                    </Modal.Body>
+        <Modal
+            id='extension-group-modal'
+            show
+            onHide={onHide}
+            size='xl'
+            scrollable>
+            <Modal.Header>
+                <Modal.Title>
+                    <FontAwesomeIcon icon={faUsers} /> {groupName}
+                </Modal.Title>
+                {!staticSite && openQuery && (
+                    <ActionButton
+                        className='ms-2'
+                        title={t('html.query.title.text')}
+                        onClick={openQuery}>
+                        <FontAwesomeIcon icon={faSearch} />{' '}
+                        {t('html.label.query')}
+                    </ActionButton>
                 )}
-            </Modal>
-        </>
+                <ModalCloseButton onClick={onHide} />
+            </Modal.Header>
+            {!hide && (
+                <Modal.Body style={{ padding: 0, overflowX: 'hidden' }}>
+                    <ErrorBoundary
+                        fallbackFunction={(error) => (
+                            <ErrorViewBody error={error as PlanError} />
+                        )}>
+                        <React.Suspense fallback={<ChartLoader />}>
+                            {serverUUID && (
+                                <ExtensionGroupModalData
+                                    server={serverUUID}
+                                    groupName={groupName}
+                                    pluginName={pluginName}
+                                    providerName={providerName}
+                                    noDataText={t('generic.noData')}
+                                />
+                            )}
+                        </React.Suspense>
+                    </ErrorBoundary>
+                </Modal.Body>
+            )}
+        </Modal>
     );
 };
 
@@ -106,7 +108,13 @@ const ExtensionGroupModalData = ({
     );
     const extensions = data as ExtensionData[];
 
-    if (extensions.length === 0) return <p>{noDataText}</p>;
+    if (extensions.length === 0) {
+        return (
+            <CardSection>
+                <p>{noDataText}</p>
+            </CardSection>
+        );
+    }
 
     extensions.forEach(
         (extension) => (extension.widths = computeLayoutWidths(extension)),

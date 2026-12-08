@@ -45,8 +45,8 @@ export const ExtensionGraphs = ({ uuid, tab, width, groupName }: Props) => {
                         <ExtensionGraph
                             graph={graphName}
                             server={serverUUID || server}
-                            player={player?.info.uuid}
                             groupName={groupName}
+                            player={groupName ? undefined : player?.info.uuid}
                         />
                     </CardSection>
                 </Col>

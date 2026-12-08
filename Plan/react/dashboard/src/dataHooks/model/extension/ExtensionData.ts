@@ -31,6 +31,7 @@ export type ExtensionType =
     | 'LINK'
     | 'STRING'
     | 'COMPONENT'
+    | 'GROUPS'
     | 'TIME_MILLISECONDS'
     | 'DATE_YEAR'
     | 'DATE_SECOND';

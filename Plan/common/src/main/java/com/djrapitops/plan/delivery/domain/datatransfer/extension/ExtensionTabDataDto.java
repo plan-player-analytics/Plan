@@ -50,6 +50,12 @@ public record ExtensionTabDataDto(
     public static Optional<ExtensionValueDataDto> mapToValue(ExtensionTabData tabData, String key) {
         Formatters formatters = Formatters.getInstance();
 
+        if (tabData.hasGroupData(key)) {
+            Optional<ExtensionValueDataDto> groupValue = tabData.getString(key)
+                    .map(data -> new ExtensionValueDataDto(data.getDescription(), "GROUPS", data.getFormattedValue()));
+            if (groupValue.isPresent()) return groupValue;
+        }
+
         Optional<ExtensionValueDataDto> booleanValue = tabData.getBoolean(key).map(data -> new ExtensionValueDataDto(data.getDescription(), "BOOLEAN", data.getValue()));
         if (booleanValue.isPresent()) return booleanValue;
         Optional<ExtensionValueDataDto> doubleValue = tabData.getDouble(key).map(data -> new ExtensionValueDataDto(data.getDescription(), "DOUBLE", data.getFormattedValue(formatters.decimals())));

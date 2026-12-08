@@ -12,7 +12,7 @@ import QueryPlayerListModal from '../modal/QueryPlayerListModal';
 import { postQuery } from '../../service/queryService';
 import { QueryResult } from '../../hooks/model/QueryResult';
 import { staticSite } from '../../service/backendConfiguration';
-import { ExtensionGroupModal } from './ExtensionGroupModal';
+import { ExtensionGroupModal, SelectedGroup } from './ExtensionGroupModal';
 
 type Props = {
     uuid: string;
@@ -28,10 +28,7 @@ export const ExtensionGroupsTable = ({
     pluginName,
 }: Props) => {
     const { t } = useTranslation();
-    const [selectedGroup, setSelectedGroup] = useState<{
-        providerName: string;
-        groupName: string;
-    }>();
+    const [selectedGroup, setSelectedGroup] = useState<SelectedGroup>();
     const [queryGroup, setQueryGroup] = useState<string>();
     const [queryData, setQueryData] = useState<QueryResult>();
     const groups = useMemo(
@@ -51,6 +48,7 @@ export const ExtensionGroupsTable = ({
         return serverUUID
             ? (groupName: string) =>
                   setSelectedGroup({
+                      pluginName,
                       providerName: table.tableName,
                       groupName,
                   })
@@ -117,9 +115,7 @@ export const ExtensionGroupsTable = ({
             ))}
             {selectedGroup && serverUUID && (
                 <ExtensionGroupModal
-                    pluginName={pluginName}
-                    providerName={selectedGroup.providerName}
-                    groupName={selectedGroup.groupName}
+                    selectedGroup={selectedGroup}
                     openQuery={() =>
                         openQuery(selectedGroup.providerName)(
                             selectedGroup.groupName,

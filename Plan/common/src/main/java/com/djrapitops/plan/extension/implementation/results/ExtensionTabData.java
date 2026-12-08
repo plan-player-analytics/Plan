@@ -35,6 +35,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
     private final Map<String, ExtensionDoubleData> percentageData;
     private final Map<String, ExtensionNumberData> numberData;
     private final Map<String, ExtensionStringData> stringData;
+    private final Set<String> groupDataProviders;
     private final Map<String, ExtensionComponentData> componentData;
 
     private final List<ExtensionTableData> tableData;
@@ -56,6 +57,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
         percentageData = new HashMap<>();
         numberData = new HashMap<>();
         stringData = new HashMap<>();
+        groupDataProviders = new HashSet<>();
         componentData = new HashMap<>();
 
         tableData = new ArrayList<>();
@@ -108,6 +110,10 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
 
     public Optional<ExtensionStringData> getString(String providerName) {
         return Optional.ofNullable(stringData.get(providerName));
+    }
+
+    public boolean hasGroupData(String providerName) {
+        return groupDataProviders.contains(providerName);
     }
 
     public Optional<ExtensionComponentData> getComponent(String providerName) {
@@ -169,6 +175,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
         this.percentageData.putAll(other.percentageData);
         this.numberData.putAll(other.numberData);
         this.stringData.putAll(other.stringData);
+        this.groupDataProviders.addAll(other.groupDataProviders);
         this.componentData.putAll(other.componentData);
 
         this.graphNames.addAll(other.graphNames);
@@ -243,6 +250,7 @@ public class ExtensionTabData implements Comparable<ExtensionTabData> {
 
         public Builder putGroupData(ExtensionStringData extensionStringData) {
             String name = extensionStringData.getDescription().getName();
+            data.groupDataProviders.add(name);
             data.stringData.compute(name, (k, previous) -> previous != null ? previous.concatenate(extensionStringData) : extensionStringData);
             return this;
         }

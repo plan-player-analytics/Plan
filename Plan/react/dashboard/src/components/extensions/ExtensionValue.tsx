@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome';
 import End from '../layout/End';
 import ColoredText from '../text/ColoredText';
@@ -6,13 +5,17 @@ import { Link } from 'react-router';
 import { MinecraftChat } from 'react-mcjsonchat';
 import FormattedTime from '../text/FormattedTime';
 import FormattedDate from '../text/FormattedDate';
-import React, { PropsWithChildren } from 'react';
+import React, { PropsWithChildren, useState } from 'react';
 import { ExtensionValue as DataType } from '../../dataHooks/model/extension/ExtensionData';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ExtensionBoolean } from './ExtensionBoolean';
+import { useExtensionPluginNameContext } from './ExtensionPluginNameContext';
+import { ExtensionGroupModal, SelectedGroup } from './ExtensionGroupModal';
 
 type Props = {
     data: DataType;
+    pluginName?: string;
+    onGroupClick?: (selectedGroup: SelectedGroup) => void;
 };
 
 const valueOrUndefined = (value?: any) => {
@@ -52,9 +55,39 @@ const ValueWrapper = ({ data, children }: Props & PropsWithChildren) => {
     );
 };
 
-const Value = ({ data }: Props) => {
-    const { t } = useTranslation();
+const GroupButtons = ({ data, pluginName, onGroupClick }: {
+    data: DataType;
+    pluginName: string;
+    onGroupClick: (selectedGroup: SelectedGroup) => void;
+}) => {
+    if (!onGroupClick) return null;
+    return (
+        <>
+            {String(data.value ?? '')
+                .split(', ')
+                .filter((groupName) => groupName.length > 0)
+                .map((groupName, index) => (
+                    <React.Fragment key={groupName + '-' + index}>
+                        {index > 0 && ', '}
+                        <button
+                            type='button'
+                            className='btn btn-link p-0'
+                            onClick={() =>
+                                onGroupClick({
+                                    pluginName,
+                                    providerName: data.description.name,
+                                    groupName,
+                                })
+                            }>
+                            <ColoredText text={groupName} />
+                        </button>
+                    </React.Fragment>
+                ))}
+        </>
+    );
+};
 
+const Value = ({ data, pluginName, onGroupClick }: Props) => {
     switch (data.type) {
         case 'STRING':
             return <ColoredText text={data.value} />;
@@ -70,6 +103,18 @@ const Value = ({ data }: Props) => {
                     component={sanitizeComponent(JSON.parse(data.value))}
                 />
             );
+        case 'GROUPS':
+            if (onGroupClick && pluginName) {
+                return (
+                    <GroupButtons
+                        data={data}
+                        pluginName={pluginName}
+                        onGroupClick={onGroupClick}
+                    />
+                );
+            } else {
+                return <ColoredText text={data.value} />;
+            }
         case 'BOOLEAN':
             return <ExtensionBoolean value={data.value} />;
         case 'TIME_MILLISECONDS':
@@ -84,10 +129,26 @@ const Value = ({ data }: Props) => {
 };
 
 export const ExtensionValue = ({ data }: Props) => {
+    const pluginName = useExtensionPluginNameContext();
+    const [selectedGroup, setSelectedGroup] = useState<SelectedGroup>();
+
     return (
-        <ValueWrapper data={data}>
-            <Value data={data} />
-        </ValueWrapper>
+        <>
+            <ValueWrapper data={data}>
+                <Value
+                    data={data}
+                    pluginName={pluginName}
+                    onGroupClick={setSelectedGroup}
+                />
+            </ValueWrapper>
+            {pluginName && selectedGroup && (
+                <ExtensionGroupModal
+                    selectedGroup={selectedGroup}
+                    hide={false}
+                    onHide={() => setSelectedGroup(undefined)}
+                />
+            )}
+        </>
     );
 };
 

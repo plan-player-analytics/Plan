@@ -22,7 +22,12 @@ type Props = {
     pluginName: string;
 };
 
-export const ExtensionTab = ({ tab, widths, groupName, pluginName }: Props) => {
+export const ExtensionTab = ({
+    tab,
+    widths,
+    groupName,
+    pluginName,
+}: Props) => {
     const uuid = useMemo(randomUuid, []);
     const elementOrder = tab.tabInformation.elementOrder || defaultElementOrder;
 

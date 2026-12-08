@@ -10,6 +10,7 @@ import { useAuth } from '../../hooks/authenticationHook.tsx';
 import { ExtensionCard } from '../../components/extensions/ExtensionCard.tsx';
 import { computeLayoutWidths } from '../../dataHooks/model/extension/ExtensionLayoutWidths.ts';
 import { optimizeCardOrder } from '../../util/optimizeCardOrder.ts';
+import { ExtensionPluginNameContextProvider } from '../../components/extensions/ExtensionPluginNameContext.tsx';
 
 const ServerPluginData = () => {
     const { hasPermission } = useAuth();
@@ -87,10 +88,13 @@ const ServerPluginData = () => {
                     data-masonry='{"percentPosition": true, "itemSelector": ".extension-wrapper"}'
                     style={{ overflowY: 'hidden' }}>
                     {ordered.map((extension) => (
-                        <ExtensionCard
+                        <ExtensionPluginNameContextProvider
                             key={extension.extensionInformation.pluginName}
-                            extension={extension}
-                        />
+                            pluginName={
+                                extension.extensionInformation.pluginName
+                            }>
+                            <ExtensionCard extension={extension} />
+                        </ExtensionPluginNameContextProvider>
                     ))}
                 </Row>
             </section>
