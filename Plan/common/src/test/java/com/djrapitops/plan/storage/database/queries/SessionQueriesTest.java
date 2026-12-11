@@ -390,10 +390,11 @@ public interface SessionQueriesTest extends DatabaseTestPreparer {
 
         var expected = session.afkTime() * 1.0 / session.getLength();
         var result = db().query(SessionQueries.afkTimePercentage(0L, Long.MAX_VALUE, List.of(serverUUID())));
-        assertEquals(
-                BigDecimal.valueOf(expected).setScale(4, RoundingMode.HALF_UP).doubleValue(),
-                BigDecimal.valueOf(result).setScale(4, RoundingMode.HALF_UP).doubleValue(),
-                0.0001
+        var roundedExpected = BigDecimal.valueOf(expected).setScale(4, RoundingMode.HALF_UP);
+        var roundedResult = BigDecimal.valueOf(result).setScale(4, RoundingMode.HALF_UP);
+        assertTrue(
+                roundedExpected.subtract(roundedResult).abs().compareTo(BigDecimal.valueOf(1, 4)) <= 0,
+                () -> "Expected " + roundedExpected + " but was " + roundedResult
         );
     }
 
