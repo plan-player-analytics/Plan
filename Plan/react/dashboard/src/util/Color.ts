@@ -1,3 +1,4 @@
+import type { ColorArray, HSL, HSLA, HSV, RGB, RGBA } from './colors.js';
 import {
     calculateCssHexColor,
     hexToRgb,
@@ -5,6 +6,7 @@ import {
     hslToHsv,
     hslToString,
     hsvToRgb,
+    hsvToString,
     hsxStringToArray,
     rgbaStringToArray,
     rgbaToString,
@@ -14,7 +16,7 @@ import {
     rgbToString,
 } from './colors.js';
 
-export const getColorConverter = (color) => {
+export const getColorConverter = (color: unknown): Color | undefined => {
     try {
         if (typeof color === 'string') {
             if (color.startsWith('var('))
@@ -39,10 +41,26 @@ export const getColorConverter = (color) => {
     return undefined;
 };
 
-export const getColorArrayConverter = (color, type) => {
+export function getColorArrayConverter(color: string, type: 'hex'): Color;
+export function getColorArrayConverter(
+    color: ColorArray,
+    type: Exclude<ColorFormat, 'hex'>,
+): Color;
+export function getColorArrayConverter(
+    color: string | ColorArray,
+    type: string,
+): Color | undefined;
+export function getColorArrayConverter(
+    color: string | ColorArray,
+    type: string,
+): Color | undefined {
     switch (type) {
         case 'hex':
-            return new HexColor(color);
+            if (typeof color !== 'string') {
+                return new HexColor(new RgbaColor(color).toHex());
+            } else {
+                return new HexColor(color);
+            }
         case 'rgb':
         case 'rgba':
             return new RgbaColor(color);
@@ -50,13 +68,18 @@ export const getColorArrayConverter = (color, type) => {
         case 'hsla':
             return new HslaColor(color);
         case 'hsv':
-            return new HsvColor(color);
+            return typeof color === 'string'
+                ? new HsvColor(color)
+                : new HsvColor([color[0], color[1], color[2]]);
         default:
             return undefined;
     }
-};
+}
 
-export const withReducedSaturationRgba = (rgba, reduceSaturationPercentage) => {
+export const withReducedSaturationRgba = (
+    rgba: RGBA,
+    reduceSaturationPercentage?: number,
+): string => {
     const saturationReduction = reduceSaturationPercentage || 0.7;
 
     const [h, s, l] = getColorArrayConverter(rgba, 'rgba').toHslArray();
@@ -72,56 +95,60 @@ export const withReducedSaturationRgba = (rgba, reduceSaturationPercentage) => {
         '%)'
     );
 };
-export const getContrastColor = (color) => {
+export const getContrastColor = (color: string): string | undefined => {
     const converter = getColorConverter(color);
     if (!converter) return undefined;
     const luminance = converter.toLuminance();
     return luminance < 0.5 ? '#ffffff' : '#000000';
 };
 
+type ColorFormat = 'hex' | 'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hsv';
+
 export class Color {
-    toHex() {
+    toHex(): string {
         return rgbToHexString(this.toRgbArray());
     }
 
-    toRgbString() {
+    toRgbString(): string {
         return rgbToString(this.toRgbArray());
     }
 
-    toRgbArray() {
-        return this.toRgbaArray().slice(0, 3);
+    toRgbArray(): RGB {
+        const [r, g, b] = this.toRgbaArray();
+        return [r, g, b];
     }
 
-    toRgbaString() {
+    toRgbaString(): string {
         return rgbaToString(this.toRgbaArray());
     }
 
-    toRgbaArray() {
-        return [...this.toRgbArray(), 1];
+    toRgbaArray(): RGBA {
+        const [r, g, b] = this.toRgbArray();
+        return [r, g, b, 1];
     }
 
-    toHslString() {
+    toHslString(): string {
         return hslToString(this.toHslArray());
     }
 
-    toHslArray() {
+    toHslArray(): HSL {
         return rgbToHsl(this.toRgbArray());
     }
 
-    toHsvString() {
+    toHsvString(): string {
         return hsvToString(this.toHsvArray());
     }
 
-    toHsvArray() {
+    toHsvArray(): HSV {
         return hslToHsv(this.toHslArray());
     }
 
-    toHsvaArray() {
+    toHsvaArray(): HSLA {
         const rgba = this.toRgbaArray();
         return [...this.toHslArray(), rgba[3]];
     }
 
-    reduceSaturation(reductionPercentage) {
+    reduceSaturation(reductionPercentage?: number): Color {
         const rgba = this.toRgbaArray();
         const hslArray = new HslaColor(
             withReducedSaturationRgba(rgba, reductionPercentage),
@@ -129,38 +156,43 @@ export class Color {
         return new HslaColor([...hslArray, rgba[3]]);
     }
 
-    increaseHue(amount) {
+    increaseHue(amount: number): Color {
         const rgba = this.toRgbaArray();
-        const asHsv = getColorArrayConverter(this.toHsvArray(), 'hsv');
-        asHsv.hsv[0] = (asHsv.hsv[0] + amount) % 1;
+        const hsv = this.toHsvArray();
+        hsv[0] = (hsv[0] + amount) % 1;
+        const asHsv = getColorArrayConverter(hsv, 'hsv');
         const asRgba = asHsv.toRgbaArray();
         asRgba[3] = rgba[3];
         return getColorArrayConverter(asRgba, 'rgba');
     }
 
-    toLuminance() {
+    toLuminance(): number {
         const [r, g, b] = this.toRgbArray();
         return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
     }
 }
 
 class HexColor extends Color {
-    constructor(hexString) {
+    private hexString: string;
+
+    constructor(hexString: string) {
         super();
         this.hexString = hexString;
     }
 
-    toHex() {
+    toHex(): string {
         return this.hexString;
     }
 
-    toRgbArray() {
+    toRgbArray(): RGB {
         return hexToRgb(this.hexString);
     }
 }
 
 class RgbaColor extends Color {
-    constructor(rgba) {
+    private rgba: RGBA;
+
+    constructor(rgba: string | RGB | RGBA) {
         super();
         if (typeof rgba === 'string') {
             if (rgba.startsWith('rgba')) {
@@ -177,21 +209,24 @@ class RgbaColor extends Color {
         }
     }
 
-    toHex() {
+    toHex(): string {
         return rgbToHexString(this.toRgbArray());
     }
 
-    toRgbArray() {
-        return this.rgba.slice(0, 3);
+    toRgbArray(): RGB {
+        const [r, g, b] = this.rgba;
+        return [r, g, b];
     }
 
-    toRgbaArray() {
+    toRgbaArray(): RGBA {
         return this.rgba;
     }
 }
 
 class HslaColor extends Color {
-    constructor(hsla) {
+    private hsla: HSLA;
+
+    constructor(hsla: string | HSL | HSLA) {
         super();
         if (typeof hsla === 'string') {
             if (hsla.startsWith('hsla')) {
@@ -208,29 +243,33 @@ class HslaColor extends Color {
         }
     }
 
-    toHex() {
+    toHex(): string {
         return rgbToHexString(this.toRgbArray());
     }
 
-    toRgbArray() {
+    toRgbArray(): RGB {
         return hsvToRgb(this.toHsvArray());
     }
 
-    toRgbaArray() {
-        return [...this.toRgbArray(), this.hsla[3]];
+    toRgbaArray(): RGBA {
+        const [r, g, b] = this.toRgbArray();
+        return [r, g, b, this.hsla[3]];
     }
 
-    toHslArray() {
-        return this.hsla.slice(0, 3);
+    toHslArray(): HSL {
+        const [h, s, l] = this.hsla;
+        return [h, s, l];
     }
 
-    toHsvArray() {
+    toHsvArray(): HSV {
         return hslToHsv(this.toHslArray());
     }
 }
 
 class HsvColor extends Color {
-    constructor(hsv) {
+    private hsv: HSV;
+
+    constructor(hsv: string | HSV) {
         super();
         if (typeof hsv === 'string') {
             this.hsv = hsxStringToArray(hsv);
@@ -239,11 +278,11 @@ class HsvColor extends Color {
         }
     }
 
-    toHsvArray() {
+    toHsvArray(): HSV {
         return this.hsv;
     }
 
-    toRgbArray() {
+    toRgbArray(): RGB {
         return hsvToRgb(this.hsv);
     }
 }
