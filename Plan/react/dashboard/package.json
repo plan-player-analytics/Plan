@@ -19,7 +19,7 @@
         "@fullcalendar/react": "6.1.21",
         "@highcharts/map-collection": "2.3.3",
         "@popperjs/core": "^2.11.8",
-        "@tanstack/react-query": "5.108.4",
+        "@tanstack/react-query": "5.108.7",
         "@uiw/react-color-chrome": "2.10.5",
         "@uiw/react-color-wheel": "2.10.5",
         "axios": "1.22.0",
