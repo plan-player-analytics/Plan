@@ -5,7 +5,7 @@ import {
     staticSite,
 } from './backendConfiguration';
 
-export const fetchPlayer = async (timestamp, uuid) => {
+export const fetchPlayer = async (timestamp: number, uuid: string) => {
     let url = `/v1/player?player=${uuid}`;
     if (staticSite) url = `/player/${uuid}/player-${uuid}.json`;
     return doSomeGetRequest(url, timestamp, [

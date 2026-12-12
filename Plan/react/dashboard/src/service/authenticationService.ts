@@ -13,7 +13,7 @@ export const fetchWhoAmI = async () => {
     return doGetRequest(url);
 };
 
-export const fetchLogin = async (username, password) => {
+export const fetchLogin = async (username: string, password: string) => {
     const url = '/auth/login';
     return doSomePostRequest(
         url,
@@ -22,7 +22,7 @@ export const fetchLogin = async (username, password) => {
     );
 };
 
-export const postRegister = async (username, password) => {
+export const postRegister = async (username: string, password: string) => {
     const url = '/auth/register';
     return doSomePostRequest(
         url,
@@ -31,7 +31,7 @@ export const postRegister = async (username, password) => {
     );
 };
 
-export const fetchRegisterCheck = async (code) => {
+export const fetchRegisterCheck = async (code: string) => {
     const url = `/auth/register?code=${encodeURIComponent(code)}`;
     return doGetRequest(url);
 };
