@@ -24,6 +24,7 @@ import net.playeranalytics.extension.aac.AACExtensionFactory;
 import net.playeranalytics.extension.advancedachievements.AdvancedAchievementsExtensionFactory;
 import net.playeranalytics.extension.advancedban.AdvancedBanExtensionFactory;
 import net.playeranalytics.extension.askyblock.ASkyBlockExtensionFactory;
+import net.playeranalytics.extension.auraskills.AuraSkillsDataExtensionFactory;
 import net.playeranalytics.extension.authme.AuthMeExtensionFactory;
 import net.playeranalytics.extension.banmanager.BanManagerExtensionFactory;
 import net.playeranalytics.extension.bentobox.BentoBoxExtensionFactory;
@@ -105,6 +106,7 @@ public class ExtensionRegister {
         register(new AdvancedBanExtensionFactory(), AdvancedBanExtensionFactory::createExtension, AdvancedBanExtensionFactory::registerListener);
         register(new ASkyBlockExtensionFactory(), ASkyBlockExtensionFactory::createExtension);
         register(new AuthMeExtensionFactory(), AuthMeExtensionFactory::createExtension);
+        register(new AuraSkillsDataExtensionFactory(), AuraSkillsDataExtensionFactory::createExtension, AuraSkillsDataExtensionFactory::registerListeners);
         register(new BanManagerExtensionFactory(), BanManagerExtensionFactory::createExtension);
         registerBentoBoxExtensions();
         register(new BuycraftExtensionFactory(), BuycraftExtensionFactory::createExtension);

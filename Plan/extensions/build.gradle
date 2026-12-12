@@ -5,6 +5,7 @@ dependencies {
     implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.1"
     implementation "net.playeranalytics:Extension-ASkyBlock:3.0.9.4-R1.5"
     implementation "net.playeranalytics:Extension-AuthMe:6.0.1-R1.0"
+    implementation "net.playeranalytics:Extension-AuraSkills:2.3.9-R1.0"
     implementation "net.playeranalytics:Extension-BanManager:7.3.1-R1.2"
     implementation "net.playeranalytics:Extension-BentoBox:1.15.5-R2.0"
     implementation "net.playeranalytics:Extension-DiscordSRV:1.27.0-R1.4"
