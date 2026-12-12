@@ -1,7 +1,7 @@
 import { filterToQueryString, GenericFilter } from './model/GenericFilter';
 import { useQuery } from '@tanstack/react-query';
 import { baseAddress, staticSite } from '../service/backendConfiguration';
-import { Session } from 'react-router';
+import type { FinishedSession } from './model/session/FinishedSession';
 import { useNavigation } from '../hooks/navigationHook';
 import { useEffect } from 'react';
 import { useDateConverter } from '../util/format/useDateConverter';
@@ -41,7 +41,9 @@ export const useSessions = (filter: GenericFilter) => {
     return query;
 };
 
-const getSessions = async (filter: GenericFilter) => {
+const getSessions = async (
+    filter: GenericFilter,
+): Promise<FinishedSession[]> => {
     let url = baseAddress + `/v1/sessions?${filterToQueryString(filter)}`;
     if (staticSite) {
         if (filter.player) {
@@ -63,5 +65,5 @@ const getSessions = async (filter: GenericFilter) => {
             message: response.statusText,
             data: response.body,
         };
-    return (await response.json()) as Promise<Session[]>;
+    return response.json();
 };
