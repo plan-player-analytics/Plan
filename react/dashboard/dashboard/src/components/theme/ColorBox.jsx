@@ -4,7 +4,7 @@ import {
     HoverTrigger,
     useHoverContext,
 } from '../../hooks/interaction/hoverHook.tsx';
-import { useColorEditContext } from '../../hooks/context/colorEditContextHook.jsx';
+import { useColorEditContext } from '../../hooks/context/colorEditContextHook.tsx';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPencil, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { getContrastColor } from '../../util/Color.js';

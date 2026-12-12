@@ -1,16 +1,29 @@
-export const nameToCssVariable = (name) => {
+export type RGB = [number, number, number];
+export type RGBA = [number, number, number, number];
+export type HSL = [number, number, number];
+export type HSLA = [number, number, number, number];
+export type HSV = [number, number, number];
+export type ColorArray = RGB | RGBA | HSL | HSLA | HSV;
+
+export const nameToCssVariable = (name: string): string => {
     return `var(--color-${name})`;
 };
 
-export const nameToContrastCssVariable = (name) => {
+export const nameToContrastCssVariable = (name: string): string => {
     return `var(--contrast-color-${name})`;
 };
 
-export const cssVariableToName = (cssVariable) => {
+export function cssVariableToName(cssVariable: string): string;
+export function cssVariableToName(
+    cssVariable: string | null | undefined,
+): string | undefined;
+export function cssVariableToName(
+    cssVariable: string | null | undefined,
+): string | undefined {
     return cssVariable?.replace('var(--color-', '').replace(')', '');
-};
+}
 
-export const hsxStringToArray = (hsxString) => {
+export const hsxStringToArray = (hsxString: string): HSV => {
     const color = hsxString.substring(4, hsxString.length - 1);
     const split = color.split(',');
     const h = Number(split[0]);
@@ -19,7 +32,7 @@ export const hsxStringToArray = (hsxString) => {
     return [h, s, x];
 };
 
-export const hslaStringToArray = (hslaString) => {
+export const hslaStringToArray = (hslaString: string): HSLA => {
     const color = hslaString.substring(4, hslaString.length - 1);
     const split = color.split(',');
     const h = Number(split[0]);
@@ -29,7 +42,7 @@ export const hslaStringToArray = (hslaString) => {
     return [h, s, l, a];
 };
 
-export const hslToHsv = ([h, s, l]) => {
+export const hslToHsv = ([h, s, l]: HSL): HSV => {
     // Normalize s and l if they are > 1 (i.e., in [0, 100])
     if (h > 1 || s > 1 || l > 1) {
         h = h / 360;
@@ -42,12 +55,12 @@ export const hslToHsv = ([h, s, l]) => {
     return [h, Math.max(0, Math.min(1, newS)), Math.max(0, Math.min(1, v))];
 };
 
-export const hsvToHex = (hsv) => {
+export const hsvToHex = (hsv: HSV): string => {
     return rgbToHexString(hsvToRgb(hsv));
 };
 
-export const hsvToRgb = ([h, s, v]) => {
-    let r, g, b;
+export const hsvToRgb = ([h, s, v]: HSV): RGB => {
+    let r: number, g: number, b: number;
 
     if (h > 1 || s > 1 || v > 1) {
         h = h / 360;
@@ -93,13 +106,13 @@ export const hsvToRgb = ([h, s, v]) => {
             b = q;
             break;
         default:
-            break;
+            return [Number.NaN, Number.NaN, Number.NaN];
     }
 
     return [r * 255, g * 255, b * 255];
 };
 
-export const randomHSVColor = (i) => {
+export const randomHSVColor = (i: number): HSV => {
     const goldenRatioConjugate = 0.618033988749895;
     const hue = (i * goldenRatioConjugate) % 1;
     const saturation = 0.7;
@@ -107,7 +120,7 @@ export const randomHSVColor = (i) => {
     return [hue, saturation, value];
 };
 
-export const rgbStringToArray = (rgbString) => {
+export const rgbStringToArray = (rgbString: string): RGB => {
     const colors = rgbString.substring(4, rgbString.length - 1);
     const split = colors.split(',');
     return [
@@ -117,7 +130,7 @@ export const rgbStringToArray = (rgbString) => {
     ];
 };
 
-export const rgbaStringToArray = (rgbaString) => {
+export const rgbaStringToArray = (rgbaString: string): RGBA => {
     const colors = rgbaString.substring(5, rgbaString.length - 1);
     const split = colors.split(',');
     return [
@@ -128,15 +141,15 @@ export const rgbaStringToArray = (rgbaString) => {
     ];
 };
 
-export const rgbToHexString = ([r, g, b]) => {
+export const rgbToHexString = ([r, g, b]: RGB): string => {
     return '#' + rgbToHex(r) + rgbToHex(g) + rgbToHex(b);
 };
 
-const rgbToHex = (component) => {
+const rgbToHex = (component: number): string => {
     return Math.floor(component).toString(16).padStart(2, '0');
 };
 
-export const hexToRgb = (hexString) => {
+export const hexToRgb = (hexString: string): RGB => {
     const hex = hexString.replace('#', '');
     if (hex.length === 6) {
         const r = Number.parseInt(hex.substring(0, 2), 16);
@@ -156,13 +169,14 @@ export const hexToRgb = (hexString) => {
 };
 
 // https://css-tricks.com/converting-color-spaces-in-javascript/
-export const rgbToHsl = ([r, g, b]) => {
+export const rgbToHsl = ([r, g, b]: RGB): HSL => {
     r /= 255;
     g /= 255;
     b /= 255;
     const max = Math.max(r, g, b),
         min = Math.min(r, g, b);
-    let h, s;
+    let h = Number.NaN;
+    let s: number;
     const l = (max + min) / 2;
 
     if (max === min) {
@@ -190,7 +204,10 @@ export const rgbToHsl = ([r, g, b]) => {
 };
 
 // From https://stackoverflow.com/a/3732187
-export const withReducedSaturation = (hex, reduceSaturationPercentage) => {
+export const withReducedSaturation = (
+    hex: string,
+    reduceSaturationPercentage?: number,
+): string => {
     if (hex.startsWith('var(')) hex = calculateCssHexColor(hex);
     const saturationReduction = reduceSaturationPercentage || 0.7;
 
@@ -213,23 +230,26 @@ export const withReducedSaturation = (hex, reduceSaturationPercentage) => {
     );
 };
 
-export const rgbToString = ([r, g, b]) => {
+export const rgbToString = ([r, g, b]: RGB): string => {
     return `rgb(${r}, ${g}, ${b})`;
 };
 
-export const rgbaToString = ([r, g, b, a]) => {
+export const rgbaToString = ([r, g, b, a]: RGBA): string => {
     return `rgba(${r}, ${g}, ${b}, ${a})`;
 };
 
-export const hslToString = ([h, s, l]) => {
+export const hslToString = ([h, s, l]: HSL): string => {
     return `hsl(${h}, ${s}%, ${l}%)`;
 };
 
-export const hsvToString = ([h, s, v]) => {
+export const hsvToString = ([h, s, v]: HSV): string => {
     return `hsv(${h}, ${s}%, ${v}%)`;
 };
 
-export const calculateCssHexColor = (cssColor, inElement) => {
+export const calculateCssHexColor = (
+    cssColor: string,
+    inElement?: HTMLElement | null,
+): string => {
     const colorCalculationElement = document.createElement('div');
     colorCalculationElement.style.display = 'none';
     colorCalculationElement.style.color = cssColor;
@@ -241,49 +261,4 @@ export const calculateCssHexColor = (cssColor, inElement) => {
     const hex = rgbToHexString(rgbStringToArray(rgbString));
     colorCalculationElement.remove();
     return hex;
-};
-
-export const calculateCssColors = (cssSelector) => {
-    const colors = {
-        color: null,
-        backgroundColor: null,
-        borderColor: null,
-    };
-
-    // Search through all document stylesheets
-    for (const stylesheet of document.styleSheets) {
-        try {
-            // Skip if we can't access the rules (e.g., cross-origin stylesheets)
-            if (!stylesheet.cssRules) continue;
-
-            // Look through all rules in the stylesheet
-            for (const rule of stylesheet.cssRules) {
-                if (
-                    rule instanceof CSSStyleRule &&
-                    rule.selectorText === cssSelector
-                ) {
-                    const style = rule.style;
-
-                    // Get color if set
-                    if (style.color) {
-                        colors.color = style.color;
-                    }
-
-                    // Get background-color if set
-                    if (style.backgroundColor) {
-                        colors.backgroundColor = style.backgroundColor;
-                    }
-
-                    // Get border-color if set
-                    if (style.borderColor) {
-                        colors.borderColor = style.borderColor;
-                    }
-                }
-            }
-        } catch (e) {
-            // Skip stylesheets we can't access
-        }
-    }
-
-    return colors;
 };

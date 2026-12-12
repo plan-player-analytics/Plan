@@ -10,6 +10,7 @@ type Props = {
     graph: string;
     server: string;
     player?: string;
+    groupName?: string;
 };
 
 export const ExtensionGraph = (props: Props) => {

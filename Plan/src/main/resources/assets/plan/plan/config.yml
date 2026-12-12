@@ -169,6 +169,9 @@ Time:
     Extension_server_data_refresh_every:
       Time: 1
       Unit: HOURS
+    Extension_group_data_refresh_every:
+      Time: 20
+      Unit: MINUTES
     Extension_player_data_refresh_every:
       Time: 15
       Unit: MINUTES

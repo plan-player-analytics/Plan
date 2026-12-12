@@ -10,7 +10,7 @@
         let basePath = address.replace("http://", "")
             .replace("https://", "");
         if (basePath.includes('/')) {
-            basePath = basePath.substring(basePath.indexOf('/') + 1);
+            basePath = basePath.substring(basePath.indexOf('/'));
         }
         const redirectTo = currentAddress.replace(basePath, '');
         window.location.href = address + `/?redirect=${encodeURIComponent(redirectTo)}`;

@@ -20,7 +20,7 @@ import { useTheme } from '../../../hooks/themeHook.tsx';
 import { useNavigation } from '../../../hooks/navigationHook.tsx';
 import { FontAwesomeIcon as Fa } from '@fortawesome/react-fontawesome';
 import { faQuestionCircle } from '@fortawesome/free-regular-svg-icons';
-import { useJoinAddressListContext } from '../../../hooks/context/joinAddressListContextHook.jsx';
+import { useJoinAddressListContext } from '../../../hooks/context/joinAddressListContextHook.tsx';
 
 const dayMs = 24 * 3600000;
 const getWeek = (date) => {

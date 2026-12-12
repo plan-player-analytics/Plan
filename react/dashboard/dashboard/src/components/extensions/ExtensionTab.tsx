@@ -12,13 +12,22 @@ import { ExtensionGraphs } from './ExtensionGraphs';
 import { Row } from 'react-bootstrap';
 import { randomUuid } from '../../util/uuid';
 import { ExtensionStatistics } from './ExtensionStatistics';
+import { ExtensionFlags } from './ExtensionFlags';
+import { ExtensionGroupsTable } from './ExtensionGroupsTable';
 
 type Props = {
     tab: DataType;
     widths?: ExtensionLayoutWidths;
+    groupName?: string;
+    pluginName: string;
 };
 
-export const ExtensionTab = ({ tab, widths }: Props) => {
+export const ExtensionTab = ({
+    tab,
+    widths,
+    groupName,
+    pluginName,
+}: Props) => {
     const uuid = useMemo(randomUuid, []);
     const elementOrder = tab.tabInformation.elementOrder || defaultElementOrder;
 
@@ -63,10 +72,19 @@ export const ExtensionTab = ({ tab, widths }: Props) => {
                                 uuid={uuid}
                                 tab={tab}
                                 width={widths?.GRAPH || 12}
+                                groupName={groupName}
                             />
                         );
                     case 'GROUPS':
-                        return null;
+                        return (
+                            <ExtensionGroupsTable
+                                key={type}
+                                uuid={uuid}
+                                tab={tab}
+                                width={widths?.GROUPS || 12}
+                                pluginName={pluginName}
+                            />
+                        );
                     case 'STATISTICS':
                         return (
                             <ExtensionStatistics
@@ -77,7 +95,14 @@ export const ExtensionTab = ({ tab, widths }: Props) => {
                             />
                         );
                     case 'FLAGS':
-                        return null;
+                        return (
+                            <ExtensionFlags
+                                key={type}
+                                uuid={uuid}
+                                tab={tab}
+                                width={widths?.FLAGS || 12}
+                            />
+                        );
                     case 'VALUES':
                         return (
                             <ExtensionValues

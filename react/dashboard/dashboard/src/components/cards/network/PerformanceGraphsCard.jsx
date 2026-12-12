@@ -24,7 +24,7 @@ import { getColorConverter } from '../../../util/Color.js';
 import {
     GraphExtremesContextProvider,
     useGraphExtremesContext,
-} from '../../../hooks/interaction/graphExtremesContextHook.jsx';
+} from '../../../hooks/interaction/graphExtremesContextHook.tsx';
 import Toggle from '../../input/Toggle.tsx';
 
 const Tab = ({ id, data, yAxis, stack }) => {

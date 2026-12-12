@@ -31,6 +31,7 @@ export type ExtensionType =
     | 'LINK'
     | 'STRING'
     | 'COMPONENT'
+    | 'GROUPS'
     | 'TIME_MILLISECONDS'
     | 'DATE_YEAR'
     | 'DATE_SECOND';
@@ -71,6 +72,11 @@ export type ExtensionTableData = {
     table: ExtensionTable;
 };
 
+export type ExtensionGroup = {
+    name: string;
+    playerCount: number;
+};
+
 export type ExtensionTableCell = { value: any; format: TableColumnFormat };
 
 export type ExtensionTable = {
@@ -91,11 +97,26 @@ export type ExtensionStatistics = {
     valueByKey: { [key: string]: number | null };
 };
 
+export type ExtensionFlagsData = {
+    providerName: string;
+    providerText: string;
+    flags: ExtensionFlags;
+    tableColor: string;
+    icon: ExtensionIcon;
+    tableColorClass: string;
+};
+
+export type ExtensionFlags = {
+    valueByKey: { [key: string]: boolean | null };
+};
+
 export type ExtensionTab = {
     tabInformation: ExtensionTabInformation;
     values: ExtensionValue[];
     tableData: ExtensionTableData[];
+    groupsData: ExtensionTableData[];
     statisticsData: ExtensionStatisticsData[];
+    flagsData: ExtensionFlagsData[];
     graphNames: string[];
 };
 
