@@ -36,17 +36,17 @@ export const ServerExtensionContextProvider = ({
     const [extensionData, setExtensionData] = useState<
         ExtensionDataResponseContent | undefined
     >(undefined);
-    const [extensionDataLoadingError, setExtensionDataLoadingError] =
-        useState<PlanError | undefined>(undefined);
+    const [extensionDataLoadingError, setExtensionDataLoadingError] = useState<
+        PlanError | undefined
+    >(undefined);
 
     const seePlugins = hasPermission(
         proxy ? 'page.network.plugins' : 'page.server.plugins',
     );
-    const { data, loadingError } = useDataRequest(
-        fetchExtensionData,
-        [identifier],
-        seePlugins,
-    );
+    const { data, loadingError } = useDataRequest<
+        ExtensionDataResponseContent,
+        [string]
+    >(fetchExtensionData, [identifier], seePlugins);
 
     useEffect(() => {
         setExtensionData(data);

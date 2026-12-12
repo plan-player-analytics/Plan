@@ -19,7 +19,6 @@ import { fetchOnlineActivityOverview } from '../../../../service/serverService.j
 import { ErrorViewCard } from '../../../../views/ErrorView';
 import { useAuth } from '../../../../hooks/authenticationHook';
 import { useParams } from 'react-router';
-import { PlanDataResponse } from '../../../../service/PlanResponse';
 import { Trend } from '../../../../dataHooks/model/datapoint/Trend';
 
 type OnlineActivityOverview = {
@@ -45,11 +44,10 @@ const OnlineActivityInsightsCard = () => {
     const { formatDecimals } = useDecimalFormatter();
 
     const seeOverview = hasPermission('page.server.online.activity.overview');
-    const { data, loadingError } = useDataRequest(
-        fetchOnlineActivityOverview,
-        [identifier],
-        seeOverview,
-    ) as unknown as PlanDataResponse<OnlineActivityOverview>;
+    const { data, loadingError } = useDataRequest<
+        OnlineActivityOverview,
+        [string | undefined]
+    >(fetchOnlineActivityOverview, [identifier], seeOverview);
 
     if (!data) return <CardLoader />;
     if (loadingError) return <ErrorViewCard error={loadingError} />;
