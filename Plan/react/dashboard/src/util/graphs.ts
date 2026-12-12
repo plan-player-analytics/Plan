@@ -1,13 +1,23 @@
 import { localeService } from '../service/localeService.js';
+import type Highcharts from 'highcharts/esm/highstock';
+import type { TFunction } from 'i18next';
+import type { LineSeries } from '../dataHooks/model/graph/LineSeries';
+import type { ParsedPerformanceGraph } from '../dataHooks/model/graph/performance/PerformanceGraph';
 
-export const translateLinegraphButtons = (t) => {
+export const translateLinegraphButtons = (t: TFunction) => {
     const formatter = new Intl.DurationFormat(
         localeService.getIntlFriendlyLocale(),
         {
             style: 'narrow',
         },
     );
-    const format = ({ hours, days }) =>
+    const format = ({
+        hours = 0,
+        days = 0,
+    }: {
+        hours?: number;
+        days?: number;
+    }) =>
         formatter.format({
             days: days > 0 ? Math.floor(days) : undefined,
             hours: hours > 0 ? Math.floor(hours) : undefined,
@@ -45,28 +55,27 @@ export const tooltip = {
     zeroDecimals: { valueDecimals: 0 },
 };
 
-export const hasValuesInSeries = (series) => {
-    return Boolean(series?.find((data) => Boolean(data[1])));
-};
-
-export const mapPerformanceDataToSeries = (performanceData) => {
+export const mapPerformanceDataToSeries = (
+    performanceData: LineSeries,
+): Promise<ParsedPerformanceGraph> => {
     const worker = new Worker(
-        new URL('./workers/performanceGraphWorker.js', import.meta.url),
+        new URL('./workers/performanceGraphWorker.ts', import.meta.url),
+        { type: 'module' },
     );
-    return new Promise((resolve, error) => {
-        worker.onmessage = (e) => {
+    return new Promise<ParsedPerformanceGraph>((resolve, reject) => {
+        worker.onmessage = (e: MessageEvent<ParsedPerformanceGraph>) => {
             resolve(e.data);
             worker.terminate();
         };
-        worker.onerror = (e) => {
-            error(new Error(e.message));
+        worker.onerror = (e: ErrorEvent) => {
+            reject(new Error(e.message));
             worker.terminate();
         };
         worker.postMessage(performanceData);
     });
 };
 
-export const yAxisConfigurations = {
+export const yAxisConfigurations: Record<string, Highcharts.YAxisOptions> = {
     PLAYERS_ONLINE: {
         labels: {
             formatter: function () {
