@@ -28,7 +28,7 @@ import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionTabTab
 import com.djrapitops.plan.storage.database.sql.tables.extension.TableType;
 import com.djrapitops.plan.storage.database.transactions.ExecStatement;
 import com.djrapitops.plan.storage.database.transactions.Executable;
-import com.djrapitops.plan.storage.database.transactions.ThrowawayTransaction;
+import com.djrapitops.plan.storage.database.transactions.Transaction;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -42,7 +42,7 @@ import static com.djrapitops.plan.storage.database.sql.tables.extension.Extensio
  *
  * @author AuroraLS3
  */
-public class StoreTableProviderTransaction extends ThrowawayTransaction {
+public class StoreTableProviderTransaction extends Transaction {
 
     private final ServerUUID serverUUID;
     private final ProviderInformation information;
