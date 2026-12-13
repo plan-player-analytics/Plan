@@ -174,7 +174,8 @@ const PlayerRetentionGraphCard = ({
     const [seriesLoading, setSeriesLoading] = useState(true);
 
     useEffect(() => {
-        if (!data || !playerAddresses) return;
+        const retentionData = data?.playerRetention ?? [];
+        if (!data || (!playerAddresses && retentionData.length > 0)) return;
         let workerActive = true;
         setSeriesLoading(true);
 
@@ -185,8 +186,8 @@ const PlayerRetentionGraphCard = ({
             (option) => option.name === selectedWindow,
         ).increment;
         const input = {
-            retentionData: data.playerRetention,
-            playerAddresses,
+            retentionData,
+            playerAddresses: playerAddresses ?? {},
             addressGroups: list,
             groupBy: selectedGroupBy,
             start,
