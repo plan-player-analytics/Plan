@@ -19,7 +19,7 @@ type SliceBodyProps = {
 };
 
 type SliceHeaderProps = SliceBodyProps & {
-    onClick: React.MouseEventHandler<HTMLLIElement>;
+    onClick: () => void;
     alignment?: React.CSSProperties['textAlign'];
 };
 
@@ -29,13 +29,15 @@ const SliceHeader = ({
     onClick,
     slice,
     alignment,
-}: SliceHeaderProps) => {
-    return (
-        <li
+}: SliceHeaderProps) => (
+    <li className='nav-item mb-1'>
+        <button
             id={'slice_h_' + i}
+            type='button'
             aria-controls={'slice_t_' + i}
+            aria-expanded={open}
             className={
-                'clickable btn nav-item mb-1 ' +
+                'clickable btn w-100 ' +
                 (open ? 'btn-action' : 'btn-outline-secondary')
             }
             data-bs-target={'#slice_t_' + i}
@@ -43,9 +45,9 @@ const SliceHeader = ({
             onClick={onClick}
             style={{ textAlign: alignment }}>
             {slice.header}
-        </li>
-    );
-};
+        </button>
+    </li>
+);
 
 const SliceBody = ({ i, open, slice }: SliceBodyProps) => {
     return (

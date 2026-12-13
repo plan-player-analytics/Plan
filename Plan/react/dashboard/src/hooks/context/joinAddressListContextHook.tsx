@@ -18,9 +18,9 @@ import { AddressGroup } from '../model/Preferences';
 
 type JoinAddressListContextValue = {
     list: AddressGroup[];
-    add: () => void;
-    remove: (index: number) => void;
-    replace: (replacement: AddressGroup, index: number) => void;
+    add: () => Promise<void>;
+    remove: (index: number) => Promise<void>;
+    replace: (replacement: AddressGroup, index: number) => Promise<void>;
     allAddresses: Array<string | PlanError | undefined>;
     playerAddresses: PlayerJoinAddresses['joinAddressByPlayer'];
 };
@@ -48,14 +48,14 @@ export const JoinAddressListContextProvider = ({
     const [list, setList] = useState<AddressGroup[]>([]);
 
     const updateList = useCallback(
-        (newValue: AddressGroup[]) => {
+        async (newValue: AddressGroup[]) => {
             setList(newValue);
             const joinAddressPreferences = getKeyedPreference('joinAddresses');
             const userPreferences = {
                 joinAddresses: joinAddressPreferences ?? {},
             };
             userPreferences.joinAddresses[identifier ?? 'network'] = newValue;
-            setSomePreferences(userPreferences);
+            await setSomePreferences(userPreferences);
         },
         [setList, getKeyedPreference, setSomePreferences, identifier],
     );
@@ -70,8 +70,8 @@ export const JoinAddressListContextProvider = ({
         }
     }, [list, setList, preferencesLoaded, getKeyedPreference]);
 
-    const add = useCallback(() => {
-        updateList([
+    const add = useCallback(async () => {
+        await updateList([
             ...list,
             {
                 name: t('html.label.addressGroup').replace(
@@ -84,16 +84,16 @@ export const JoinAddressListContextProvider = ({
         ]);
     }, [updateList, list]);
     const remove = useCallback(
-        (index: number) => {
-            updateList(list.filter((f, i) => i !== index));
+        async (index: number) => {
+            await updateList(list.filter((f, i) => i !== index));
         },
         [updateList, list],
     );
     const replace = useCallback(
-        (replacement: AddressGroup, index: number) => {
+        async (replacement: AddressGroup, index: number) => {
             const newList = [...list];
             newList[index] = replacement;
-            updateList(newList);
+            await updateList(newList);
         },
         [updateList, list],
     );
@@ -114,7 +114,7 @@ export const JoinAddressListContextProvider = ({
         setPlayerAddresses(data?.joinAddressByPlayer);
     }, [setAllAddresses, identifier, updateRequested, isAllowed]);
     useEffect(() => {
-        loadAddresses();
+        void loadAddresses();
     }, [loadAddresses]);
 
     const sharedState = useMemo(() => {

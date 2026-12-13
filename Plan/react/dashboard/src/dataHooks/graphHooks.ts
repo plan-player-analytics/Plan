@@ -34,7 +34,7 @@ export const useWorldPie = (filter: GenericFilter) => {
         ),
     });
     useEffect(() => {
-        query.refetch();
+        void query.refetch();
     }, [updateRequested]);
     return query;
 };
@@ -76,7 +76,7 @@ export const useServerPie = (filter: GenericFilter) => {
         ),
     });
     useEffect(() => {
-        query.refetch();
+        void query.refetch();
     }, [updateRequested]);
     return query;
 };

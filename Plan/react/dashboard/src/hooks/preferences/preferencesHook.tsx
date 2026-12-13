@@ -18,7 +18,9 @@ type ContextProps = {
     getKeyedPreference: <T extends keyof Preferences>(
         key: T,
     ) => Preferences[T] | undefined;
-    setSomePreferences: (somePreferences: Partial<Preferences>) => void;
+    setSomePreferences: (
+        somePreferences: Partial<Preferences>,
+    ) => Promise<void>;
     defaultPreferences: Partial<Preferences>;
     preferencesLoaded: boolean;
 } & Partial<Preferences>;
@@ -88,8 +90,8 @@ export const PreferencesContextProvider = ({ children }: PropsWithChildren) => {
     );
 
     const setSomePreferences = useCallback(
-        (userPref: Partial<Preferences>) => {
-            storePreferences({ ...preferences, ...userPref });
+        async (userPref: Partial<Preferences>) => {
+            await storePreferences({ ...preferences, ...userPref });
         },
         [storePreferences, preferences],
     );
@@ -102,7 +104,7 @@ export const PreferencesContextProvider = ({ children }: PropsWithChildren) => {
     );
 
     useEffect(() => {
-        updatePreferences();
+        void updatePreferences();
     }, [updatePreferences, authLoaded, loggedIn]);
 
     const sharedState = useMemo(() => {

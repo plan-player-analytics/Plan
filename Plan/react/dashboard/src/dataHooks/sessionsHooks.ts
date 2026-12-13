@@ -36,7 +36,7 @@ export const useSessions = (filter: GenericFilter) => {
         enabled: hasPermission(getPermission(serverFilter)),
     });
     useEffect(() => {
-        query.refetch();
+        void query.refetch();
     }, [updateRequested]);
     return query;
 };

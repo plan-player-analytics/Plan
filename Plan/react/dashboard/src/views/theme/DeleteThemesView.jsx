@@ -52,7 +52,7 @@ const DeleteThemesView = () => {
             await deleteTheme(themeToDelete);
         }
         setConfirm(false);
-        metadata.refreshThemeList();
+        await metadata.refreshThemeList();
         setThemeToDelete('default');
     };
 

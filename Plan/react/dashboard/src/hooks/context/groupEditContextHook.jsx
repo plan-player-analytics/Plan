@@ -76,7 +76,7 @@ export const GroupEditContextProvider = ({ groupName, children }) => {
     const [allPermissions, setAllPermissions] = useState([]);
     useEffect(() => {
         // TODO Make this only happen once when opening groups page
-        fetchAvailablePermissions().then((response) => {
+        void fetchAvailablePermissions().then((response) => {
             setAllPermissions(response?.data?.permissions);
         });
     }, []);
@@ -90,7 +90,7 @@ export const GroupEditContextProvider = ({ groupName, children }) => {
         });
     }, [groupName, setChanged, setPermissions, setLastDiscard]);
     useEffect(() => {
-        loadPermissions();
+        void loadPermissions();
     }, [loadPermissions]);
 
     const [permissionTree, setPermissionTree] = useState({ children: [] });
@@ -276,7 +276,7 @@ export const GroupEditContextProvider = ({ groupName, children }) => {
                 });
             }
             setLastSave(Date.now());
-            updateLoginDetails();
+            void updateLoginDetails();
         }
     }, [
         lastSave,
@@ -291,12 +291,12 @@ export const GroupEditContextProvider = ({ groupName, children }) => {
     ]);
 
     useEffect(() => {
-        saveChanges();
+        void saveChanges();
     }, [saveChanges]);
 
     useEffect(() => {
         if (discardRequested > lastDiscard) {
-            loadPermissions();
+            void loadPermissions();
         }
     }, [lastDiscard, discardRequested, loadPermissions]);
 

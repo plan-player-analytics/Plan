@@ -19,5 +19,5 @@ export type ThemeContextValue = {
         originalName?: string,
     ) => void;
     deleteThemeLocally: (name?: string) => void;
-    reloadTheme: () => void;
+    reloadTheme: () => Promise<void>;
 };

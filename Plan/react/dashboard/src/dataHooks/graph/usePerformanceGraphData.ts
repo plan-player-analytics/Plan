@@ -45,7 +45,7 @@ export const usePerformanceGraphData = ({ identifier }: Props) => {
 
     useEffect(() => {
         if (data) {
-            mapPerformanceDataToSeries(data.values).then(
+            void mapPerformanceDataToSeries(data.values).then(
                 (parsed: ParsedPerformanceGraph) => setParsedData(parsed),
             );
         }

@@ -71,7 +71,7 @@ export const useDataRequest = <TData, TParameters extends unknown[]>(
                     if (acceptedTimestamp < updateRequested) {
                         // Request again, received data was too old
                         setTimeout(() => {
-                            fetchMethod(
+                            void fetchMethod(
                                 new Date().getTime(),
                                 ...parameters,
                             ).then(({ data: json, error }) => {
@@ -139,7 +139,7 @@ export const useDataRequest = <TData, TParameters extends unknown[]>(
             }
         };
 
-        fetchMethod(updateRequested, ...parameters).then(
+        void fetchMethod(updateRequested, ...parameters).then(
             ({ data: json, error }) => {
                 handleResponse(json, error, false, 1000);
             },

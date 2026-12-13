@@ -136,7 +136,7 @@ export const AuthenticationContextProvider = ({
     );
 
     useEffect(() => {
-        updateLoginDetails();
+        void updateLoginDetails();
     }, [updateLoginDetails]);
 
     const sharedState = useMemo(() => {

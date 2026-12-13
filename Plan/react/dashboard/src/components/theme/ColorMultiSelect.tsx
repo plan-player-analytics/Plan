@@ -27,7 +27,9 @@ const ColorMultiSelect = ({
         : [];
 
     const changeSelectedIndexes = (selected: number[]) => {
-        const newIndexes = sort ? selected.toSorted() : selected;
+        const newIndexes = sort
+            ? selected.toSorted((left, right) => left - right)
+            : selected;
         setSelectedColors?.(
             newIndexes.length
                 ? newIndexes.map((index) => colorArray[index])

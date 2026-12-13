@@ -19,21 +19,20 @@ library.add(fab);
 library.add(fas);
 library.add(far);
 
-localeService.init().then(() => {
-    const container = document.getElementById('root')!;
-    const root = createRoot(container, {
-        onUncaughtError: (error, errorInfo) => {
-            console.error(error, errorInfo);
-            // ... log error report
-        },
-        onCaughtError: (error, errorInfo) => {
-            console.error(error, errorInfo);
-            // ... log error report
-        },
-    });
-    root.render(
-        <React.StrictMode>
-            <App />
-        </React.StrictMode>,
-    );
+await localeService.init();
+const container = document.getElementById('root')!;
+const root = createRoot(container, {
+    onUncaughtError: (error, errorInfo) => {
+        console.error(error, errorInfo);
+        // ... log error report
+    },
+    onCaughtError: (error, errorInfo) => {
+        console.error(error, errorInfo);
+        // ... log error report
+    },
 });
+root.render(
+    <React.StrictMode>
+        <App />
+    </React.StrictMode>,
+);

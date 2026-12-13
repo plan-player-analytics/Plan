@@ -153,7 +153,7 @@ const ActivityIndexHelp = () => {
                 <Form.Control
                     value={threshold}
                     onChange={onThresholdSet}
-                    isInvalid={isNaN(threshold)}
+                    isInvalid={Number.isNaN(Number(threshold))}
                 />
                 <InputGroup.Text>
                     {t('html.label.help.thresholdUnit')}
@@ -167,7 +167,7 @@ const ActivityIndexHelp = () => {
                 <Form.Control
                     value={week1}
                     onChange={onWeek1Set}
-                    isInvalid={isNaN(week1)}
+                    isInvalid={Number.isNaN(Number(week1))}
                 />
                 <InputGroup.Text>
                     {t('html.label.help.playtimeUnit')}
@@ -180,7 +180,7 @@ const ActivityIndexHelp = () => {
                 <Form.Control
                     value={week2}
                     onChange={onWeek2Set}
-                    isInvalid={isNaN(week2)}
+                    isInvalid={Number.isNaN(Number(week2))}
                 />
                 <InputGroup.Text>
                     {t('html.label.help.playtimeUnit')}
@@ -193,7 +193,7 @@ const ActivityIndexHelp = () => {
                 <Form.Control
                     value={week3}
                     onChange={onWeek3Set}
-                    isInvalid={isNaN(week3)}
+                    isInvalid={Number.isNaN(Number(week3))}
                 />
                 <InputGroup.Text>
                     {t('html.label.help.playtimeUnit')}

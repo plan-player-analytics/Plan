@@ -186,12 +186,12 @@ export const ThemeStorageContextProvider = ({
 
     const reloadTheme = () => {
         delete themeCache[currentTheme];
-        loadTheme(currentTheme);
+        return loadTheme(currentTheme);
     };
 
     useEffect(() => {
         if (theme.loaded && currentTheme) {
-            loadTheme(currentTheme);
+            void loadTheme(currentTheme);
         }
     }, [theme.loaded, currentTheme]);
 

@@ -29,8 +29,8 @@ const AddressGroupCard = ({ n, group, editGroup, allAddresses, remove }) => {
         }
     }, [selectedIndexes, group, allAddresses]);
 
-    const applySelected = useCallback(() => {
-        editGroup({
+    const applySelected = useCallback(async () => {
+        await editGroup({
             ...group,
             addresses: allAddresses.filter((a, i) =>
                 selectedIndexes.includes(i),
@@ -38,13 +38,15 @@ const AddressGroupCard = ({ n, group, editGroup, allAddresses, remove }) => {
         });
     }, [editGroup, group, allAddresses, selectedIndexes]);
     const editName = useCallback(
-        (newName) => {
-            editGroup({ ...group, name: newName });
+        async (newName) => {
+            await editGroup({ ...group, name: newName });
         },
         [editGroup, group],
     );
     useEffect(() => {
-        if (!editingName && name !== group.name) editName(name);
+        if (!editingName && name !== group.name) {
+            void editName(name);
+        }
     }, [editName, editingName, name]);
 
     const selectedAddresses = allAddresses.filter((a, i) =>

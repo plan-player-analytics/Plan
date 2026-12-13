@@ -28,7 +28,7 @@ export function useDatapointQuery<K extends DatapointType>(
             prevUpdateRef.current &&
             prevUpdateRef.current <= updateRequested
         ) {
-            query.refetch();
+            void query.refetch();
         }
         prevUpdateRef.current = updateRequested;
     }, [updateRequested, allowed]);

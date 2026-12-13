@@ -3,7 +3,7 @@ import style from './CollapseWithButton.module.scss';
 
 type Props = {
     title: string;
-    coverToggle: boolean;
+    coverToggle?: boolean;
     open?: boolean;
     disabled?: boolean;
 } & PropsWithChildren;
@@ -24,11 +24,11 @@ const CollapseWithButton = ({
     return (
         <>
             {coverToggle && !collapsed && (
-                <div
+                <button
+                    type='button'
+                    aria-label={title}
                     className={style.collapseToggleBackground}
                     onClick={toggle}
-                    onTouchStart={toggle}
-                    onKeyDown={toggle}
                 />
             )}
             <button

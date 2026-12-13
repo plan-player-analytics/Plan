@@ -49,11 +49,11 @@ const ServerPie = ({ colors, series }) => {
                 formatter: function () {
                     return (
                         '<b>' +
-                        this.point.name +
+                        this.point.name + // NOSONAR
                         ':</b> ' +
-                        formatTime(this.y) +
+                        formatTime(this.y) + // NOSONAR
                         ' (' +
-                        this.percentage.toFixed(2) +
+                        this.percentage.toFixed(2) + // NOSONAR
                         '%)'
                     );
                 },

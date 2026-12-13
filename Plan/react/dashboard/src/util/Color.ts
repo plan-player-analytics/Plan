@@ -83,7 +83,7 @@ export const withReducedSaturationRgba = (
     const saturationReduction = reduceSaturationPercentage || 0.7;
 
     const [h, s, l] = getColorArrayConverter(rgba, 'rgba').toHslArray();
-    if (isNaN(h)) console.log(rgba, [h, s, l]);
+    if (Number.isNaN(h)) console.log(rgba, [h, s, l]);
 
     return (
         'hsl(' +
