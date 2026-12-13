@@ -67,6 +67,7 @@ import net.playeranalytics.extension.tebex.BuycraftExtensionFactory;
 import net.playeranalytics.extension.towny.TownyExtensionFactory;
 import net.playeranalytics.extension.vault.VaultExtensionFactory;
 import net.playeranalytics.extension.viaversion.ViaVersionExtensionFactory;
+import net.playeranalytics.extension.votingplugin.VotingPluginExtensionFactory;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -149,6 +150,7 @@ public class ExtensionRegister {
         register(new TownyExtensionFactory(), TownyExtensionFactory::createExtension);
         registerMany(new VaultExtensionFactory(), VaultExtensionFactory::createExtensions);
         register(new ViaVersionExtensionFactory(), ViaVersionExtensionFactory::createExtension, ViaVersionExtensionFactory::registerListener);
+        register(new VotingPluginExtensionFactory(), VotingPluginExtensionFactory::createExtension);
 
         if (isExtensionEnabledInConfig.test("ExamplePlugin")) {
             register(new ExampleExtension());

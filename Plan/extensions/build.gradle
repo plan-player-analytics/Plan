@@ -1,5 +1,25 @@
+repositories {
+    maven { // VotingPlugin repository
+        url = "https://nexus.bencodez.com/repository/maven-public/"
+    }
+}
+
 dependencies {
     implementation project(path: ":api")
+
+    // VotingPlugin API is provided by the server at runtime, it is not bundled
+    compileOnly("com.bencodez:votingplugin:6.19.1") {
+        transitive = false
+    }
+    compileOnly "com.destroystokyo.paper:paper-api:$paperVersion"
+
+    testImplementation "com.destroystokyo.paper:paper-api:$paperVersion"
+    testImplementation("com.bencodez:votingplugin:6.19.1") {
+        transitive = false
+    }
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testImplementation "org.mockito:mockito-core:$mockitoVersion"
+    testImplementation "org.mockito:mockito-junit-jupiter:$mockitoVersion"
     implementation "net.playeranalytics:Extension-AAC:4.4.2-R1.1"
     implementation "net.playeranalytics:Extension-AdvancedAchievements:8.0.2-R1.0"
     implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.1"

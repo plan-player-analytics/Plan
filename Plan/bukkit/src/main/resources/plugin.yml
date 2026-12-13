@@ -42,6 +42,7 @@ softdepend:
     - Towny
     - Vault
     - ViaVersion
+    - VotingPlugin
     - Votifier
 
 commands:
