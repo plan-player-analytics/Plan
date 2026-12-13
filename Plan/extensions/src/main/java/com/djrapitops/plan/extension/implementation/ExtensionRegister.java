@@ -63,6 +63,7 @@ import net.playeranalytics.extension.react.ReactExtensionFactory;
 import net.playeranalytics.extension.redprotect.RedProtectExtensionFactory;
 import net.playeranalytics.extension.spongeeconomy.SpongeEconomyExtensionFactory;
 import net.playeranalytics.extension.superbvote.SuperbVoteExtensionFactory;
+import net.playeranalytics.extension.superiorskyblock.SuperiorSkyblock2ExtensionFactory;
 import net.playeranalytics.extension.tebex.BuycraftExtensionFactory;
 import net.playeranalytics.extension.towny.TownyExtensionFactory;
 import net.playeranalytics.extension.vault.VaultExtensionFactory;
@@ -146,6 +147,7 @@ public class ExtensionRegister {
         register(new RedProtectExtensionFactory(), RedProtectExtensionFactory::createExtension);
         register(new SpongeEconomyExtensionFactory(), SpongeEconomyExtensionFactory::createExtension);
         register(new SuperbVoteExtensionFactory(), SuperbVoteExtensionFactory::createExtension);
+        register(new SuperiorSkyblock2ExtensionFactory(), SuperiorSkyblock2ExtensionFactory::createExtension);
         register(new TownyExtensionFactory(), TownyExtensionFactory::createExtension);
         registerMany(new VaultExtensionFactory(), VaultExtensionFactory::createExtensions);
         register(new ViaVersionExtensionFactory(), ViaVersionExtensionFactory::createExtension, ViaVersionExtensionFactory::registerListener);

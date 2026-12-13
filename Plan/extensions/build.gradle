@@ -1,5 +1,20 @@
+repositories {
+    maven { // SuperiorSkyblock2 API
+        name = "SuperiorSkyblockAPI"
+        url = "https://repo.bg-software.com/repository/api/"
+    }
+}
+
 dependencies {
     implementation project(path: ":api")
+    // SuperiorSkyblock2 DataExtension implemented in this module,
+    // the API is provided by the SuperiorSkyblock2 plugin at runtime.
+    compileOnly "com.bgsoftware:SuperiorSkyblockAPI:2026.3"
+    compileOnly "com.destroystokyo.paper:paper-api:$paperVersion"
+    testImplementation "com.bgsoftware:SuperiorSkyblockAPI:2026.3"
+    testImplementation "com.destroystokyo.paper:paper-api:$paperVersion"
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testImplementation "org.mockito:mockito-core:$mockitoVersion"
     implementation "net.playeranalytics:Extension-AAC:4.4.2-R1.1"
     implementation "net.playeranalytics:Extension-AdvancedAchievements:8.0.2-R1.0"
     implementation "net.playeranalytics:Extension-AdvancedBan:2.3.0-R1.1"
