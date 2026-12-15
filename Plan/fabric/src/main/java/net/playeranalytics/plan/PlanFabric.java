@@ -55,7 +55,7 @@ import java.util.concurrent.TimeoutException;
 public class PlanFabric implements PlanPlugin, DedicatedServerModInitializer {
 
     private DedicatedServer server;
-    private FabricCommandManager fabricCommandManager;
+    private final FabricCommandManager fabricCommandManager = new FabricCommandManager();
 
     private PlanSystem system;
     private Locale locale;
@@ -83,7 +83,7 @@ public class PlanFabric implements PlanPlugin, DedicatedServerModInitializer {
 
     @Override
     public void registerCommand(Subcommand command) {
-        fabricCommandManager.registerRoot(command, runnableFactory);
+        fabricCommandManager.registerRoot(command, runnableFactory, errorLogger);
     }
 
     @Override
@@ -167,7 +167,7 @@ public class PlanFabric implements PlanPlugin, DedicatedServerModInitializer {
             onEnable();
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> fabricCommandManager = new FabricCommandManager(dispatcher, this, errorLogger));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> fabricCommandManager.register(dispatcher));
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> onDisable());
     }

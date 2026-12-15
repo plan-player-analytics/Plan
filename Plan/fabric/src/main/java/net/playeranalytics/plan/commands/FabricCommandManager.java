@@ -18,41 +18,87 @@ package net.playeranalytics.plan.commands;
 
 import com.djrapitops.plan.commands.use.Arguments;
 import com.djrapitops.plan.commands.use.CMDSender;
-import com.djrapitops.plan.commands.use.CommandWithSubcommands;
 import com.djrapitops.plan.commands.use.Subcommand;
 import com.djrapitops.plan.utilities.logging.ErrorContext;
 import com.djrapitops.plan.utilities.logging.ErrorLogger;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.Permissions;
-import net.playeranalytics.plan.PlanFabric;
 import net.playeranalytics.plugin.scheduling.RunnableFactory;
 
 import java.util.concurrent.CompletableFuture;
 
 public class FabricCommandManager {
 
-    private final CommandDispatcher<CommandSourceStack> dispatcher;
-    private final PlanFabric plugin;
-    private final ErrorLogger errorLogger;
-    private RunnableFactory runnableFactory;
-    private LiteralArgumentBuilder<CommandSourceStack> root;
+    private static final boolean HAS_MINECRAFT_STRING_ARGUMENT = hasMinecraftStringArgument();
 
-    public FabricCommandManager(CommandDispatcher<CommandSourceStack> dispatcher, PlanFabric plugin, ErrorLogger errorLogger) {
-        this.dispatcher = dispatcher;
-        this.plugin = plugin;
-        this.errorLogger = errorLogger;
+    private volatile Root root;
+
+    private record Root(Subcommand command, RunnableFactory runnableFactory, ErrorLogger errorLogger) {
+    }
+
+    public void registerRoot(Subcommand command, RunnableFactory runnableFactory, ErrorLogger errorLogger) {
+        root = new Root(command, runnableFactory, errorLogger);
+    }
+
+    // Minecraft 26.4 snapshots the command tree before SERVER_STARTING creates Plan's commands.
+    // Register on every dispatcher rebuild and resolve the current Plan command when invoked.
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> plan = Commands.literal("plan");
+        var arguments = HAS_MINECRAFT_STRING_ARGUMENT
+                ? ModernCommands.configure(plan, this)
+                : LegacyCommands.configure(plan, this);
+        dispatcher.register(plan.executes(ctx -> execute(ctx.getSource(), ""))
+                .then(arguments.executes(ctx -> execute(ctx.getSource(), ctx.getArgument("arguments", String.class)))));
+    }
+
+    // Keep references to types introduced in 26.4 out of classes loaded on older servers.
+    private static boolean hasMinecraftStringArgument() {
+        try {
+            Class.forName("net.minecraft.commands.arguments.StringArgument", false, FabricCommandManager.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException ignored) {
+            return false;
+        }
+    }
+
+    private static final class LegacyCommands {
+        static RequiredArgumentBuilder<CommandSourceStack, String> configure(
+                LiteralArgumentBuilder<CommandSourceStack> plan, FabricCommandManager manager) {
+            plan.requires(source -> manager.canUse((CMDSender) source));
+            return Commands.argument("arguments", StringArgumentType.greedyString())
+                    .suggests((ctx, builder) -> manager.suggest((CMDSender) ctx.getSource(), builder));
+        }
+    }
+
+    private static final class ModernCommands {
+        static RequiredArgumentBuilder<CommandSourceStack, String> configure(
+                LiteralArgumentBuilder<CommandSourceStack> plan, FabricCommandManager manager) {
+            plan.requires(PermissionPredicates.custom(context -> {
+                CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+                return source != null && manager.canUse((CMDSender) source);
+            }, false));
+            return Commands.argument("arguments", StringArgument.greedyString())
+                    .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+                        if (ctx.getSource().entity() instanceof ServerPlayer player) {
+                            return manager.suggest((CMDSender) player.createCommandSourceStack(), builder);
+                        }
+                        return builder.buildFuture();
+                    }));
+        }
     }
 
     public static boolean checkPermission(CommandSourceStack src, String permission) {
@@ -78,77 +124,46 @@ public class FabricCommandManager {
         }
     }
 
-    public CompletableFuture<Suggestions> arguments(final Subcommand subcommand, final CommandContext<CommandSourceStack> ctx, final SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(subcommand.getArgumentResolver().apply((CMDSender) ctx.getSource(), new Arguments(new String[0])), builder);
+    boolean canUse(CMDSender sender) {
+        Root current = root;
+        return current != null && sender.hasAllPermissionsFor(current.command());
     }
 
-    private int execute(CommandContext<CommandSourceStack> ctx, Subcommand subcommand) {
-        runnableFactory.create(() -> {
+    CompletableFuture<Suggestions> suggest(CMDSender sender, SuggestionsBuilder builder) {
+        Root current = root;
+        if (current == null || sender.isMissingPermissionsFor(current.command())) {
+            return builder.buildFuture();
+        }
+        String input = builder.getRemaining();
+        // Preserve the empty argument after a space so Plan filters subcommands by permission.
+        Arguments arguments = new Arguments(input.split(" ", -1));
+        var options = current.command().getArgumentResolver().apply(sender, arguments);
+        var token = builder.createOffset(builder.getStart() + input.lastIndexOf(' ') + 1);
+        String prefix = token.getRemaining();
+        for (String option : options) {
+            if (option.regionMatches(true, 0, prefix, 0, prefix.length())) {
+                token.suggest(option);
+            }
+        }
+        return token.buildFuture();
+    }
+
+    private int execute(CommandSourceStack source, String input) {
+        Root current = root;
+        if (current == null) return 0;
+        current.runnableFactory().create(() -> {
             try {
-                subcommand.getExecutor().accept((CMDSender) ctx.getSource(), new Arguments(getCommandArguments(ctx)));
+                current.command().getExecutor().accept((CMDSender) source, new Arguments(input));
             } catch (IllegalArgumentException e) {
-                ctx.getSource().sendFailure(Component.literal(e.getMessage()));
+                source.sendFailure(Component.literal(e.getMessage()));
             } catch (Exception e) {
-                ctx.getSource().sendFailure(Component.literal("An internal error occurred, see the console for details."));
-                errorLogger.error(e, ErrorContext.builder()
-                        .related(ctx.getSource().getClass())
-                        .related(subcommand.getPrimaryAlias() + " " + getCommandArguments(ctx))
+                source.sendFailure(Component.literal("An internal error occurred, see the console for details."));
+                current.errorLogger().error(e, ErrorContext.builder()
+                        .related(source.getClass())
+                        .related(current.command().getPrimaryAlias() + " " + input)
                         .build());
             }
         }).runTaskAsynchronously();
         return 1;
     }
-
-    private String getCommandArguments(CommandContext<CommandSourceStack> ctx) {
-        String arguments;
-        try {
-            arguments = StringArgumentType.getString(ctx, "arguments");
-        } catch (IllegalArgumentException e) {
-            arguments = "";
-        }
-        return arguments;
-    }
-
-    private void build() {
-        dispatcher.register(root);
-    }
-
-    public void registerRoot(Subcommand subcommand, RunnableFactory runnableFactory) {
-        this.runnableFactory = runnableFactory;
-        root = buildCommand(subcommand, subcommand.getPrimaryAlias());
-        if (subcommand instanceof CommandWithSubcommands withSubcommands) {
-            for (Subcommand cmd : withSubcommands.getSubcommands()) {
-                registerChild(cmd, root);
-            }
-        }
-        build();
-    }
-
-    public void registerChild(Subcommand subcommand, ArgumentBuilder<CommandSourceStack, ?> parent) {
-        for (String alias : subcommand.getAliases()) {
-            LiteralArgumentBuilder<CommandSourceStack> argumentBuilder = buildCommand(subcommand, alias);
-            if (subcommand instanceof CommandWithSubcommands withSubcommands) {
-                for (Subcommand cmd : withSubcommands.getSubcommands()) {
-                    registerChild(cmd, argumentBuilder);
-                }
-            }
-            parent.then(argumentBuilder);
-        }
-    }
-
-    private LiteralArgumentBuilder<CommandSourceStack> buildCommand(Subcommand subcommand, String alias) {
-        RequiredArgumentBuilder<CommandSourceStack, String> arguments = Commands.argument("arguments", StringArgumentType.greedyString());
-        arguments = arguments.suggests((context, builder) -> arguments(subcommand, context, builder))
-                .executes(ctx -> execute(ctx, subcommand));
-        LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal(alias);
-        return builder
-                .executes(ctx -> execute(ctx, subcommand))
-                .requires(src -> {
-                    for (String permission : subcommand.getRequiredPermissions()) {
-                        if (!checkPermission(src, permission)) return false;
-                    }
-                    return true;
-                }).then(arguments);
-    }
-
 }

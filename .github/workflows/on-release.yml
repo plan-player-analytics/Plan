@@ -189,7 +189,7 @@ jobs:
           loaders: |
             fabric
           game-versions: |
-            >=26.2
+            >=26.1
           version-type: ${{ github.event.release.prerelease && 'beta' || 'release' }}
           dependencies: |
             fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}

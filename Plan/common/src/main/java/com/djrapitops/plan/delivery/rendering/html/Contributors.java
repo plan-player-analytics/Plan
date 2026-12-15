@@ -57,6 +57,7 @@ public class Contributors {
             new Contributor("jyhsu2000", CODE),
             new Contributor("jvmuller", LANG),
             new Contributor("Malachiel", LANG),
+            new Contributor("MeTerminator", CODE),
             new Contributor("Miclebrick", CODE),
             new Contributor("Morsmorse", LANG),
             new Contributor("MAXOUXAX", CODE),
