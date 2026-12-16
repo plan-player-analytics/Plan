@@ -1,0 +1,23 @@
+repositories {
+    maven {
+        name = "BetonQuest"
+        url = "https://repo.betonquest.org/betonquest/"
+    }
+}
+
+dependencies {
+    compileOnly project(":api")
+    compileOnly "org.betonquest.betonquest:api:3.3.0"
+    compileOnly "io.papermc.paper:paper-api:1.18.2-R0.1-SNAPSHOT"
+
+    testImplementation project(":api")
+    testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+    testImplementation "org.mockito:mockito-core:$mockitoVersion"
+    testImplementation "org.apache.commons:commons-text:$commonsTextVersion"
+    testImplementation "org.betonquest.betonquest:api:3.3.0"
+    testImplementation "io.papermc.paper:paper-api:1.18.2-R0.1-SNAPSHOT"
+}
+
+compileJava {
+    options.release = 17
+}

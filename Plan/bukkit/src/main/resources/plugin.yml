@@ -12,6 +12,7 @@ softdepend:
     - AuthMe
     - BanManager
     - BentoBox
+    - BetonQuest
     - CoreProtect
     - DiscordSRV
     - DKCoins

@@ -28,6 +28,7 @@ import net.playeranalytics.extension.auraskills.AuraSkillsDataExtensionFactory;
 import net.playeranalytics.extension.authme.AuthMeExtensionFactory;
 import net.playeranalytics.extension.banmanager.BanManagerExtensionFactory;
 import net.playeranalytics.extension.bentobox.BentoBoxExtensionFactory;
+import net.playeranalytics.extension.betonquest.BetonQuestExtensionFactory;
 import net.playeranalytics.extension.cmi.CMIExtensionFactory;
 import net.playeranalytics.extension.discordsrv.DiscordSRVExtensionFactory;
 import net.playeranalytics.extension.dkbans.DKBansExtensionFactory;
@@ -109,6 +110,7 @@ public class ExtensionRegister {
         register(new AuraSkillsDataExtensionFactory(), AuraSkillsDataExtensionFactory::createExtension, AuraSkillsDataExtensionFactory::registerListeners);
         register(new BanManagerExtensionFactory(), BanManagerExtensionFactory::createExtension);
         registerBentoBoxExtensions();
+        register(new BetonQuestExtensionFactory(), BetonQuestExtensionFactory::createExtension);
         register(new BuycraftExtensionFactory(), BuycraftExtensionFactory::createExtension);
         register(new DiscordSRVExtensionFactory(), DiscordSRVExtensionFactory::createExtension, DiscordSRVExtensionFactory::registerListener);
         register(new DKBansExtensionFactory(), DKBansExtensionFactory::createExtension, DKBansExtensionFactory::registerListener);
