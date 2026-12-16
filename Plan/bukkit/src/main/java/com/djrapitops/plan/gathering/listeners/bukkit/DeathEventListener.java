@@ -46,6 +46,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.projectiles.ProjectileSource;
 
 import javax.inject.Inject;
+import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -55,6 +56,9 @@ import java.util.UUID;
  * @author AuroraLS3
  */
 public class DeathEventListener implements Listener {
+
+    // Not in the API version Plan is compiled against
+    private static final Method IS_OWNED_BY_CURRENT_REGION = findRegionOwnershipMethod();
 
     private final ServerInfo serverInfo;
     private final Processing processing;
@@ -228,6 +232,8 @@ public class DeathEventListener implements Listener {
 
         Entity killer = ((EntityDamageByEntityEvent) entityDamageEvent).getDamager();
         if (killer instanceof Player) return Optional.of((Player) killer);
+        // State of the entity can't be read if it is in another region, so who it belongs to is not known.
+        if (!isOwnedByCurrentRegion(killer)) return Optional.empty();
         if (killer instanceof Tameable) return getOwner((Tameable) killer);
         if (killer instanceof Projectile) return getShooter((Projectile) killer);
         if (killer instanceof EnderCrystal) return findKiller(killer); // Recursive call
@@ -289,6 +295,8 @@ public class DeathEventListener implements Listener {
     }
 
     private String getItemInHand(Player killer) {
+        if (!isOwnedByCurrentRegion(killer)) return "Unknown";
+
         Material itemInHand;
         try {
             itemInHand = killer.getInventory().getItemInMainHand().getType();
@@ -301,6 +309,29 @@ public class DeathEventListener implements Listener {
         }
 
         return new ItemNameFormatter().apply(itemInHand.name());
+    }
+
+    /**
+     * Check if state of the entity can be read on this thread.
+     *
+     * @param entity Entity to check.
+     * @return false on Folia if the entity is in a region that is ticked by another thread, otherwise true.
+     */
+    protected boolean isOwnedByCurrentRegion(Entity entity) {
+        if (IS_OWNED_BY_CURRENT_REGION == null) return true;
+        try {
+            return (boolean) IS_OWNED_BY_CURRENT_REGION.invoke(null, entity);
+        } catch (ReflectiveOperationException e) {
+            return true;
+        }
+    }
+
+    private static Method findRegionOwnershipMethod() {
+        try {
+            return Bukkit.class.getMethod("isOwnedByCurrentRegion", Entity.class);
+        } catch (NoSuchMethodException notAvailableOnThisServer) {
+            return null;
+        }
     }
 
     private Optional<Player> getShooter(Projectile projectile) {
