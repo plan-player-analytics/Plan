@@ -54,20 +54,17 @@ loadScripts(document, 'script');</script>
 <div class="toc-header">Contents&nbsp;<input type="text" class="filter-input" disabled placeholder="Filter contents (type .)" aria-label="Filter table of contents" autocomplete="off" spellcheck="false"><input type="reset" class="reset-filter" disabled tabindex="-1" value="Reset"></div>
 <ol class="toc-list" tabindex="-1">
 <li><a href="#" tabindex="0">Description</a></li>
-<li><a href="#constructor-summary" tabindex="0">Constructor Summary</a></li>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
-<li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
-<ol class="toc-list">
-<li><a href="#%3Cinit%3E(com.mojang.brigadier.CommandDispatcher,net.playeranalytics.plan.PlanFabric,com.djrapitops.plan.utilities.logging.ErrorLogger)" tabindex="0">FabricCommandManager(CommandDispatcher, PlanFabric, ErrorLogger)</a></li>
-</ol>
-</li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
+<li><a href="#legacy()" tabindex="0">legacy()</a></li>
+<li><a href="#modern()" tabindex="0">modern()</a></li>
 <li><a href="#checkPermission(net.minecraft.commands.CommandSourceStack,java.lang.String)" tabindex="0">checkPermission(CommandSourceStack, String)</a></li>
 <li><a href="#isPermissionsApiAvailable()" tabindex="0">isPermissionsApiAvailable()</a></li>
-<li><a href="#arguments(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.context.CommandContext,com.mojang.brigadier.suggestion.SuggestionsBuilder)" tabindex="0">arguments(Subcommand, CommandContext, SuggestionsBuilder)</a></li>
-<li><a href="#registerRoot(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory)" tabindex="0">registerRoot(Subcommand, RunnableFactory)</a></li>
-<li><a href="#registerChild(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.builder.ArgumentBuilder)" tabindex="0">registerChild(Subcommand, ArgumentBuilder)</a></li>
+<li><a href="#registerDispatcher(com.mojang.brigadier.CommandDispatcher)" tabindex="0">registerDispatcher(CommandDispatcher)</a></li>
+<li><a href="#registerPlanCommand(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory,com.djrapitops.plan.utilities.logging.ErrorLogger)" tabindex="0">registerPlanCommand(Subcommand, RunnableFactory, ErrorLogger)</a></li>
+<li><a href="#buildCommand(com.djrapitops.plan.commands.use.Subcommand,java.lang.String)" tabindex="0">buildCommand(Subcommand, String)</a></li>
+<li><a href="#getCommand()" tabindex="0">getCommand()</a></li>
 </ol>
 </li>
 </ol>
@@ -89,21 +86,6 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- ======== CONSTRUCTOR SUMMARY ======== -->
-<li>
-<section class="constructor-summary" id="constructor-summary">
-<h2>Constructor Summary</h2>
-<div class="caption"><span>Constructors</span></div>
-<div class="summary-table two-column-summary">
-<div class="table-header col-first">Constructor</div>
-<div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.mojang.brigadier.CommandDispatcher,net.playeranalytics.plan.PlanFabric,com.djrapitops.plan.utilities.logging.ErrorLogger)" class="member-name-link">FabricCommandManager</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
- <a href="../PlanFabric.html" title="class in net.playeranalytics.plan">PlanFabric</a>&nbsp;plugin,
- <a href="../../../../com/djrapitops/plan/utilities/logging/ErrorLogger.html" title="interface in com.djrapitops.plan.utilities.logging">ErrorLogger</a>&nbsp;errorLogger)</code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-</div>
-</section>
-</li>
 <!-- ========== METHOD SUMMARY =========== -->
 <li>
 <section class="method-summary" id="method-summary">
@@ -115,26 +97,34 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a><wbr>&lt;com.mojang.brigadier.suggestion.Suggestions&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#arguments(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.context.CommandContext,com.mojang.brigadier.suggestion.SuggestionsBuilder)" class="member-name-link">arguments</a><wbr>(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- com.mojang.brigadier.context.CommandContext&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;ctx,
- com.mojang.brigadier.suggestion.SuggestionsBuilder&nbsp;builder)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>com.mojang.brigadier.builder.LiteralArgumentBuilder<wbr>&lt;net.minecraft.commands.CommandSourceStack&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#buildCommand(com.djrapitops.plan.commands.use.Subcommand,java.lang.String)" class="member-name-link">buildCommand</a><wbr>(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;alias)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#checkPermission(net.minecraft.commands.CommandSourceStack,java.lang.String)" class="member-name-link">checkPermission</a><wbr>(net.minecraft.commands.CommandSourceStack&nbsp;src,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;permission)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isPermissionsApiAvailable()" class="member-name-link">isPermissionsApiAvailable</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerChild(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.builder.ArgumentBuilder)" class="member-name-link">registerChild</a><wbr>(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- com.mojang.brigadier.builder.ArgumentBuilder&lt;net.minecraft.commands.CommandSourceStack, ?&gt;&nbsp;parent)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerRoot(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory)" class="member-name-link">registerRoot</a><wbr>(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- net.playeranalytics.plugin.scheduling.RunnableFactory&nbsp;runnableFactory)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getCommand()" class="member-name-link">getCommand</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isPermissionsApiAvailable()" class="member-name-link">isPermissionsApiAvailable</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FabricCommandManager.html" title="class in net.playeranalytics.plan.commands">FabricCommandManager</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#legacy()" class="member-name-link">legacy</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="FabricCommandManager.html" title="class in net.playeranalytics.plan.commands">FabricCommandManager</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#modern()" class="member-name-link">modern</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerDispatcher(com.mojang.brigadier.CommandDispatcher)" class="member-name-link">registerDispatcher</a><wbr>(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#registerPlanCommand(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory,com.djrapitops.plan.utilities.logging.ErrorLogger)" class="member-name-link">registerPlanCommand</a><wbr>(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
+ net.playeranalytics.plugin.scheduling.RunnableFactory&nbsp;runnableFactory,
+ <a href="../../../../com/djrapitops/plan/utilities/logging/ErrorLogger.html" title="interface in com.djrapitops.plan.utilities.logging">ErrorLogger</a>&nbsp;errorLogger)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -147,29 +137,27 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ========= CONSTRUCTOR DETAIL ======== -->
-<li>
-<section class="constructor-details" id="constructor-detail">
-<h2>Constructor Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="&lt;init&gt;(com.mojang.brigadier.CommandDispatcher,net.playeranalytics.plan.PlanFabric,com.djrapitops.plan.utilities.logging.ErrorLogger)">
-<h3>FabricCommandManager</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FabricCommandManager</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher,
- <a href="../PlanFabric.html" title="class in net.playeranalytics.plan">PlanFabric</a>&nbsp;plugin,
- <a href="../../../../com/djrapitops/plan/utilities/logging/ErrorLogger.html" title="interface in com.djrapitops.plan.utilities.logging">ErrorLogger</a>&nbsp;errorLogger)</span></div>
-</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
 <!-- ============ METHOD DETAIL ========== -->
 <li>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="legacy()">
+<h3>legacy</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="FabricCommandManager.html" title="class in net.playeranalytics.plan.commands">FabricCommandManager</a></span>&nbsp;<span class="element-name">legacy</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="modern()">
+<h3>modern</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="FabricCommandManager.html" title="class in net.playeranalytics.plan.commands">FabricCommandManager</a></span>&nbsp;<span class="element-name">modern</span>()</div>
+</div>
+</section>
+</li>
 <li>
 <section class="detail" id="checkPermission(net.minecraft.commands.CommandSourceStack,java.lang.String)">
 <h3>checkPermission</h3>
@@ -188,30 +176,37 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="arguments(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.context.CommandContext,com.mojang.brigadier.suggestion.SuggestionsBuilder)">
-<h3>arguments</h3>
+<section class="detail" id="registerDispatcher(com.mojang.brigadier.CommandDispatcher)">
+<h3>registerDispatcher</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html" title="class or interface in java.util.concurrent" class="external-link">CompletableFuture</a>&lt;com.mojang.brigadier.suggestion.Suggestions&gt;</span>&nbsp;<span class="element-name">arguments</span><wbr><span class="parameters">(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- com.mojang.brigadier.context.CommandContext&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;ctx,
- com.mojang.brigadier.suggestion.SuggestionsBuilder&nbsp;builder)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerDispatcher</span><wbr><span class="parameters">(com.mojang.brigadier.CommandDispatcher&lt;net.minecraft.commands.CommandSourceStack&gt;&nbsp;dispatcher)</span></div>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="registerRoot(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory)">
-<h3>registerRoot</h3>
+<section class="detail" id="registerPlanCommand(com.djrapitops.plan.commands.use.Subcommand,net.playeranalytics.plugin.scheduling.RunnableFactory,com.djrapitops.plan.utilities.logging.ErrorLogger)">
+<h3>registerPlanCommand</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerRoot</span><wbr><span class="parameters">(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- net.playeranalytics.plugin.scheduling.RunnableFactory&nbsp;runnableFactory)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerPlanCommand</span><wbr><span class="parameters">(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
+ net.playeranalytics.plugin.scheduling.RunnableFactory&nbsp;runnableFactory,
+ <a href="../../../../com/djrapitops/plan/utilities/logging/ErrorLogger.html" title="interface in com.djrapitops.plan.utilities.logging">ErrorLogger</a>&nbsp;errorLogger)</span></div>
 </div>
 </section>
 </li>
 <li>
-<section class="detail" id="registerChild(com.djrapitops.plan.commands.use.Subcommand,com.mojang.brigadier.builder.ArgumentBuilder)">
-<h3>registerChild</h3>
+<section class="detail" id="buildCommand(com.djrapitops.plan.commands.use.Subcommand,java.lang.String)">
+<h3>buildCommand</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">registerChild</span><wbr><span class="parameters">(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
- com.mojang.brigadier.builder.ArgumentBuilder&lt;net.minecraft.commands.CommandSourceStack, ?&gt;&nbsp;parent)</span></div>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">com.mojang.brigadier.builder.LiteralArgumentBuilder&lt;net.minecraft.commands.CommandSourceStack&gt;</span>&nbsp;<span class="element-name">buildCommand</span><wbr><span class="parameters">(<a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a>&nbsp;subcommand,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;alias)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getCommand()">
+<h3>getCommand</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../com/djrapitops/plan/commands/use/Subcommand.html" title="class in com.djrapitops.plan.commands.use">Subcommand</a></span>&nbsp;<span class="element-name">getCommand</span>()</div>
 </div>
 </section>
 </li>
