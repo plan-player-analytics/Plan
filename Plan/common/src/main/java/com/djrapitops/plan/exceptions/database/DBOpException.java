@@ -64,17 +64,18 @@ public class DBOpException extends IllegalStateException implements ExceptionWit
                 .related(sql);
         switch (errorCode) {
             // SQLite Corrupt
-            case 10:
-            case 523:
+            case 10, 523:
                 context.related("SQL Corrupted")
                         .whatToDo("Your SQLite has corrupted. This can happen if .db-wal or .db-shm files get replaced mid operation. Restore database.db from backup.");
                 break;
             // Syntax error codes
-            case 1054: // MySQL
-            case 1064:
-            case 1146:
+            case 1054, 1064: // MySQL
                 context.related("SQL Grammar error")
                         .whatToDo("Report this, there is an SQL grammar error.");
+                break;
+            case 1146: // MySQL table doesn't exist
+                context.related("Table does not exist")
+                        .whatToDo("Use /plan reload command, if that does not solve the issue report this.");
                 break;
             // Type mismatch
             case 20: // SQLite
@@ -82,46 +83,23 @@ public class DBOpException extends IllegalStateException implements ExceptionWit
                         .whatToDo("Report this, there is an SQL Type mismatch.");
                 break;
             // Duplicate key
-            case 1062:
-            case 1022:
-            case 23001:
-            case 23505:
+            case 1062, 1022, 23001, 23505:
                 context.related(DUPLICATE_KEY)
                         .whatToDo("Report this, duplicate key exists in SQL.");
                 break;
             // Constraint violation
-            case 19: // SQLite
-            case 275:
-            case 531:
-            case 787:
-            case 1043:
-            case 1555:
-            case 2579:
-            case 1811:
-            case 2067:
-            case 2323:
-            case 630: // MySQL
-            case 839:
-            case 840:
-            case 893:
-            case 1169:
-            case 1215:
-            case 1216:
-            case 1217:
-            case 1364:
-            case 1451:
-            case 1557:
+            case 19, 275, 531, 787, 1043, 1555, 2579, 1811, 2067, 2323, // SQLite
+                 630, 839, 840, 893, 1169, 1215, 1216, 1217, 1364, 1451, 1557: // MySQL
                 context.related(CONSTRAINT_VIOLATION)
                         .whatToDo("Report this, there is an SQL Constraint Violation.");
                 break;
             // Custom rules based on reported errors
-            case 11:
-            case 14:
+            case 11, 14:
                 context.related("SQLite file is corrupt.")
                         .whatToDo("SQLite database is corrupt, restore database.db, .db-shm & .db-wal files from a backup, or repair the database: See https://wordpress.semnaitik.com/repair-sqlite-database/.");
                 break;
-            case 13: // SQLite
-            case 1021: // MariaDB
+            case 13,  // SQLite
+                 1021: // MariaDB
                 context.related("Disk or temporary directory is full.")
                         .whatToDo("Disk or temporary directory is full, attempt to clear space in the temporary directory. See https://sqlite.org/rescode.html#full. If you use the Pterodactyl panel, increase the \"tmpfs_size\" config setting. See https://pterodactyl.io/wings/1.0/configuration.html#other-values");
                 break;
@@ -138,20 +116,14 @@ public class DBOpException extends IllegalStateException implements ExceptionWit
             case 1205:
                 context.related("Lock wait timeout exceeded.");
                 break;
-            case 1267:
-            case 1366:
-            case 1115:
+            case 1267, 1366, 1115:
                 context.related("Incorrect character encoding in MySQL")
                         .whatToDo("Convert your MySQL database and tables to use utf8mb4: https://www.a2hosting.com/kb/developer-corner/mysql/convert-mysql-database-utf-8");
                 break;
-            case 1299: // SQLite
-            case 1048: // MySQL or MariaDB
-            case 1452:
-            case 1121:
-            case 1171:
-            case 1830:
-            case 1263:
+            case 1299, // SQLite
+                 1048, 1452, 1121, 1171, 1830, 1263: // MySQL or MariaDB
                 context.related(CONSTRAINT_VIOLATION)
+                        .related("NOT NULL constraint violation")
                         .whatToDo("Report this error. NOT NULL constraint violation occurred.");
                 break;
             case 1071:
