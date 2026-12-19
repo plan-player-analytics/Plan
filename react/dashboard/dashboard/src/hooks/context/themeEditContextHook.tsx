@@ -551,7 +551,7 @@ export const ThemeEditContextProvider = ({ children }: PropsWithChildren) => {
             }
             setEdits([]);
             setRedos([]);
-            reloadTheme();
+            await reloadTheme();
         };
 
         return {

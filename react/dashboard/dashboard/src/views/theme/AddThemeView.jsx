@@ -39,15 +39,15 @@ const AddThemeView = () => {
 
     const createTheme = async () => {
         if (await themeStorage.cloneThemeLocally(basedOnTheme, name)) {
-            metadata.refreshThemeList();
-            navigate('/theme-editor/' + name);
+            await metadata.refreshThemeList();
+            void navigate('/theme-editor/' + name);
         }
     };
 
     const onUploadFinished = (event) => {
         const theme = JSON.parse(event.target.result);
         themeStorage.saveUploadedThemeLocally(name, theme);
-        navigate('/theme-editor/' + name);
+        void navigate('/theme-editor/' + name);
     };
     const onUpload = (event) => {
         const reader = new FileReader();

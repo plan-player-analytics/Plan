@@ -11,9 +11,10 @@ import {
     fetchRetentionData,
 } from '../../../service/serverService';
 import { ErrorViewCard } from '../../../views/ErrorView.tsx';
-import { CardLoader } from '../../navigation/Loader.tsx';
+import { CardLoader, ChartLoader } from '../../navigation/Loader.tsx';
 import { tooltip } from '../../../util/graphs';
 import { hsvToRgb, randomHSVColor, rgbToHexString } from '../../../util/colors';
+import { createPlayerRetentionGraphWorker } from '../../../util/playerRetentionGraph';
 import LineGraph from '../../graphs/LineGraph';
 import FunctionPlotGraph from '../../graphs/FunctionPlotGraph';
 import { useTheme } from '../../../hooks/themeHook.tsx';
@@ -23,12 +24,6 @@ import { faQuestionCircle } from '@fortawesome/free-regular-svg-icons';
 import { useJoinAddressListContext } from '../../../hooks/context/joinAddressListContextHook.tsx';
 
 const dayMs = 24 * 3600000;
-const getWeek = (date) => {
-    const onejan = new Date(date.getFullYear(), 0, 1);
-    const today = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    const dayOfYear = (today - onejan + 86400000) / 86400000;
-    return Math.ceil(dayOfYear / 7);
-};
 
 const PlayerRetentionGraphCard = ({
     identifier,
@@ -176,232 +171,77 @@ const PlayerRetentionGraphCard = ({
 
     const [series, setSeries] = useState([]);
     const [graphOptions, setGraphOptions] = useState({ title: { text: '' } });
-
-    const mapToData = useCallback(
-        async (dataToMap, start) => {
-            const total = dataToMap.length;
-            let seriesData;
-            const increment = windowOptions.find(
-                (option) => option.name === selectedWindow,
-            ).increment;
-            const xAxis = axisOptions.find(
-                (option) => option.name === selectedAxis,
-            ).name;
-            switch (xAxis) {
-                case 'deltas': {
-                    const retainedBasedOnDeltas = [];
-                    const firstRegisterDeltasStart =
-                        dataToMap[0].registerDate -
-                        (dataToMap[0].registerDate % increment);
-                    let previousRetained = -1;
-                    for (
-                        let date = firstRegisterDeltasStart;
-                        date < time;
-                        date += increment
-                    ) {
-                        const filter = (player) =>
-                            player.registerDate <= date &&
-                            player.lastSeenDate >= date;
-                        const retainedSince = dataToMap.filter(filter).length;
-                        retainedBasedOnDeltas.push([
-                            date,
-                            selectedYAxis === 'percentage'
-                                ? (retainedSince * 100) / total
-                                : retainedSince,
-                        ]);
-                        if (
-                            previousRetained === retainedSince &&
-                            retainedSince <= 0.5
-                        )
-                            break;
-                        if (previousRetained !== -1 || retainedSince > 0)
-                            previousRetained = retainedSince;
-                    }
-                    seriesData = retainedBasedOnDeltas;
-                    break;
-                }
-                case 'date': {
-                    const retainedBasedOnDate = [];
-                    const firstRegisterDateStart =
-                        dataToMap[0].registerDate -
-                        (dataToMap[0].registerDate % increment);
-                    for (
-                        let date = firstRegisterDateStart;
-                        date < time;
-                        date += increment
-                    ) {
-                        const filter = (player) => player.lastSeenDate >= date;
-                        const retainedSince = dataToMap.filter(filter).length;
-                        retainedBasedOnDate.push([
-                            date,
-                            selectedYAxis === 'percentage'
-                                ? (retainedSince * 100) / total
-                                : retainedSince,
-                        ]);
-                        if (retainedSince < 0.5) break;
-                    }
-                    seriesData = retainedBasedOnDate;
-                    break;
-                }
-                case 'time': {
-                    const retainedBasedOnTime = [];
-                    for (let i = 0; i < time; i += increment) {
-                        const retainedSince = dataToMap.filter(
-                            (point) => point.timeDifference > i,
-                        ).length;
-                        retainedBasedOnTime.push([
-                            i / increment,
-                            selectedYAxis === 'percentage'
-                                ? (retainedSince * 100.0) / total
-                                : retainedSince,
-                        ]);
-                        if (retainedSince < 0.5) break;
-                    }
-                    seriesData = retainedBasedOnTime;
-                    break;
-                }
-                case 'playtime':
-                default: {
-                    const retainedBasedOnPlaytime = [];
-                    for (let i = start; i < time; i += increment) {
-                        const retainedSince = dataToMap.filter(
-                            (point) => point.playtime > i - start,
-                        ).length;
-                        retainedBasedOnPlaytime.push([
-                            (i - start) / increment,
-                            selectedYAxis === 'percentage'
-                                ? (retainedSince * 100) / total
-                                : retainedSince,
-                        ]);
-                        if (retainedSince < 0.5) break;
-                    }
-                    seriesData = retainedBasedOnPlaytime;
-                    break;
-                }
-            }
-            return seriesData;
-        },
-        [
-            selectedWindow,
-            windowOptions,
-            selectedAxis,
-            axisOptions,
-            selectedYAxis,
-            time,
-        ],
-    );
-
-    const group = useCallback(
-        async (filtered, joinAddressData) => {
-            const grouped = {};
-            const groupBy = groupByOptions.find(
-                (option) => option.name === selectedGroupBy,
-            ).name;
-            for (const point of filtered) {
-                const date = new Date();
-                date.setTime(point.registerDate);
-                switch (groupBy) {
-                    case 'days': {
-                        const day = date.toISOString().substring(0, 10);
-                        if (!grouped[day]) grouped[day] = [];
-                        grouped[day].push(point);
-                        break;
-                    }
-                    case 'weeks': {
-                        const week =
-                            date.getUTCFullYear() + '-week-' + getWeek(date);
-                        if (!grouped[week]) grouped[week] = [];
-                        grouped[week].push(point);
-                        break;
-                    }
-                    case 'months': {
-                        const month = date.toISOString().substring(0, 7);
-                        if (!grouped[month]) grouped[month] = [];
-                        grouped[month].push(point);
-                        break;
-                    }
-                    case 'years': {
-                        const year = date.getUTCFullYear();
-                        if (!grouped[year]) grouped[year] = [];
-                        grouped[year].push(point);
-                        break;
-                    }
-                    case 'joinAddress': {
-                        const joinAddress = joinAddressData[point.playerUUID];
-                        const joinAddressGroups = list
-                            .filter((g) => g.addresses.includes(joinAddress))
-                            .map((g) => g.name);
-                        for (const joinAddressGroup of joinAddressGroups) {
-                            if (!grouped[joinAddressGroup])
-                                grouped[joinAddressGroup] = [];
-                            grouped[joinAddressGroup].push(point);
-                        }
-                        break;
-                    }
-                    case 'none':
-                    default:
-                        grouped['all'] = filtered;
-                        break;
-                }
-            }
-            return grouped;
-        },
-        [groupByOptions, selectedGroupBy, list],
-    );
-
-    const createSeries = useCallback(
-        async (retentionData, joinAddressData) => {
-            const start = groupOptions.find(
-                (option) => option.name === selectedGroup,
-            ).start;
-            const filtered = retentionData
-                .filter((point) => point.registerDate > start)
-                .sort((a, b) => a.registerDate - b.registerDate);
-
-            const grouped = await group(filtered, joinAddressData);
-
-            let colorIndex = 1;
-            return Promise.all(
-                Object.entries(grouped).map(async (group) => {
-                    const name = group[0];
-                    const groupData = group[1];
-                    const color = rgbToHexString(
-                        hsvToRgb(randomHSVColor(colorIndex)),
-                    );
-                    colorIndex++;
-                    const mapped = await mapToData(groupData, start);
-                    if (
-                        mapped.filter((point) => point[1] === 0).length ===
-                        mapped.length
-                    ) {
-                        // Don't include all zeros series
-                        return [];
-                    }
-                    return [
-                        {
-                            name: name,
-                            type:
-                                selectedYAxis === 'count-stacked'
-                                    ? 'areaspline'
-                                    : 'spline',
-                            tooltip: tooltip.twoDecimals,
-                            data: mapped,
-                            color: color,
-                        },
-                    ];
-                }),
-            );
-        },
-        [mapToData, groupOptions, selectedGroup, selectedYAxis, group],
-    );
+    const [seriesLoading, setSeriesLoading] = useState(true);
 
     useEffect(() => {
-        if (!data || !playerAddresses) return;
+        const retentionData = data?.playerRetention ?? [];
+        if (!data || (!playerAddresses && retentionData.length > 0)) return;
+        let workerActive = true;
+        setSeriesLoading(true);
 
-        createSeries(data.playerRetention, playerAddresses).then((series) =>
-            setSeries(series.flat()),
-        );
-    }, [data, playerAddresses, createSeries, setSeries]);
+        const start = groupOptions.find(
+            (option) => option.name === selectedGroup,
+        ).start;
+        const timeIncrement = windowOptions.find(
+            (option) => option.name === selectedWindow,
+        ).increment;
+        const input = {
+            retentionData,
+            playerAddresses: playerAddresses ?? {},
+            addressGroups: list,
+            groupBy: selectedGroupBy,
+            start,
+            time,
+            increment: timeIncrement,
+            axis: selectedAxis,
+            yAxis: selectedYAxis,
+        };
+
+        const worker = createPlayerRetentionGraphWorker(input);
+        worker.promise
+            .then((mappedSeries) => {
+                if (!workerActive) return;
+                let colorIndex = 1;
+                setSeries(
+                    mappedSeries.map(({ name, data }) => ({
+                        name,
+                        type:
+                            selectedYAxis === 'count-stacked'
+                                ? 'areaspline'
+                                : 'spline',
+                        tooltip: tooltip.twoDecimals,
+                        data,
+                        color: rgbToHexString(
+                            hsvToRgb(randomHSVColor(colorIndex++)),
+                        ),
+                    })),
+                );
+                setSeriesLoading(false);
+            })
+            .catch((error) => {
+                if (workerActive) {
+                    console.error(error);
+                    setSeriesLoading(false);
+                }
+            });
+        return () => {
+            workerActive = false;
+            worker.terminate();
+        };
+    }, [
+        data,
+        playerAddresses,
+        list,
+        selectedGroupBy,
+        groupOptions,
+        selectedGroup,
+        time,
+        windowOptions,
+        selectedWindow,
+        selectedAxis,
+        selectedYAxis,
+        setSeries,
+    ]);
 
     useEffect(() => {
         const windowName = windowOptions.find(
@@ -578,20 +418,24 @@ const PlayerRetentionGraphCard = ({
                     </Col>
                 </Row>
                 <hr />
-                {selectedAxis !== 'date' && selectedAxis !== 'deltas' && (
-                    <FunctionPlotGraph
-                        id={'retention-graph'}
-                        options={graphOptions}
-                        tall
-                    />
-                )}
-                {(selectedAxis === 'date' || selectedAxis === 'deltas') && (
-                    <LineGraph
-                        id={'retention-graph'}
-                        options={graphOptions}
-                        tall
-                    />
-                )}
+                {seriesLoading && <ChartLoader />}
+                {!seriesLoading &&
+                    selectedAxis !== 'date' &&
+                    selectedAxis !== 'deltas' && (
+                        <FunctionPlotGraph
+                            id={'retention-graph'}
+                            options={graphOptions}
+                            tall
+                        />
+                    )}
+                {!seriesLoading &&
+                    (selectedAxis === 'date' || selectedAxis === 'deltas') && (
+                        <LineGraph
+                            id={'retention-graph'}
+                            options={graphOptions}
+                            tall
+                        />
+                    )}
             </ExtendableCardBody>
         </Card>
     );

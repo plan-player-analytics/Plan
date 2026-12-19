@@ -87,9 +87,9 @@ const GeolocationWorldMap = ({
             tooltip: {
                 formatter: function () {
                     const translatedRegion = regions.of(
-                        this.properties['iso-a2'],
+                        this.properties['iso-a2'], // NOSONAR
                     );
-                    return `${this.series.name}<br><span style="color:${this.color}">●</span> ${translatedRegion}: ${this.value}`;
+                    return `${this.series.name}<br><span style="color:${this.color}">●</span> ${translatedRegion}: ${this.value}`; // NOSONAR
                 },
             },
 

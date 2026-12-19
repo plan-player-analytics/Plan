@@ -61,8 +61,10 @@ export const PlayersOnlineTooltip = ({ id, hoveredDate, identifier }) => {
     const visibleCount = Math.min(playerCount, 63);
     const split = [];
     for (let i = 0; i < visibleCount; i++) {
-        const player = tooltipData[i];
-        split.push(player.name);
+        const player = tooltipData?.[i];
+        if (player) {
+            split.push(player.name);
+        }
     }
     if (visibleCount < playerCount) {
         split.push(` ... (${playerCount - visibleCount} more)`);

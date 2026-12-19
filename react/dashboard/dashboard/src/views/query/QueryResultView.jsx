@@ -66,11 +66,11 @@ const QueryResultView = () => {
     useEffect(() => {
         setCurrentTab('html.query.results.title');
         if (!result.data) {
-            getResult().then((data) => {
+            void getResult().then((data) => {
                 if (data.data) {
                     setResult(data);
                 } else {
-                    navigate('../new');
+                    void navigate('../new');
                 }
             });
         }

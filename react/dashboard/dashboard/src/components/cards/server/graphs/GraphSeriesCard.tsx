@@ -213,7 +213,7 @@ export const GraphSeriesCard = ({
         milliseconds: {
             labels: {
                 formatter: function () {
-                    return formatPing('value' in this && this.value);
+                    return formatPing('value' in this && this.value); // NOSONAR
                 },
             },
             softMin: 0,

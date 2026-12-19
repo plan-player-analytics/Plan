@@ -192,9 +192,9 @@ const LoginPage = () => {
                 );
                 if (redirectUrl.pathname.includes('//')) {
                     // Invalid redirect URL, something fishy might be going on, redirect to /
-                    navigate('/');
+                    void navigate('/');
                 } else {
-                    navigate(
+                    void navigate(
                         redirectUrl.pathname +
                             redirectUrl.search +
                             redirectUrl.hash,
@@ -203,10 +203,10 @@ const LoginPage = () => {
             } catch (e) {
                 console.warn(e);
                 // Invalid redirect URL, something fishy might be going on, redirect to /
-                navigate('/');
+                void navigate('/');
             }
         } else {
-            navigate('/');
+            void navigate('/');
         }
     };
 
@@ -253,7 +253,7 @@ const LoginPage = () => {
 
     useEffect(() => {
         if ((authLoaded && !authRequired) || loggedIn) {
-            navigate('../');
+            void navigate('../');
         }
     }, [authLoaded]);
 

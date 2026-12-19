@@ -19,7 +19,7 @@ const ExtendableCardBody = ({ id, className, children }: Props) => {
         setElementsAfter(await onRender(id, 'afterElement', context));
     }, [setElementsBefore, setElementsAfter, id, onRender, context]);
     useEffect(() => {
-        render();
+        void render();
 
         return () => {
             if (!onUnmount) return;

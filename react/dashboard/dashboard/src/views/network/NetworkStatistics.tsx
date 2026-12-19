@@ -5,7 +5,6 @@ import ExtendableRow from '../../components/layout/extension/ExtendableRow';
 import { useAuth } from '../../hooks/authenticationHook';
 import { StatisticsTableCard } from '../../components/table/StatisticsTable';
 import { useDataRequest } from '../../hooks/dataFetchHook';
-import { PlanDataResponse } from '../../service/PlanResponse';
 import { CardLoader } from '../../components/navigation/Loader';
 import { ServerStatistics as ServerStatisticsType } from '../../dataHooks/model/ServerStatistics';
 import { fetchNetworkStatistics } from '../../service/networkService';
@@ -57,9 +56,10 @@ const StatisticsTabs = () => {
 };
 
 const LoadingStatistics = () => {
-    const { data, loadingError } = useDataRequest(fetchNetworkStatistics, [
-        false,
-    ]) as unknown as PlanDataResponse<ServerStatisticsType[]>;
+    const { data, loadingError } = useDataRequest<
+        ServerStatisticsType[],
+        [boolean]
+    >(fetchNetworkStatistics, [false]);
 
     if (loadingError) return <ErrorViewCard error={loadingError} />;
     if (!data) return <CardLoader />;
@@ -71,9 +71,10 @@ const LoadingStatistics = () => {
 };
 
 const LoadingAggregateStatistics = () => {
-    const { data, loadingError } = useDataRequest(fetchNetworkStatistics, [
-        true,
-    ]) as unknown as PlanDataResponse<ServerStatisticsType[]>;
+    const { data, loadingError } = useDataRequest<
+        ServerStatisticsType[],
+        [boolean]
+    >(fetchNetworkStatistics, [true]);
 
     if (loadingError) return <ErrorViewCard error={loadingError} />;
     if (!data) return <CardLoader />;

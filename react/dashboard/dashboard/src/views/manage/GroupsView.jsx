@@ -274,7 +274,7 @@ const DeleteGroupButton = ({ groupName, groups, reloadGroupNames }) => {
                     <DangerButton
                         className={'mt-2'}
                         onClick={() => {
-                            deleteGroup(
+                            void deleteGroup(
                                 groupName,
                                 groupOptions[moveToGroup],
                             ).then(({ error }) => {
@@ -406,7 +406,7 @@ const AddGroupBody = ({ groups, reloadGroupNames }) => {
                     className={'mt-2'}
                     disabled={invalid || !value || value.length === 0}
                     onClick={() => {
-                        addGroup(value).then(({ error }) => {
+                        void addGroup(value).then(({ error }) => {
                             if (error) {
                                 addAlert({
                                     timeout: 15000,
@@ -521,15 +521,15 @@ const GroupsView = () => {
     const [updateRequested, setUpdateRequested] = useState(Date.now());
     const [data, setData] = useState(undefined);
     const [loadingError, setLoadingError] = useState(undefined);
-    const loadGroupNames = useCallback(() => {
+    const loadGroupNames = useCallback(async () => {
         if (!seeManageGroups) return;
-        fetchGroups().then(({ data, error }) => {
+        await fetchGroups().then(({ data, error }) => {
             setData(data);
             setLoadingError(error);
         });
     }, [setData, setLoadingError, seeManageGroups]);
     useEffect(() => {
-        loadGroupNames();
+        void loadGroupNames();
     }, [updateRequested, loadGroupNames]);
 
     const reloadGroupNames = useCallback(() => {

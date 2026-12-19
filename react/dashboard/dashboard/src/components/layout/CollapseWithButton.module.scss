@@ -1,9 +1,12 @@
 .collapseToggleBackground {
+  appearance: none;
   position: fixed;
   top: -4.9rem;
   left: -5rem;
   width: 100vw;
   height: 100vh;
   z-index: 2;
+  border: 0;
+  padding: 0;
   background-color: rgba(0, 0, 0, 0.1);
 }

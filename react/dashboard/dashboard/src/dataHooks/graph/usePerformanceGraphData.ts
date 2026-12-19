@@ -18,15 +18,16 @@ import {
 import { ParsedPerformanceZones } from '../model/graph/performance/PerformanceZones';
 
 type Props = {
-    identifier: string | null;
+    identifier?: string;
 };
 
 export const usePerformanceGraphData = ({ identifier }: Props) => {
     const { t } = useTranslation();
     const { authRequired, hasPermission } = useAuth();
-    const { data, loadingError } = useDataRequest(fetchOptimizedPerformance, [
-        identifier,
-    ]) as any as PlanDataResponse<PerformanceGraph>;
+    const { data, loadingError } = useDataRequest<
+        PerformanceGraph,
+        [string | undefined]
+    >(fetchOptimizedPerformance, [identifier]);
     const [parsedData, setParsedData] = useState<
         ParsedPerformanceGraph | undefined
     >(undefined);
@@ -44,7 +45,7 @@ export const usePerformanceGraphData = ({ identifier }: Props) => {
 
     useEffect(() => {
         if (data) {
-            mapPerformanceDataToSeries(data.values).then(
+            void mapPerformanceDataToSeries(data.values).then(
                 (parsed: ParsedPerformanceGraph) => setParsedData(parsed),
             );
         }

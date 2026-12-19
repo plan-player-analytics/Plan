@@ -41,25 +41,29 @@ export const fetchPreferences = async () => {
     return doGetRequest(url);
 };
 
-export const savePreferences = async (preferences) => {
+export const savePreferences = async (preferences: unknown) => {
     if (staticSite) return;
     let url = '/v1/storePreferences';
     return doSomePostRequest(url, [standard200option], preferences);
 };
 
-export const fetchTheme = async (name, onlyJar) => {
+export const fetchTheme = async (name: string, onlyJar?: boolean) => {
     let url = `/v1/theme?theme=${name}${onlyJar ? '&onlyJar=true' : ''}`;
     if (staticSite) url = `/theme/${name}.json`;
     return doGetRequest(url);
 };
 
-export const saveTheme = async (name, theme, originalName) => {
+export const saveTheme = async (
+    name: string,
+    theme: unknown,
+    originalName: string,
+) => {
     if (staticSite) return;
     let url = `/v1/saveTheme?theme=${name}&originalName=${originalName}`;
     return doSomePostRequest(url, [standard200option], JSON.stringify(theme));
 };
 
-export const deleteTheme = async (name) => {
+export const deleteTheme = async (name: string) => {
     if (staticSite) return;
     let url = `/v1/deleteTheme?theme=${name}`;
     return doSomeDeleteRequest(url, [standard200option]);

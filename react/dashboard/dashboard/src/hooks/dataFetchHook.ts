@@ -1,14 +1,52 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigation } from './navigationHook.tsx';
+import { useNavigation } from './navigationHook';
 import { useDataStore } from './datastoreHook';
-import { useMetadata } from './metadataHook.tsx';
+import { useMetadata } from './metadataHook';
 import { staticSite } from '../service/backendConfiguration';
 
-export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
-    const [data, setData] = useState(undefined);
-    const [loadingError, setLoadingError] = useState(undefined);
+import type { PlanResponse } from '../service/PlanResponse';
+import type { PlanError } from '../views/ErrorView';
+
+type TimestampFields = {
+    timestamp?: number;
+    timestampF?: string;
+};
+
+type DataRequestResult<TData> = {
+    data: TData | undefined;
+    loadingError: PlanError | undefined;
+};
+
+const getTimestampFields = (data: unknown): TimestampFields => {
+    if (typeof data !== 'object' || data === null) return {};
+
+    return {
+        timestamp:
+            'timestamp' in data && typeof data.timestamp === 'number'
+                ? data.timestamp
+                : undefined,
+        timestampF:
+            'timestampF' in data && typeof data.timestampF === 'string'
+                ? data.timestampF
+                : undefined,
+    };
+};
+
+export const useDataRequest = <TData, TParameters extends unknown[]>(
+    fetchMethod: (
+        updateRequested: number,
+        ...parameters: TParameters
+    ) => Promise<PlanResponse<TData>>,
+    parameters: TParameters,
+    shouldRequest?: boolean,
+): DataRequestResult<TData> => {
+    const [data, setData] = useState<TData>();
+    const [loadingError, setLoadingError] = useState<PlanError>();
     const { updateRequested, finishUpdate } = useNavigation();
-    const { refreshBarrierMs } = useMetadata();
+    const metadata = useMetadata();
+    const refreshBarrierMs = metadata.loaded
+        ? metadata.refreshBarrierMs
+        : undefined;
     const datastore = useDataStore();
 
     /*eslint-disable react-hooks/exhaustive-deps */
@@ -18,9 +56,14 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
             return;
         }
         datastore.setAsUpdating(fetchMethod);
-        const handleResponse = (json, error, skipOldData, timeout) => {
+        const handleResponse = (
+            json: TData | undefined,
+            error: PlanError | undefined,
+            skipOldData: boolean,
+            timeout: number,
+        ) => {
             if (json) {
-                const timestamp = json.timestamp;
+                const { timestamp, timestampF } = getTimestampFields(json);
                 if (!staticSite && timestamp) {
                     // Data has timestamp, the data may come from cache
                     const acceptedTimestamp =
@@ -28,7 +71,7 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
                     if (acceptedTimestamp < updateRequested) {
                         // Request again, received data was too old
                         setTimeout(() => {
-                            fetchMethod(
+                            void fetchMethod(
                                 new Date().getTime(),
                                 ...parameters,
                             ).then(({ data: json, error }) => {
@@ -46,8 +89,8 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
                         datastore.storeData(fetchMethod, json);
                         datastore.finishUpdate(fetchMethod);
                         finishUpdate(
-                            json.timestamp,
-                            json.timestampF,
+                            timestamp,
+                            timestampF ?? '',
                             datastore.isSomethingUpdating(),
                         );
                     }
@@ -57,8 +100,8 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
                         setData(json);
                         datastore.storeData(fetchMethod, json);
                         finishUpdate(
-                            json.timestamp,
-                            json.timestampF,
+                            timestamp ?? 0,
+                            timestampF ?? '',
                             datastore.isSomethingUpdating(),
                         );
                     }
@@ -67,8 +110,8 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
                     setData(json);
                     datastore.finishUpdate(fetchMethod);
                     finishUpdate(
-                        json.timestamp,
-                        json.timestampF,
+                        timestamp ?? 0,
+                        timestampF ?? '',
                         datastore.isSomethingUpdating(),
                     );
                 }
@@ -96,7 +139,7 @@ export const useDataRequest = (fetchMethod, parameters, shouldRequest) => {
             }
         };
 
-        fetchMethod(updateRequested, ...parameters).then(
+        void fetchMethod(updateRequested, ...parameters).then(
             ({ data: json, error }) => {
                 handleResponse(json, error, false, 1000);
             },

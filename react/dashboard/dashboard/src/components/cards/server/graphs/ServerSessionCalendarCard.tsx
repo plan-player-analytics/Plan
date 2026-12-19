@@ -7,7 +7,6 @@ import React, { useCallback } from 'react';
 import { ErrorViewBody } from '../../../../views/ErrorView';
 import { ChartLoader } from '../../../navigation/Loader';
 import ServerCalendar from '../../../calendar/ServerCalendar';
-import { PlanDataResponse } from '../../../../service/PlanResponse';
 import { Card } from 'react-bootstrap';
 import CardHeader from '../../CardHeader';
 import { faCalendar, faHandPointer } from '@fortawesome/free-regular-svg-icons';
@@ -30,10 +29,10 @@ type SelectionInfo = {
 };
 
 export const NetworkSessionCalendarCard = () => {
-    const { data, loadingError } = useDataRequest(
+    const { data, loadingError } = useDataRequest<CalendarResponse, []>(
         fetchNetworkCalendarGraph,
         [],
-    ) as unknown as PlanDataResponse<CalendarResponse>;
+    );
 
     if (loadingError) return <ErrorViewBody error={loadingError} />;
     if (!data) return <ChartLoader />;
@@ -45,9 +44,10 @@ type Props = {
 };
 
 export const ServerSessionCalendarCard = ({ identifier }: Props) => {
-    const { data, loadingError } = useDataRequest(fetchServerCalendarGraph, [
-        identifier,
-    ]) as unknown as PlanDataResponse<CalendarResponse>;
+    const { data, loadingError } = useDataRequest<CalendarResponse, [string]>(
+        fetchServerCalendarGraph,
+        [identifier],
+    );
 
     if (loadingError) return <ErrorViewBody error={loadingError} />;
     if (!data) return <ChartLoader />;

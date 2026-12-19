@@ -39,57 +39,60 @@ export const localeService = {
      * Initializes the locale system. Gets the default & available languages from `/v1/locale`, and initializes i18next.
      */
     init: async function () {
-        try {
-            const { data } = await fetchAvailableLocales();
-            if (data !== undefined) {
-                this.defaultLanguage = data.defaultLanguage;
-                this.availableLanguages = data.languages;
-                this.languageVersions = data.languageVersions;
-            } else {
-                this.defaultLanguage = 'en';
-                this.availableLanguages = {};
-                this.languageVersions = [];
-            }
+        const { data } = await fetchAvailableLocales();
+        if (data !== undefined) {
+            this.defaultLanguage = data.defaultLanguage;
+            this.availableLanguages = data.languages;
+            this.languageVersions = data.languageVersions;
+        } else {
+            this.defaultLanguage = 'en';
+            this.availableLanguages = {};
+            this.languageVersions = [];
+        }
 
-            this.clientLocale = window.localStorage.getItem('locale');
-            if (!this.clientLocale) {
-                this.clientLocale = this.defaultLanguage;
-            }
-            let loadPath = baseAddress + '/v1/locale/{{lng}}';
-            if (staticSite) loadPath = baseAddress + '/locale/{{lng}}.json';
+        this.clientLocale = window.localStorage.getItem('locale');
+        if (!this.clientLocale) {
+            this.clientLocale = this.defaultLanguage;
+        }
+        let loadPath = baseAddress + '/v1/locale/{{lng}}';
+        if (staticSite) loadPath = baseAddress + '/locale/{{lng}}.json';
+        let localeLoadingError;
+        const onFailedLoading = (language, namespace, error) => {
+            localeLoadingError = new Error(
+                `Failed to load ${namespace} translations for ${language}: ${error}`,
+            );
+        };
+        i18next.on('failedLoading', onFailedLoading);
+        try {
             await i18next
                 .use(I18NextChainedBackend)
                 .use(initReactI18next)
-                .init(
-                    {
-                        debug: false,
-                        lng: this.clientLocale,
-                        fallbackLng: false,
-                        supportedLngs: Object.keys(this.availableLanguages),
-                        showSupportNotice: false,
-                        backend: {
-                            backends: [
-                                I18NextLocalStorageBackend,
-                                I18NextHttpBackend,
-                            ],
-                            backendOptions: [
-                                {
-                                    expirationTime: 7 * 24 * 60 * 60 * 1000, // 7 days
-                                    versions: this.languageVersions,
-                                },
-                                {
-                                    loadPath: loadPath,
-                                },
-                            ],
-                        },
+                .init({
+                    debug: false,
+                    lng: this.clientLocale,
+                    fallbackLng: false,
+                    supportedLngs: Object.keys(this.availableLanguages),
+                    showSupportNotice: false,
+                    backend: {
+                        backends: [
+                            I18NextLocalStorageBackend,
+                            I18NextHttpBackend,
+                        ],
+                        backendOptions: [
+                            {
+                                expirationTime: 7 * 24 * 60 * 60 * 1000, // 7 days
+                                versions: this.languageVersions,
+                            },
+                            {
+                                loadPath: loadPath,
+                            },
+                        ],
                     },
-                    () => {
-                        /* No need to initialize anything */
-                    },
-                );
-        } catch (e) {
-            console.error(e);
+                });
+        } finally {
+            i18next.off('failedLoading', onFailedLoading);
         }
+        if (localeLoadingError) throw localeLoadingError;
     },
 
     /**
@@ -104,7 +107,7 @@ export const localeService = {
             return;
         }
         if (!(langCode in this.availableLanguages)) {
-            throw Error(`The locale ${langCode} isn't available!`);
+            throw new Error(`The locale ${langCode} isn't available!`);
         }
 
         window.localStorage.setItem('locale', langCode);
@@ -121,7 +124,7 @@ export const localeService = {
         if ('CUSTOM' in languages) {
             // Move "Custom" to first in list
             delete languages['CUSTOM'];
-            languages = Object.assign({ CUSTOM: 'Custom' }, languages);
+            languages = { CUSTOM: 'Custom', ...languages };
         }
 
         return Object.entries(languages).map((entry) => {
@@ -157,7 +160,7 @@ const generateGeolocationMap = () => {
     for (let i = 0; i < 26; i++) {
         for (let j = 0; j < 26; j++) {
             let code =
-                String.fromCharCode(97 + i) + String.fromCharCode(97 + j);
+                String.fromCodePoint(97 + i) + String.fromCodePoint(97 + j);
             const result = regions.of(`${code}`);
             map[result] = code;
         }
@@ -170,9 +173,9 @@ export const useI18nFriendlyLanguage = () => {
     const { i18n } = useTranslation();
 
     return useMemo(() => {
-        if (i18n.language === 'CUSTOM') return 'en';
+        if (!i18n.language || i18n.language === 'CUSTOM') return 'en';
         return i18n.language === 'CN'
             ? 'zh-cn'
             : i18n.language.toLocaleLowerCase().replace('_', '-');
-    });
+    }, [i18n.language]);
 };

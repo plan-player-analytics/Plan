@@ -21,7 +21,7 @@ const LanguageSelector = () => {
     const languages = localeService.getLanguages();
 
     const onSelect = ({ target }) => {
-        localeService.loadLocale(target.value);
+        void localeService.loadLocale(target.value);
     };
 
     return (

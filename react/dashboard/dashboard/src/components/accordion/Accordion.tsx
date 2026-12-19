@@ -69,7 +69,7 @@ const Slice = ({
 );
 
 const NoDataRow = ({ width }: { width: number }) => {
-    const nLengthArray = Array.from(Array(width - 1).keys());
+    const nLengthArray = Array.from(new Array(width - 1).keys());
     return (
         <tr>
             <td>No Data</td>

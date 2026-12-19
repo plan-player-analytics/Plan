@@ -7,7 +7,6 @@ import { StatisticsTableCard } from '../../components/table/StatisticsTable';
 import { useParams } from 'react-router';
 import { useDataRequest } from '../../hooks/dataFetchHook';
 import { fetchStatistics } from '../../service/serverService';
-import { PlanDataResponse } from '../../service/PlanResponse';
 import { ErrorViewCard } from '../ErrorView';
 import { CardLoader } from '../../components/navigation/Loader';
 import { ServerStatistics as ServerStatisticsType } from '../../dataHooks/model/ServerStatistics';
@@ -36,9 +35,10 @@ type Props = {
 };
 
 const LoadingStatistics = ({ identifier }: Props) => {
-    const { data, loadingError } = useDataRequest(fetchStatistics, [
-        identifier,
-    ]) as unknown as PlanDataResponse<ServerStatisticsType[]>;
+    const { data, loadingError } = useDataRequest<
+        ServerStatisticsType[],
+        [string | undefined]
+    >(fetchStatistics, [identifier]);
 
     if (loadingError) return <ErrorViewCard error={loadingError} />;
     if (!data) return <CardLoader />;

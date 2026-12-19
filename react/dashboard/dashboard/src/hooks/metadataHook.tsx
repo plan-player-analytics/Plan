@@ -27,7 +27,7 @@ type MetadataContextValue =
           metadataError?: PlanError;
           getPlayerHeadImageUrl: (name: string, uuid: string) => string;
           getAvailableThemes: () => string[];
-          refreshThemeList: () => void;
+          refreshThemeList: () => Promise<void>;
       } & Metadata)
     | {
           loaded: false;
@@ -35,7 +35,7 @@ type MetadataContextValue =
           metadataError?: PlanError;
           getPlayerHeadImageUrl: (name: string, uuid: string) => string;
           getAvailableThemes: () => string[];
-          refreshThemeList: () => void;
+          refreshThemeList: () => Promise<void>;
       };
 
 const MetadataContext = createContext<MetadataContextValue | undefined>(
@@ -89,13 +89,13 @@ export const MetadataContextProvider = ({ children }: PropsWithChildren) => {
         [metadata],
     );
 
-    const refreshThemeList = useCallback(() => {
+    const refreshThemeList = useCallback(async () => {
         setUpdateThemeList(Date.now());
-        updateMetadata();
+        await updateMetadata();
     }, [updateMetadata, setUpdateThemeList]);
 
     useEffect(() => {
-        updateMetadata();
+        void updateMetadata();
     }, [updateMetadata, authLoaded, loggedIn]);
 
     const displayedServerName = useMemo(() => {

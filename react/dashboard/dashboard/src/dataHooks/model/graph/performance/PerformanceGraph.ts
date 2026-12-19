@@ -18,7 +18,7 @@ export enum PerformanceGraphKeys {
 
 export type PerformanceGraph = {
     keys: PerformanceGraphKeys[];
-    values: LineSeries[];
+    values: LineSeries;
     zones: PerformanceZones;
     serverName: string;
     serverUUID: string;

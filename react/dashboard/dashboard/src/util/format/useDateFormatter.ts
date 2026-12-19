@@ -70,7 +70,7 @@ export const useDateFormatter = (
             const numericDate =
                 typeof date === 'string' &&
                 date.trim() !== '' &&
-                !isNaN(Number(date))
+                !Number.isNaN(Number(date))
                     ? Number(date)
                     : date;
 
