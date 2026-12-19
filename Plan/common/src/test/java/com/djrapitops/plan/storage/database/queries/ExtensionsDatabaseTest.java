@@ -19,13 +19,18 @@ package com.djrapitops.plan.storage.database.queries;
 import com.djrapitops.plan.delivery.domain.datatransfer.extension.ExtensionStatisticsDataDto;
 import com.djrapitops.plan.extension.CallEvents;
 import com.djrapitops.plan.extension.ExtensionSvc;
+import com.djrapitops.plan.extension.graph.DataPoint;
+import com.djrapitops.plan.extension.graph.HistoryStrategy;
 import com.djrapitops.plan.extension.icon.Color;
 import com.djrapitops.plan.extension.icon.Icon;
+import com.djrapitops.plan.extension.implementation.providers.ProviderIdentifier;
 import com.djrapitops.plan.extension.implementation.results.*;
 import com.djrapitops.plan.extension.implementation.storage.queries.*;
 import com.djrapitops.plan.extension.implementation.storage.queries.playertable.ExtensionServerTableDataQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionPlayerStatisticsQuery;
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionServerStatisticsQuery;
+import com.djrapitops.plan.extension.implementation.storage.transactions.results.StorePlayerGraphPoints;
+import com.djrapitops.plan.extension.implementation.storage.transactions.results.StoreServerGraphPoints;
 import com.djrapitops.plan.extension.table.Table;
 import com.djrapitops.plan.gathering.domain.ActiveSession;
 import com.djrapitops.plan.gathering.domain.WorldTimes;
@@ -37,6 +42,7 @@ import com.djrapitops.plan.storage.database.transactions.events.PlayerRegisterTr
 import com.djrapitops.plan.storage.database.transactions.events.StoreSessionTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.StoreWorldNameTransaction;
 import com.djrapitops.plan.storage.database.transactions.init.RemoveOldExtensionsTransaction;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
@@ -80,6 +86,70 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
         extensionSettings.setEnabled("ServerExtension", true);
         extensionSettings.setEnabled("StatisticsExtension", true);
         extensionSettings.setEnabled("PlayerStatisticsExtension", true);
+    }
+
+    @Test
+    @DisplayName("Server graph points with multiple values are stored and updated")
+    default void serverGraphPointsWithMultipleValuesAreStoredAndUpdated() {
+        ServerGraphExtension graphExtension = new ServerGraphExtension();
+        ExtensionSvc extensionService = extensionService();
+        config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), true);
+        long x = System.currentTimeMillis();
+        String tableName = ExtensionGraphMetadataTable.getTableName(graphExtension.getPluginName(), "servergraph");
+        ProviderIdentifier identifier = new ProviderIdentifier(serverUUID(), graphExtension.getPluginName(), "servergraph");
+
+        try {
+            extensionService.register(graphExtension);
+            db().executeTransaction(new StoreServerGraphPoints(HistoryStrategy.ONLY_APPEND_MISSING, 2,
+                    List.of(new DataPoint(x, 1.0, 2.0)), identifier)).join();
+
+            assertEquals(List.of(List.of(1.0, 2.0)), db().queryList(
+                    "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
+                    row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+
+            db().executeTransaction(new StoreServerGraphPoints(HistoryStrategy.REPLACE_CHANGED_VALUES, 2,
+                    List.of(new DataPoint(x, 3.0, 4.0)), identifier)).join();
+
+            assertEquals(List.of(List.of(3.0, 4.0)), db().queryList(
+                    "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
+                    row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+        } finally {
+            extensionService.unregister(graphExtension);
+            config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
+        }
+    }
+
+    @Test
+    @DisplayName("Player graph points with multiple values are stored and updated")
+    default void playerGraphPointsWithMultipleValuesAreStoredAndUpdated() {
+        PlayerGraphExtension graphExtension = new PlayerGraphExtension();
+        ExtensionSvc extensionService = extensionService();
+        config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), true);
+        db().executeTransaction(new PlayerRegisterTransaction(TestConstants.PLAYER_ONE_UUID, System::currentTimeMillis,
+                TestConstants.PLAYER_ONE_NAME)).join();
+        long x = System.currentTimeMillis();
+        String tableName = ExtensionGraphMetadataTable.getTableName(graphExtension.getPluginName(), "playergraph");
+        ProviderIdentifier identifier = new ProviderIdentifier(serverUUID(), graphExtension.getPluginName(), "playergraph");
+
+        try {
+            extensionService.register(graphExtension);
+            db().executeTransaction(new StorePlayerGraphPoints(HistoryStrategy.ONLY_APPEND_MISSING, 2,
+                    List.of(new DataPoint(x, 1.0, 2.0)), TestConstants.PLAYER_ONE_UUID, identifier)).join();
+
+            assertEquals(List.of(List.of(1.0, 2.0)), db().queryList(
+                    "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
+                    row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+
+            db().executeTransaction(new StorePlayerGraphPoints(HistoryStrategy.REPLACE_CHANGED_VALUES, 2,
+                    List.of(new DataPoint(x, 3.0, 4.0)), TestConstants.PLAYER_ONE_UUID, identifier)).join();
+
+            assertEquals(List.of(List.of(3.0, 4.0)), db().queryList(
+                    "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
+                    row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+        } finally {
+            extensionService.unregister(graphExtension);
+            config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
+        }
     }
 
     @Test

@@ -61,7 +61,7 @@ public class StorePlayerGraphPoints extends Transaction {
 
         String selectXValues = ExtensionGraphMetadataTable.selectXValuesSql(identifier.getPluginName(), identifier.getProviderName(), TableType.PLAYER)
                 + lockForUpdate();
-        List<Long> existingX = query(db -> db.queryList(selectXValues, row -> row.getLong("x"), identifier.getServerUUID()));
+        List<Long> existingX = query(db -> db.queryList(selectXValues, row -> row.getLong("x"), identifier.getServerUUID(), playerUUID));
 
         List<DataPoint> replace = new ArrayList<>();
         List<DataPoint> append = new ArrayList<>();
@@ -100,8 +100,8 @@ public class StorePlayerGraphPoints extends Transaction {
                         } else {
                             statement.setDouble(i + 1, value);
                         }
-                        statement.addBatch();
                     }
+                    statement.addBatch();
                 }
             }
         });
@@ -125,8 +125,8 @@ public class StorePlayerGraphPoints extends Transaction {
                         } else {
                             statement.setDouble(i + 4, value);
                         }
-                        statement.addBatch();
                     }
+                    statement.addBatch();
                 }
             }
         });

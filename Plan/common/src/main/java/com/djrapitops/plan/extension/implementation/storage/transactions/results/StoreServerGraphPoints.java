@@ -96,8 +96,8 @@ public class StoreServerGraphPoints extends Transaction {
                         } else {
                             statement.setDouble(i + 1, value);
                         }
-                        statement.addBatch();
                     }
+                    statement.addBatch();
                 }
             }
         });
@@ -120,8 +120,8 @@ public class StoreServerGraphPoints extends Transaction {
                         } else {
                             statement.setDouble(i + 3, value);
                         }
-                        statement.addBatch();
                     }
+                    statement.addBatch();
                 }
             }
         });
