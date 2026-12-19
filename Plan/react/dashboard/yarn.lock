@@ -729,97 +729,97 @@
   resolved "https://registry.yarnpkg.com/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz#cf3b7b0d6ce5635daca4c8e01c189cdcde47ec3c"
   integrity sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==
 
-"@uiw/color-convert@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/color-convert/-/color-convert-2.10.5.tgz#a6bcefe0690828ee03e91a7ad829f5af5f6c1cbd"
-  integrity sha512-vbCxYPvaY2cjqY4mEvsZqNx8YXlNlM7F48wv/OIg4192A1VsjdpsLeqF4x8ojtVzRB7UGwStPMHmxWoUmLnWrg==
+"@uiw/color-convert@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/color-convert/-/color-convert-2.10.7.tgz#a5dcc541fb7eca9b08a43a1dbf445aa79c9b666c"
+  integrity sha512-8Ivew5K0WFSrGsSJhlFZHuJuDuKi6BVx/8IaP1Q/nUJTr/Pl4UVYhBOrRlOjl9n8i+kFdpLnl99reYz2OXGh5A==
 
-"@uiw/react-color-alpha@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-alpha/-/react-color-alpha-2.10.5.tgz#1dea7efa9934e58604b9a480206dd9e837d8ef2d"
-  integrity sha512-K0FrtcSagz24+WvkmJEVVrCkpzYWh+zw9LUyP8iZ7DWjiUfZKxKdGCTUUlknJCmaBw0tUUuEOS8qFZyb3g2dNA==
+"@uiw/react-color-alpha@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-alpha/-/react-color-alpha-2.10.7.tgz#5301666c0351ba4c7cd0141219744e3e28899e25"
+  integrity sha512-SQ+irmA5GFiiCLslOue1s+Z48u8nZZwwaHlBlyon/je6wIcRVXx+5gU9vjwJ+ISzXVf9PKg/9f4rc7j4BH1sJQ==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-drag-event-interactive" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-drag-event-interactive" "2.10.7"
 
-"@uiw/react-color-chrome@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-chrome/-/react-color-chrome-2.10.5.tgz#e1ebfb020e40eb456316e870d431905fa9764a78"
-  integrity sha512-KTJi30w1JI2bxL2KRY3+mzmKL72S8CPMDkQ9tQahou9uWJFeRHYYuDN0pMf/7bzvVbaULHarFb4cE40y3deyDQ==
+"@uiw/react-color-chrome@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-chrome/-/react-color-chrome-2.10.7.tgz#9746116eef14bed66273fd66a862938f31ab73f5"
+  integrity sha512-DeptYw9triZFnExc/7z+nR5OvlIw32EwNU+AzSgKLul4x+3twuqllL1LJXerRk3DK7miBx3jgzDcuj2XHAYL9w==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-color-alpha" "2.10.5"
-    "@uiw/react-color-editable-input" "2.10.5"
-    "@uiw/react-color-editable-input-hsla" "2.10.5"
-    "@uiw/react-color-editable-input-rgba" "2.10.5"
-    "@uiw/react-color-github" "2.10.5"
-    "@uiw/react-color-hue" "2.10.5"
-    "@uiw/react-color-saturation" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-color-alpha" "2.10.7"
+    "@uiw/react-color-editable-input" "2.10.7"
+    "@uiw/react-color-editable-input-hsla" "2.10.7"
+    "@uiw/react-color-editable-input-rgba" "2.10.7"
+    "@uiw/react-color-github" "2.10.7"
+    "@uiw/react-color-hue" "2.10.7"
+    "@uiw/react-color-saturation" "2.10.7"
 
-"@uiw/react-color-editable-input-hsla@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input-hsla/-/react-color-editable-input-hsla-2.10.5.tgz#d6b78aa24868f55af925af3b2e428be6b70dc0e2"
-  integrity sha512-xrlZuOnbxWW1ndB+WxcuITlfoo6MOFO7fSCUzr7nC11Mw1+iqRCDFjr3Q0q5o/Jr2DO+dfeM5dspXvEisdLSxA==
+"@uiw/react-color-editable-input-hsla@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input-hsla/-/react-color-editable-input-hsla-2.10.7.tgz#2673299c082464b9007e9e6685d1f1336593e489"
+  integrity sha512-zSWtUck+mU+itcH//qSsis8Komav0FrEb5bpADL5u6TC7xFHim96ddb/SVF+nWQ4ZnRTtgwQycjyY0BuaEsZ+w==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-color-editable-input-rgba" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-color-editable-input-rgba" "2.10.7"
 
-"@uiw/react-color-editable-input-rgba@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input-rgba/-/react-color-editable-input-rgba-2.10.5.tgz#ccb516f152121d30d2580cc8733ecf1fb7a19a03"
-  integrity sha512-tNKQZZiWiRVqy5DC7z2MkIenwQCdOJT+pp+3We2jgLfCsoL+kldlxYfRUknyInnYFc/L3wGBO8CORGVOuhqyag==
+"@uiw/react-color-editable-input-rgba@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input-rgba/-/react-color-editable-input-rgba-2.10.7.tgz#9b76232a3a56b8cdb2f1facf732249ae9bdfd7bb"
+  integrity sha512-25GO9ZuApsCb6rtENM795r88BWfA53AM9aGqzAg35IKj5gtstLxKn4/Cb2ACWZqVxZWmZATrDhOVi5Bro+iAzg==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-color-editable-input" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-color-editable-input" "2.10.7"
 
-"@uiw/react-color-editable-input@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input/-/react-color-editable-input-2.10.5.tgz#ba61c5a36711814db6bef27095421764c3ad8e0f"
-  integrity sha512-HF7XjXYSsUFvv2twK0g69cYA4tp7nj3PuBMI39EDL8qenaEuXAl3u2/0aSZjEpByEE53OXCH8GMkiJY3TL490w==
+"@uiw/react-color-editable-input@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-editable-input/-/react-color-editable-input-2.10.7.tgz#48ab5978daf98a7fe65feb4efb0eeec1477aea1a"
+  integrity sha512-CXhMI1ftPL9g6j8EDRBxv8NoLH3IjmKVptMIDIy7jQqJCQXoSLo+hacggsavpVd0cOBkDuqZGrWj7OW3BU2srQ==
 
-"@uiw/react-color-github@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-github/-/react-color-github-2.10.5.tgz#59d618a9c3bd8b1a57c0eaf7ce380bdb21b9e585"
-  integrity sha512-SYV4oPAUfDqWi237Xflwjelfo3PYdItbwL8BVXCbp6MfD1bheyscug3PpAQ1okwxstCSCjbbNBcSXFUpJaVLog==
+"@uiw/react-color-github@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-github/-/react-color-github-2.10.7.tgz#386a5515a21b82969558baf0879e55e9bcc14535"
+  integrity sha512-kZtnZBhEjZaMuoWIOguLWYjwOAsStIwRdQMGySb4zy3FSDaFhUKw0PydPYS6lFYXqKRcxMB7rmgy1GWId2c5Fw==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-color-swatch" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-color-swatch" "2.10.7"
 
-"@uiw/react-color-hue@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-hue/-/react-color-hue-2.10.5.tgz#6b67aa9a2055e26a5c1e4a90d9b65f65d2aeacf9"
-  integrity sha512-qygAFiVvt89yLyyHx2GRDimVtOfFpdEHrfgmaoYmUVYZJae7YH2aLcsNur3ab24FB+kKlUyncobscwR0eTCEeA==
+"@uiw/react-color-hue@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-hue/-/react-color-hue-2.10.7.tgz#125f685046a5f3d6515fcc402aa7f3ab9908fd54"
+  integrity sha512-FM3zCps530RAp05mlSgHGJsqOaoe+8l6Z9tnn6DYP5cfYBNu5OpxVyfsOFd3L8PQSg1mvT41liQZo5qO1k4JxQ==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-color-alpha" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-color-alpha" "2.10.7"
 
-"@uiw/react-color-saturation@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-saturation/-/react-color-saturation-2.10.5.tgz#5626ae1b737e293b8647db68fa92c2ff5ef96430"
-  integrity sha512-2awp/1wPb4tq9mCRpPsKsZAyHmC0h2A5X0QeU/iB3Ra0PbEfKXmtUcjnveNbEZxp/6aJbyLlUObon5lUmA2MeA==
+"@uiw/react-color-saturation@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-saturation/-/react-color-saturation-2.10.7.tgz#9ea66c8fae5de242934b6d434cf06cf08b9aeaa7"
+  integrity sha512-zv8yFVO+jIPf31nc5SOOSyMrpwLenuYjF/yYRKNkYFMmbGU06Aln6fYDDangRYGPQ5ARAoyi6hD9cF6v2Ed3+g==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-drag-event-interactive" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-drag-event-interactive" "2.10.7"
 
-"@uiw/react-color-swatch@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-swatch/-/react-color-swatch-2.10.5.tgz#b786b658988ce38088a884e6787d3810198618c2"
-  integrity sha512-EcZ7h8jPFiL6TRsDs8wPuWQjRxMkAfBmS30qY6LAodJNPGQWUMQHbC8GlUFGovlrTpGVa5JEdpnbbJwOsab2dA==
+"@uiw/react-color-swatch@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-swatch/-/react-color-swatch-2.10.7.tgz#e0990e9156044b36fa08901469c2a88789fbf382"
+  integrity sha512-WrDeWOVSXv02xRYTFDVhBCP3ZoldLZe/yDmP3J5YocR3Ad6kPox8s1y61zqrtB1oqjkbr/M9KlAKHGuatvk7Lw==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
 
-"@uiw/react-color-wheel@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-color-wheel/-/react-color-wheel-2.10.5.tgz#a571026507563a0e32844626503bf4740d34e610"
-  integrity sha512-h6CiDMDTvhkibLSDZFqEkkbXl5wHr0H+Ke9GSwsPg2umDn+jhmrMRO31Azog20OYn0HcB1ezd1d6Z+7NofyaAQ==
+"@uiw/react-color-wheel@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-color-wheel/-/react-color-wheel-2.10.7.tgz#163bae050a7843e065dbbff79b351616cae28446"
+  integrity sha512-NdYa/mM1crJT6c2MAixktE1Okzq1JNgnl/9C+FV/xzpEfeSGcnNeJAAo9paZaVROW4bw0N5iKtOSNqtOWcjhig==
   dependencies:
-    "@uiw/color-convert" "2.10.5"
-    "@uiw/react-drag-event-interactive" "2.10.5"
+    "@uiw/color-convert" "2.10.7"
+    "@uiw/react-drag-event-interactive" "2.10.7"
 
-"@uiw/react-drag-event-interactive@2.10.5":
-  version "2.10.5"
-  resolved "https://registry.yarnpkg.com/@uiw/react-drag-event-interactive/-/react-drag-event-interactive-2.10.5.tgz#dc1946fd915b5d4e5caef88cc07cfb1c79be3816"
-  integrity sha512-UTl5QAPynK+Umw9P/xx5Q0k+CKaDQRIfWxLogAYF5anNfMayD3+KVgE7NGR3VeoT1FvPpOBC4m/2UCeqH27PSg==
+"@uiw/react-drag-event-interactive@2.10.7":
+  version "2.10.7"
+  resolved "https://registry.yarnpkg.com/@uiw/react-drag-event-interactive/-/react-drag-event-interactive-2.10.7.tgz#b9d059e859515befc1d4cd960a1a3f246fb28557"
+  integrity sha512-kAk45kW6EDvpMrQXg9g+StQrlHYx+LbUCQ9hmmfSN9GYjFdfXAtmXsoxq6+2BWmGnUvMitP8as1j9NzttP8mUA==
 
 "@vitejs/plugin-react@6.3.1":
   version "6.3.1"
