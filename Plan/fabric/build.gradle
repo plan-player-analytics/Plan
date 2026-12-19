@@ -16,8 +16,8 @@ dependencies {
 
     implementation "net.playeranalytics:platform-abstraction-layer-api:$palVersion"
 
-    minecraft "com.mojang:minecraft:26.3"
-    implementation "net.fabricmc:fabric-loader:0.19.5"
+    minecraft "com.mojang:minecraft:26.4"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
     implementation("me.lucko:fabric-permissions-api:0.7.2")
 
     // Fabric API
@@ -27,11 +27,12 @@ dependencies {
             "fabric-entity-events-v1",
             "fabric-lifecycle-events-v1",
             "fabric-networking-api-v1",
-            "fabric-message-api-v1"
+            "fabric-message-api-v1",
+            "fabric-permission-api-v1"
     ]
 
     apiModules.forEach {
-        implementation(fabricApi.module(it, "0.161.0+26.3"))
+        implementation(fabricApi.module(it, "0.169.4+26.4"))
     }
 
     testImplementation(testFixtures(project(":common")))

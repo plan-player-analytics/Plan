@@ -83,7 +83,7 @@ public class PlanFabric implements PlanPlugin, DedicatedServerModInitializer {
 
     @Override
     public void registerCommand(Subcommand command) {
-        fabricCommandManager.registerRoot(command, runnableFactory);
+        fabricCommandManager.registerPlanCommand(command, runnableFactory, errorLogger);
     }
 
     @Override
@@ -167,12 +167,23 @@ public class PlanFabric implements PlanPlugin, DedicatedServerModInitializer {
             onEnable();
         });
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> fabricCommandManager = new FabricCommandManager(dispatcher, this, errorLogger));
+        fabricCommandManager = hasModernCommandMethods() ? FabricCommandManager.modern() : FabricCommandManager.legacy();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> fabricCommandManager.registerDispatcher(dispatcher));
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> onDisable());
     }
 
     public DedicatedServer getServer() {
         return server;
+    }
+
+    private static boolean hasModernCommandMethods() {
+        try {
+            Class<?> stringArgument = Class.forName("net.minecraft.commands.arguments.StringArgument", false, PlanFabric.class.getClassLoader());
+            stringArgument.getMethod("greedyString");
+            return true;
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            return false;
+        }
     }
 }
