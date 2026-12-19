@@ -78,7 +78,7 @@
         "baseline-browser-mapping": "2.11.44",
         "prettier": "3.10.2",
         "typescript": "7.0.2",
-        "vite": "8.4.1"
+        "vite": "8.4.4"
     },
     "scarfSettings": {
         "enabled": false
