@@ -18,6 +18,9 @@ package com.djrapitops.plan.extension.implementation.storage.transactions.provid
 
 import com.djrapitops.plan.exceptions.database.DBOpException;
 import com.djrapitops.plan.extension.implementation.providers.ProviderIdentifier;
+import com.djrapitops.plan.storage.database.DBType;
+import com.djrapitops.plan.storage.database.queries.schema.MySQLSchemaQueries;
+import com.djrapitops.plan.storage.database.queries.schema.SQLiteSchemaQueries;
 import com.djrapitops.plan.storage.database.sql.tables.extension.ExtensionProviderTable;
 import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable;
 import com.djrapitops.plan.storage.database.transactions.ExecStatement;
@@ -47,10 +50,23 @@ public class ExpandGraphColumnCountTransaction extends Transaction {
                 identifier.getProviderName(), identifier.getPluginName(), identifier.getServerUUID()))
                 .orElseThrow(() -> new DBOpException("Graph table metadata does not exist"));
         if (existingColCount < colCount) {
-            ExtensionGraphMetadataTable.addColumnsStatements(identifier.getPluginName(), identifier.getProviderName(), existingColCount, colCount)
-                    .forEach(this::execute);
+            String tableName = ExtensionGraphMetadataTable.getTableName(identifier.getPluginName(), identifier.getProviderName());
+            var statements = ExtensionGraphMetadataTable.addColumnsStatements(identifier.getPluginName(), identifier.getProviderName(), existingColCount, colCount);
+            for (int i = 0; i < statements.size(); i++) {
+                String columnName = "value_" + (existingColCount + i + 1);
+                if (!doesColumnExist(tableName, columnName)) {
+                    execute(statements.get(i));
+                }
+            }
             execute(updateColumnCount());
         }
+    }
+
+    private boolean doesColumnExist(String tableName, String columnName) {
+        return switch (dbType) {
+            case MYSQL -> query(MySQLSchemaQueries.doesColumnExist(tableName, columnName));
+            case SQLITE -> query(SQLiteSchemaQueries.doesColumnExist(tableName, columnName));
+        };
     }
 
     private @NotNull ExecStatement updateColumnCount() {

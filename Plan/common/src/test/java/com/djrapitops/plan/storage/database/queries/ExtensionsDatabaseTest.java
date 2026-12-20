@@ -37,6 +37,7 @@ import com.djrapitops.plan.gathering.domain.WorldTimes;
 import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.settings.config.ExtensionSettings;
 import com.djrapitops.plan.storage.database.DatabaseTestPreparer;
+import com.djrapitops.plan.storage.database.transactions.Transaction;
 import com.djrapitops.plan.storage.database.transactions.commands.RemoveEverythingTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.PlayerRegisterTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.StoreSessionTransaction;
@@ -113,6 +114,42 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
             assertEquals(List.of(List.of(3.0, 4.0)), db().queryList(
                     "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
                     row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+        } finally {
+            extensionService.unregister(graphExtension);
+            config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
+        }
+    }
+
+    @Test
+    @DisplayName("Server graph column expansion recovers from columns already added")
+    default void serverGraphColumnExpansionRecoversFromExistingColumn() {
+        ServerGraphExtension graphExtension = new ServerGraphExtension();
+        ExtensionSvc extensionService = extensionService();
+        config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), true);
+        long x = System.currentTimeMillis();
+        String tableName = ExtensionGraphMetadataTable.getTableName(graphExtension.getPluginName(), "servergraph");
+        ProviderIdentifier identifier = new ProviderIdentifier(serverUUID(), graphExtension.getPluginName(), "servergraph");
+
+        try {
+            extensionService.register(graphExtension);
+            executeTransactions(new Transaction() {
+                @Override
+                protected void performOperations() {
+                    execute(ExtensionGraphMetadataTable.addColumnsStatements(graphExtension.getPluginName(), "servergraph", 1, 2).get(0));
+                }
+            });
+
+            db().executeTransaction(new StoreServerGraphPoints(HistoryStrategy.ONLY_APPEND_MISSING, 2,
+                    List.of(new DataPoint(x, 1.0, 2.0)), identifier)).join();
+
+            assertAll(
+                    () -> assertEquals(2, db().queryOptional(
+                            "SELECT column_count FROM " + ExtensionGraphMetadataTable.TABLE_NAME + " WHERE graph_table_name=?",
+                            row -> row.getInt(1), tableName).orElseThrow()),
+                    () -> assertEquals(List.of(List.of(1.0, 2.0)), db().queryList(
+                            "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
+                            row -> List.of(row.getDouble(1), row.getDouble(2)), x))
+            );
         } finally {
             extensionService.unregister(graphExtension);
             config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
