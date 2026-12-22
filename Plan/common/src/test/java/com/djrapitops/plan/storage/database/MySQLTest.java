@@ -48,6 +48,7 @@ import java.nio.file.Path;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -72,7 +73,7 @@ class MySQLTest implements DatabaseTest, DatabaseTestAggregate {
     private static DBPreparer preparer;
 
     @BeforeAll
-    static void setupDatabase(@TempDir Path temp) {
+    static void setupDatabase(@TempDir Path temp) throws ExecutionException, InterruptedException {
         component = DaggerDatabaseTestComponent.builder()
                 .bindTemporaryDirectory(temp)
                 .build();
@@ -80,8 +81,6 @@ class MySQLTest implements DatabaseTest, DatabaseTestAggregate {
         Optional<Database> mysql = preparer.prepareMySQL();
         Assumptions.assumeTrue(mysql.isPresent());
         database = mysql.get();
-        database.executeTransaction(new CreateTablesTransaction()).join();
-        database.executeTransaction(new CreateIndexTransaction()).join();
         // Enables more strict query mode to prevent errors from it going unnoticed.
         database.executeTransaction(new Transaction() {
             @Override
@@ -93,10 +92,13 @@ class MySQLTest implements DatabaseTest, DatabaseTestAggregate {
                     }
                 });
                 if (!currentSQLMode.contains("ONLY_FULL_GROUP_BY")) {
-                    execute("SET GLOBAL sql_mode=(SELECT CONCAT(@@GLOBAL.sql_mode, ',ONLY_FULL_GROUP_BY'))");
+                    execute("SET GLOBAL sql_mode=(SELECT CONCAT(@@GLOBAL.sql_mode, ',ONLY_FULL_GROUP_BY', ',STRICT_ALL_TABLES'))");
                 }
             }
-        }).join();
+        }).get();
+        database.executeInTransaction("SET GLOBAL innodb_strict_mode = ON");
+        database.executeTransaction(new CreateTablesTransaction()).get();
+        database.executeTransaction(new CreateIndexTransaction()).get();
     }
 
     @AfterAll

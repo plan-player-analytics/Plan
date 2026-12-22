@@ -112,27 +112,18 @@ public class CreateIndexTransaction extends Transaction {
         createIndex(StatisticValueTable.TABLE_NAME, "plan_statistic_value_user_server_statistic",
                 StatisticValueTable.USER_ID, StatisticValueTable.SERVER_ID, StatisticValueTable.STATISTIC_ID);
 
-        createUniqueIndex(ExtensionFlagTable.TABLE_NAME, "plan_extension_flag_provider_name",
-                ExtensionFlagTable.PROVIDER_ID, ExtensionFlagTable.FLAG_NAME);
-        createUniqueIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_flag_user_server",
-                ExtensionFlagPlayerValueTable.FLAG_ID, ExtensionFlagPlayerValueTable.USER_ID, ExtensionFlagPlayerValueTable.SERVER_ID);
-        createIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_user_server_flag",
-                ExtensionFlagPlayerValueTable.USER_ID, ExtensionFlagPlayerValueTable.SERVER_ID, ExtensionFlagPlayerValueTable.FLAG_ID);
-        createUniqueIndex(ExtensionFlagServerValueTable.TABLE_NAME, "plan_extension_server_flag_flag_server",
-                ExtensionFlagServerValueTable.FLAG_ID, ExtensionFlagServerValueTable.SERVER_ID);
+        // Avoid UNIQUE indexes, MySQL's maximum index key length is smaller (3072 bytes) than the utf8mb4 size of VARCHAR(1000).
+
+        dropIndex(ExtensionFlagTable.TABLE_NAME, "plan_extension_flag_provider_name");
+        dropIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_flag_user_server");
+        dropIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_user_server_flag");
+        dropIndex(ExtensionFlagServerValueTable.TABLE_NAME, "plan_extension_server_flag_flag_server");
+
         createIndex(ExtensionFlagServerValueTable.TABLE_NAME, "plan_extension_server_flag_server_flag",
                 ExtensionFlagServerValueTable.SERVER_ID, ExtensionFlagServerValueTable.FLAG_ID);
     }
 
     private void createIndex(String tableName, String indexName, String... indexedColumns) {
-        createIndex(tableName, indexName, false, indexedColumns);
-    }
-
-    private void createUniqueIndex(String tableName, String indexName, String... indexedColumns) {
-        createIndex(tableName, indexName, true, indexedColumns);
-    }
-
-    private void createIndex(String tableName, String indexName, boolean unique, String... indexedColumns) {
         if (indexedColumns.length == 0) {
             throw new IllegalArgumentException("Can not create index without columns");
         }
@@ -144,9 +135,6 @@ public class CreateIndexTransaction extends Transaction {
         }
 
         TextStringBuilder sql = new TextStringBuilder("CREATE ");
-        if (unique) {
-            sql.append("UNIQUE ");
-        }
         sql.append("INDEX ");
         if (!isMySQL) {
             sql.append("IF NOT EXISTS ");
