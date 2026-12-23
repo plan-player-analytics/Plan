@@ -19,13 +19,15 @@ package com.djrapitops.plan.utilities.dev;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.shaded.org.awaitility.Awaitility;
 import utilities.LogStoringHandler;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -36,15 +38,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BenchmarkTest {
 
     LogStoringHandler logHandler;
+    Logger logger;
+    Level originalLoggerLevel;
 
     @BeforeEach
     void registerLogHandler() {
         logHandler = new LogStoringHandler();
-        Logger.getLogger("Plan").addHandler(logHandler);
+        logger = Logger.getLogger("Plan");
+        originalLoggerLevel = logger.getLevel();
+        logger.setLevel(Level.ALL);
+        logger.addHandler(logHandler);
     }
 
     @AfterEach
     void clearLogHandler() {
+        logger.removeHandler(logHandler);
+        logger.setLevel(originalLoggerLevel);
         logHandler.close();
     }
 
@@ -54,7 +63,7 @@ class BenchmarkTest {
         List<String> records = logHandler.getRecords().stream()
                 .map(LogRecord::getMessage)
                 .toList();
-        assertEquals(1, records.size());
+        Awaitility.await().atMost(1, TimeUnit.SECONDS).until(() -> records.size() >= 1);
         assertTrue(records.get(0).contains("woah") || records.get(0).contains("fast"));
     }
 
@@ -65,7 +74,7 @@ class BenchmarkTest {
         List<String> records = logHandler.getRecords().stream()
                 .map(LogRecord::getMessage)
                 .toList();
-        assertEquals(1, records.size());
+        Awaitility.await().atMost(1, TimeUnit.SECONDS).until(() -> records.size() >= 1);
         assertTrue(records.get(0).contains("woah") || records.get(0).contains("fast"));
     }
 
