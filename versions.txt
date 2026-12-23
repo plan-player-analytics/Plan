@@ -1,3 +1,4 @@
+REL|5.9.3986|https://github.com/plan-player-analytics/Plan/releases/download/5.9.3986/Plan-5.9-build-3986.jar|https://github.com/plan-player-analytics/Plan/releases
 REL|5.9.3983|https://github.com/plan-player-analytics/Plan/releases/download/5.9.3983/Plan-5.9-build-3983.jar|https://github.com/plan-player-analytics/Plan/releases
 DEV|5.9.3979|https://github.com/plan-player-analytics/Plan/releases/download/5.9.3979/Plan-5.9-dev-build-3979.jar|https://github.com/plan-player-analytics/Plan/releases/tag/5.9.3979
 DEV|5.9.3945|https://github.com/plan-player-analytics/Plan/releases/download/5.9.3945/Plan-5.9-dev-build-3945.jar|https://github.com/plan-player-analytics/Plan/releases/tag/5.9.3945
