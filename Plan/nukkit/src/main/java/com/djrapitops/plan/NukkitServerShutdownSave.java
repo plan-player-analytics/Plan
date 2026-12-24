@@ -37,8 +37,11 @@ import java.util.Optional;
 @Singleton
 public class NukkitServerShutdownSave extends ServerShutdownSave {
 
+    private final PlanNukkit plugin;
+
     @Inject
     public NukkitServerShutdownSave(
+            PlanNukkit plugin,
             Locale locale,
             ShutdownSessionLock shutdownSessionLock,
             DBSystem dbSystem,
@@ -46,11 +49,13 @@ public class NukkitServerShutdownSave extends ServerShutdownSave {
             ErrorLogger errorLogger
     ) {
         super(locale, dbSystem, logger, shutdownSessionLock, errorLogger);
+        this.plugin = plugin;
     }
 
     @Override
     protected boolean checkServerShuttingDownStatus() {
-        return false; // No check implementation for Nukkit yet, JVM shutdown save used instead.
+        // Nukkit clears the running flag before it disables plugins.
+        return !plugin.getServer().isRunning();
     }
 
     @Override

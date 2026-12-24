@@ -39,7 +39,6 @@ import com.djrapitops.plan.identification.ServerInfo;
 import com.djrapitops.plan.processing.Processing;
 import com.djrapitops.plan.processing.processors.player.MobKillProcessor;
 import com.djrapitops.plan.processing.processors.player.PlayerKillProcessor;
-import com.djrapitops.plan.utilities.java.ThrowableUtils;
 import com.djrapitops.plan.utilities.logging.ErrorContext;
 import com.djrapitops.plan.utilities.logging.ErrorLogger;
 
@@ -75,7 +74,7 @@ public class DeathEventListener implements Listener {
         Player dead = event.getEntity();
         SessionCache.getCachedSession(dead.getUniqueId()).ifPresent(ActiveSession::addDeath);
 
-        if (ThrowableUtils.findMethodCall("setHealth").isPresent()) {
+        if (isCausedBySetHealthCall(Thread.currentThread().getStackTrace())) {
             return; // Death was caused by setHealth call, not another player.
         }
 
@@ -89,6 +88,18 @@ public class DeathEventListener implements Listener {
             processing.submitCritical(new PlayerKillProcessor(getKiller(killer), getVictim(dead), serverInfo.getServerIdentifier(), findWeapon(dead), findDeathCause(dead), time));        } catch (Exception e) {
             errorLogger.error(e, ErrorContext.builder().related(event, dead).build());
         }
+    }
+
+    /**
+     * Nukkit applies ordinary damage through setHealth, so a setHealth frame alone does not tell
+     * whether the death came from an attack or from a plugin setting the health directly.
+     */
+    public static boolean isCausedBySetHealthCall(StackTraceElement[] trace) {
+        int i = 0;
+        while (i < trace.length && !"setHealth".equals(trace[i].getMethodName())) i++;
+        if (i == trace.length) return false;
+        while (i < trace.length && "setHealth".equals(trace[i].getMethodName())) i++;
+        return i == trace.length || !"attack".equals(trace[i].getMethodName());
     }
 
     private PlayerKill.Killer getKiller(Player killer) {
