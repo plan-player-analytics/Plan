@@ -126,7 +126,12 @@ public class ExtensionRegister {
         register(new HeroesExtensionFactory(), HeroesExtensionFactory::createExtension);
         register(new KingdomsXExtensionFactory(), KingdomsXExtensionFactory::createExtension);
         register(new JobsExtensionFactory(), JobsExtensionFactory::createExtension);
-        register(new LandsExtensionFactory(), LandsExtensionFactory::createExtension);
+        try {
+            registerWithLinkageErrorHandling("LandsExtensionFactory", () ->
+                    register(new LandsExtensionFactory(), LandsExtensionFactory::createExtension));
+        } catch (LinkageError e) {
+            suppressException("LandsExtensionFactory", e);
+        }
         register(new LibertyBansExtensionFactory(), LibertyBansExtensionFactory::createExtension, LibertyBansExtensionFactory::registerListener);
         register(new LitebansExtensionFactory(), LitebansExtensionFactory::createExtension, LitebansExtensionFactory::registerEvents);
         register(new LogBlockExtensionFactory(), LogBlockExtensionFactory::createExtension);
@@ -167,7 +172,10 @@ public class ExtensionRegister {
     }
 
     private void suppressException(Class<?> factory, Throwable e) {
-        String factoryName = factory.getSimpleName();
+        suppressException(factory.getSimpleName(), e);
+    }
+
+    private void suppressException(String factoryName, Throwable e) {
         String extensionName = factoryName.replace("ExtensionFactory", "");
 
         if (!isExtensionEnabledInConfig.test(extensionName)) {
@@ -182,6 +190,14 @@ public class ExtensionRegister {
         IllegalStateException info = new IllegalStateException(factoryName + " failed to create Extension", e);
         removeUselessStackTraces(info);
         registerException.addSuppressed(info);
+    }
+
+    void registerWithLinkageErrorHandling(String factoryName, Runnable registration) {
+        try {
+            registration.run();
+        } catch (LinkageError e) {
+            suppressException(factoryName, e);
+        }
     }
 
     private void removeUselessStackTraces(Throwable t) {
