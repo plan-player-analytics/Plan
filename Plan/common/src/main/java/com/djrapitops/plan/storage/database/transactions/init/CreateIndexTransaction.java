@@ -114,11 +114,6 @@ public class CreateIndexTransaction extends Transaction {
 
         // Avoid UNIQUE indexes, MySQL's maximum index key length is smaller (3072 bytes) than the utf8mb4 size of VARCHAR(1000).
 
-        dropIndex(ExtensionFlagTable.TABLE_NAME, "plan_extension_flag_provider_name");
-        dropIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_flag_user_server");
-        dropIndex(ExtensionFlagPlayerValueTable.TABLE_NAME, "plan_extension_player_flag_user_server_flag");
-        dropIndex(ExtensionFlagServerValueTable.TABLE_NAME, "plan_extension_server_flag_flag_server");
-
         createIndex(ExtensionFlagServerValueTable.TABLE_NAME, "plan_extension_server_flag_server_flag",
                 ExtensionFlagServerValueTable.SERVER_ID, ExtensionFlagServerValueTable.FLAG_ID);
     }
