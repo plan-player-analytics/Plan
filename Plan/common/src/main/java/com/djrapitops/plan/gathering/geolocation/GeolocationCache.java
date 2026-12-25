@@ -51,6 +51,7 @@ public class GeolocationCache implements SubSystem {
     private final Cache<String, String> cache;
 
     private final Geolocator geoLite2Geolocator;
+    private final IP2LocationGeolocator ip2LocationGeolocator;
 
     private Geolocator inUseGeolocator;
 
@@ -59,12 +60,14 @@ public class GeolocationCache implements SubSystem {
             Locale locale,
             PlanConfig config,
             GeoLite2Geolocator geoLite2Geolocator,
+            IP2LocationGeolocator ip2LocationGeolocator,
             PluginLogger logger,
             Processing processing
     ) {
         this.locale = locale;
         this.config = config;
         this.geoLite2Geolocator = geoLite2Geolocator;
+        this.ip2LocationGeolocator = ip2LocationGeolocator;
         this.logger = logger;
         this.processing = processing;
 
@@ -77,7 +80,7 @@ public class GeolocationCache implements SubSystem {
     public void enable() {
         if (config.isTrue(DataGatheringSettings.GEOLOCATIONS)) {
             processing.submitNonCritical(() -> {
-                if (inUseGeolocator == null) tryToPrepareGeoLite2();
+                if (inUseGeolocator == null) tryToPrepareGeolocator();
                 if (inUseGeolocator == null) logger.error("Failed to enable geolocation.");
             });
         } else {
@@ -89,10 +92,28 @@ public class GeolocationCache implements SubSystem {
         return inUseGeolocator != null;
     }
 
+    void tryToPrepareGeolocator() {
+        String provider = config.get(DataGatheringSettings.GEOLOCATION_PROVIDER);
+        String normalized = provider == null ? "" : provider.trim().toLowerCase(java.util.Locale.ROOT);
+        if (IP2LocationGeolocator.PROVIDER_DATABASE.equals(normalized) || IP2LocationGeolocator.PROVIDER_API.equals(normalized)) {
+            tryToPrepare(ip2LocationGeolocator);
+        } else {
+            if (!normalized.isEmpty() && !"geolite2".equals(normalized)) {
+                logger.warn("Unknown geolocation provider '" + provider + "' in " + DataGatheringSettings.GEOLOCATION_PROVIDER.getPath()
+                        + ", using geolite2. Supported values: geolite2, ip2location, ip2location.io");
+            }
+            tryToPrepareGeoLite2();
+        }
+    }
+
     public void tryToPrepareGeoLite2() {
+        tryToPrepare(geoLite2Geolocator);
+    }
+
+    private void tryToPrepare(Geolocator geolocator) {
         try {
-            geoLite2Geolocator.prepare();
-            inUseGeolocator = geoLite2Geolocator;
+            geolocator.prepare();
+            inUseGeolocator = geolocator;
         } catch (PreparationException e) {
             logger.warn(e.getMessage());
         } catch (UnknownHostException e) {

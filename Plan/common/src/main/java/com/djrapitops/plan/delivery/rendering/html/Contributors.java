@@ -130,6 +130,7 @@ public class Contributors {
             new Contributor("Almost10", CODE),
             new Contributor("Minecraft0122", CODE),
             new Contributor("JustusJG", CODE),
+            new Contributor("kim-ip2location", CODE),
             new Contributor("MeTerminator", CODE)
     };
 

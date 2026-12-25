@@ -99,7 +99,8 @@ class GeolocationTest {
         PluginLogger logger = new TestPluginLogger();
         Processing processing = new TestProcessing(Locale::new, logger, new TestErrorLogger());
 
-        underTest = new GeolocationCache(new Locale(), config, geoLite2Geolocator, logger, processing);
+        IP2LocationGeolocator ip2LocationGeolocator = new IP2LocationGeolocator(files, config);
+        underTest = new GeolocationCache(new Locale(), config, geoLite2Geolocator, ip2LocationGeolocator, logger, processing);
         files.enable();
         configSystem.enable();
         underTest.enable();

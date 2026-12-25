@@ -33,6 +33,10 @@ public class DataGatheringSettings {
     public static final Setting<Boolean> GEOLOCATIONS = new BooleanSetting("Data_gathering.Geolocations");
     public static final Setting<Boolean> ACCEPT_GEOLITE2_EULA = new BooleanSetting("Data_gathering.Accept_GeoLite2_EULA");
     public static final Setting<String> GEOLOCATION_DOWNLOAD_URL = new StringSetting("Data_gathering.Geolocation_Download_URL");
+    public static final Setting<String> GEOLOCATION_PROVIDER = new StringSetting("Data_gathering.Geolocation_Provider", "geolite2");
+    public static final Setting<String> IP2LOCATION_DATABASE_PATH = new StringSetting("Data_gathering.IP2Location_Database", "IP2LOCATION-LITE-DB1.IPV6.BIN");
+    public static final Setting<String> IP2LOCATION_DOWNLOAD_URL = new StringSetting("Data_gathering.IP2Location_Download_URL", "https://download.ip2location.com/lite/IP2LOCATION-LITE-DB1.IPV6.BIN.ZIP");
+    public static final Setting<String> IP2LOCATION_API_KEY = new StringSetting("Data_gathering.IP2Location_API_Key", "");
     public static final Setting<Boolean> PING = new BooleanSetting("Data_gathering.Ping");
     public static final Setting<Boolean> DISK_SPACE = new BooleanSetting("Data_gathering.Disk_space");
     public static final Setting<Boolean> LOG_UNKNOWN_COMMANDS = new BooleanSetting("Data_gathering.Commands.Log_unknown");
