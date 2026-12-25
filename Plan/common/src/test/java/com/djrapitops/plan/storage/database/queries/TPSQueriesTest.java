@@ -17,7 +17,10 @@
 package com.djrapitops.plan.storage.database.queries;
 
 import com.djrapitops.plan.delivery.domain.DateObj;
+import com.djrapitops.plan.delivery.domain.datatransfer.GenericFilter;
 import com.djrapitops.plan.delivery.domain.mutators.TPSMutator;
+import com.djrapitops.plan.delivery.rendering.json.datapoint.types.performance.MSPTMax95th;
+import com.djrapitops.plan.delivery.web.resolver.request.URIQuery;
 import com.djrapitops.plan.gathering.domain.TPS;
 import com.djrapitops.plan.gathering.domain.builders.TPSBuilder;
 import com.djrapitops.plan.identification.ServerUUID;
@@ -259,5 +262,17 @@ public interface TPSQueriesTest extends DatabaseTestPreparer {
         Optional<Long> result = db().query(TPSQueries.fetchLatestServerStartTime(serverUUID(), TimeUnit.MINUTES.toMillis(3)));
         assertTrue(result.isPresent());
         assertEquals(stored2.date(), result.get());
+    }
+
+    @Test
+    default void maxMsptDatapointIncludesTimesWithoutLowTps() {
+        long now = System.currentTimeMillis();
+        db().executeTransaction(new TPSStoreTransaction(serverUUID(), TPSBuilder.get()
+                .date(now - TimeUnit.MINUTES.toMillis(2L)).tps(20.0).mspt95thPercentile(45.0).toTPS()));
+        db().executeTransaction(new TPSStoreTransaction(serverUUID(), TPSBuilder.get()
+                .date(now - TimeUnit.MINUTES.toMillis(1L)).tps(5.0).mspt95thPercentile(30.0).toTPS()));
+
+        GenericFilter filter = new GenericFilter(new URIQuery("server=" + serverUUID()));
+        assertEquals(Optional.of(45.0), new MSPTMax95th(dbSystem()).getValue(filter));
     }
 }

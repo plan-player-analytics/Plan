@@ -130,7 +130,8 @@ public class Contributors {
             new Contributor("Almost10", CODE),
             new Contributor("Minecraft0122", CODE),
             new Contributor("JustusJG", CODE),
-            new Contributor("MeTerminator", CODE)
+            new Contributor("MeTerminator", CODE),
+            new Contributor("ksuvar", CODE)
     };
 
     private Contributors() {
