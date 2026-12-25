@@ -566,17 +566,17 @@
   dependencies:
     tslib "^2.8.0"
 
-"@tanstack/query-core@5.108.7":
-  version "5.108.7"
-  resolved "https://registry.yarnpkg.com/@tanstack/query-core/-/query-core-5.108.7.tgz#f9befacaf83c5f12a49032cf323ba93d9762d29b"
-  integrity sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==
+"@tanstack/query-core@5.108.9":
+  version "5.108.9"
+  resolved "https://registry.yarnpkg.com/@tanstack/query-core/-/query-core-5.108.9.tgz#52e7004e32025bfd2419d5e4c48cff9066c5ee5f"
+  integrity sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==
 
-"@tanstack/react-query@5.108.7":
-  version "5.108.7"
-  resolved "https://registry.yarnpkg.com/@tanstack/react-query/-/react-query-5.108.7.tgz#c1beb20b40147412b8bf77b5e3109330c199768e"
-  integrity sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==
+"@tanstack/react-query@5.108.9":
+  version "5.108.9"
+  resolved "https://registry.yarnpkg.com/@tanstack/react-query/-/react-query-5.108.9.tgz#e2e3faca8349382cac921dd5516269d8bdb41b6b"
+  integrity sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==
   dependencies:
-    "@tanstack/query-core" "5.108.7"
+    "@tanstack/query-core" "5.108.9"
 
 "@types/jquery@*":
   version "4.0.1"
