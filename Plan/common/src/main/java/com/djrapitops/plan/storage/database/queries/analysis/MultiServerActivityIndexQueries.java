@@ -97,7 +97,9 @@ public class MultiServerActivityIndexQueries {
         };
     }
 
-    private static String selectActivityIndexOfPlayersOnServer(long date, long playtimeThreshold, Collection<ServerUUID> serverUUIDs) {
+    private static String selectActivityIndexOfPlayersOnServer(long before, long playtimeThreshold, Collection<ServerUUID> serverUUIDs) {
+        // Timeframe without an end uses Long.MAX_VALUE, nobody has played on the weeks before that.
+        long date = Math.min(before, System.currentTimeMillis());
         long weekAgo = date - TimeUnit.DAYS.toMillis(7L);
         long twoWeeksAgo = date - TimeUnit.DAYS.toMillis(14L);
         long threeWeeksAgo = date - TimeUnit.DAYS.toMillis(21L);
