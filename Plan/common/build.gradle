@@ -78,6 +78,7 @@ dependencies {
     implementation "org.slf4j:slf4j-nop:$slf4jVersion"
     implementation "org.slf4j:slf4j-api:$slf4jVersion"
     implementation "com.maxmind.geoip2:geoip2:$geoIpVersion"
+    implementation "com.ip2location:ip2location-java:$ip2locationVersion"
     api "com.google.code.gson:gson:$gsonVersion"
     api "org.eclipse.jetty:jetty-server:$jettyVersion"
     implementation "org.eclipse.jetty:jetty-alpn-java-server:$jettyVersion"

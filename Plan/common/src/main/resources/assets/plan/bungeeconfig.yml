@@ -112,6 +112,19 @@ Data_gathering:
   # This can be changed to your own MaxMind URL if you have license https://dev.maxmind.com/geoip/updating-databases?lang=en#directly-downloading-databases
   # e.g. https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=YOUR_KEY&suffix=tar.gz
   Geolocation_Download_URL: "https://geodb.playeranalytics.net/GeoLite2-Country.mmdb"
+  # Geolocation provider to use: geolite2 (default), ip2location or ip2location.io
+  # ip2location uses a local IP2Location database file, ip2location.io uses the IP2Location.io API
+  Geolocation_Provider: "geolite2"
+  # IP2Location database file used when Geolocation_Provider is ip2location
+  # Relative paths are inside the Plan plugin folder. IP2Location BIN and MMDB files are supported
+  # If the file is missing, it is downloaded from IP2Location_Download_URL
+  IP2Location_Database: "IP2LOCATION-LITE-DB1.IPV6.BIN"
+  # IP2Location LITE DB1 download (IPv6 BIN, includes IPv4). Registration is optional for this download
+  # For an MMDB file, use https://download.ip2location.com/lite/IP2LOCATION-LITE-DB1.MMDB.ZIP and name the database file .mmdb
+  IP2Location_Download_URL: "https://download.ip2location.com/lite/IP2LOCATION-LITE-DB1.IPV6.BIN.ZIP"
+  # Optional IP2Location.io API key used when Geolocation_Provider is ip2location.io
+  # Leave empty to use the keyless API (1,000 lookups per day). A free key gives 50,000 lookups per month: https://www.ip2location.io/sign-up
+  IP2Location_API_Key: ""
   Ping: true
   Disk_space: true
   Join_addresses:

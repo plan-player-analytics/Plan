@@ -84,6 +84,7 @@ shadowJar {
     relocate "dev.vankka.dependencydownload", "plan.dev.vankka.dependencydownload"
     relocate "com.github.benmanes", "plan.com.github.benmanes"
     relocate "com.maxmind", "plan.com.maxmind"
+    relocate "com.ip2location", "plan.com.ip2location"
     relocate "com.fasterxml", "plan.com.fasterxml"
     relocate "com.zaxxer", "plan.com.zaxxer"
     relocate "com.google.gson", "plan.com.google.gson"
