@@ -37,7 +37,7 @@ public class ExtensionGraphFormatTable {
     public static final String ID = "id";
     public static final String FORMAT = "format";
 
-    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + FORMAT + "=?)";
+    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + FORMAT + "=?" + LIMIT + "1)";
     public static final String INSERT_STATEMENT = "INSERT INTO " + TABLE_NAME + " (" + FORMAT + ") VALUES (?)";
 
     private ExtensionGraphFormatTable() {

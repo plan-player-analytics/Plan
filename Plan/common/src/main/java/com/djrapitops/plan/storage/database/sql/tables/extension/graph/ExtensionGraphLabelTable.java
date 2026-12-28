@@ -37,7 +37,7 @@ public class ExtensionGraphLabelTable {
     public static final String ID = "id";
     public static final String LABEL = "label";
 
-    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + LABEL + "=?)";
+    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + LABEL + "=?" + LIMIT + "1)";
     public static final String INSERT_STATEMENT = "INSERT INTO " + TABLE_NAME + " (" + LABEL + ") VALUES (?)";
     public static final int LABEL_MAX_LENGTH = 50;
 

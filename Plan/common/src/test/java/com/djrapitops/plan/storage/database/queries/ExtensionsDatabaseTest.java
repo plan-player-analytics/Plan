@@ -31,6 +31,8 @@ import com.djrapitops.plan.extension.implementation.storage.queries.statistics.E
 import com.djrapitops.plan.extension.implementation.storage.queries.statistics.ExtensionServerStatisticsQuery;
 import com.djrapitops.plan.extension.implementation.storage.transactions.results.StorePlayerGraphPoints;
 import com.djrapitops.plan.extension.implementation.storage.transactions.results.StoreServerGraphPoints;
+import com.djrapitops.plan.extension.graph.GraphFormatType;
+import com.djrapitops.plan.extension.graph.SeriesMetadata;
 import com.djrapitops.plan.extension.table.Table;
 import com.djrapitops.plan.gathering.domain.ActiveSession;
 import com.djrapitops.plan.gathering.domain.WorldTimes;
@@ -44,6 +46,10 @@ import com.djrapitops.plan.storage.database.transactions.events.StoreSessionTran
 import com.djrapitops.plan.storage.database.transactions.events.StoreWorldNameTransaction;
 import com.djrapitops.plan.storage.database.transactions.init.RemoveOldExtensionsTransaction;
 import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphMetadataTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphColorTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphFormatTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphLabelTable;
+import com.djrapitops.plan.storage.database.sql.tables.extension.graph.ExtensionGraphUnitTable;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +64,7 @@ import utilities.TestExtensions.*;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -183,6 +190,79 @@ public interface ExtensionsDatabaseTest extends DatabaseTestPreparer {
             assertEquals(List.of(List.of(3.0, 4.0)), db().queryList(
                     "SELECT value_1, value_2 FROM " + tableName + " WHERE x=?",
                     row -> List.of(row.getDouble(1), row.getDouble(2)), x));
+        } finally {
+            extensionService.unregister(graphExtension);
+            config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
+        }
+    }
+
+    @Test
+    @DisplayName("Graph metadata shared by several series is stored only once")
+    default void sharedGraphMetadataIsStoredOnce() {
+        ServerGraphExtension graphExtension = new ServerGraphExtension();
+        SeriesMetadata series = SeriesMetadata.builder()
+                .seriesName("Series")
+                .unitLabel("Unit")
+                .formatType(GraphFormatType.NONE)
+                .hexColor("#ffffff")
+                .build();
+        graphExtension.seriesMetadata(() -> List.of(series, series));
+        ExtensionSvc extensionService = extensionService();
+        config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), true);
+
+        try {
+            extensionService.register(graphExtension);
+
+            assertAll(Stream.of(
+                    ExtensionGraphLabelTable.TABLE_NAME,
+                    ExtensionGraphUnitTable.TABLE_NAME,
+                    ExtensionGraphFormatTable.TABLE_NAME,
+                    ExtensionGraphColorTable.TABLE_NAME
+            ).map(table -> () -> assertEquals(1, db().queryOptional(
+                    "SELECT COUNT(*) FROM " + table,
+                    row -> row.getInt(1)).orElseThrow(), table)));
+        } finally {
+            extensionService.unregister(graphExtension);
+            config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
+        }
+    }
+
+    @Test
+    @DisplayName("Graph metadata is linked even if the database already has duplicate values")
+    default void graphMetadataIsLinkedWhenDuplicateValuesExist() {
+        for (int i = 0; i < 2; i++) {
+            executeTransactions(new Transaction() {
+                @Override
+                protected void performOperations() {
+                    execute("INSERT INTO " + ExtensionGraphLabelTable.TABLE_NAME + " (label) VALUES ('Series')");
+                    execute("INSERT INTO " + ExtensionGraphUnitTable.TABLE_NAME + " (unit) VALUES ('Unit')");
+                    execute("INSERT INTO " + ExtensionGraphFormatTable.TABLE_NAME + " (format) VALUES ('NONE')");
+                    execute("INSERT INTO " + ExtensionGraphColorTable.TABLE_NAME + " (color) VALUES ('#ffffff')");
+                }
+            });
+        }
+        ServerGraphExtension graphExtension = new ServerGraphExtension();
+        SeriesMetadata series = SeriesMetadata.builder()
+                .seriesName("Series")
+                .unitLabel("Unit")
+                .formatType(GraphFormatType.NONE)
+                .hexColor("#ffffff")
+                .build();
+        graphExtension.seriesMetadata(() -> List.of(series));
+        ExtensionSvc extensionService = extensionService();
+        config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), true);
+
+        try {
+            extensionService.register(graphExtension);
+
+            assertAll(Stream.of(
+                    ExtensionGraphLabelTable.ToProviderTable.TABLE_NAME,
+                    ExtensionGraphUnitTable.ToProviderTable.TABLE_NAME,
+                    ExtensionGraphFormatTable.ToProviderTable.TABLE_NAME,
+                    ExtensionGraphColorTable.ToProviderTable.TABLE_NAME
+            ).map(table -> () -> assertEquals(1, db().queryOptional(
+                    "SELECT COUNT(*) FROM " + table,
+                    row -> row.getInt(1)).orElseThrow(), table)));
         } finally {
             extensionService.unregister(graphExtension);
             config().getExtensionSettings().setEnabled(graphExtension.getPluginName(), false);
