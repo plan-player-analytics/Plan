@@ -59,7 +59,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#constructor-detail" tabindex="0">Constructor Details</a>
 <ol class="toc-list">
-<li><a href="#%3Cinit%3E(com.djrapitops.plan.settings.config.PlanConfig,com.djrapitops.plan.storage.database.DBSystem)" tabindex="0">MSPTMax95th(PlanConfig, DBSystem)</a></li>
+<li><a href="#%3Cinit%3E(com.djrapitops.plan.storage.database.DBSystem)" tabindex="0">MSPTMax95th(DBSystem)</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -92,7 +92,7 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">MSPTMax95th</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="../../Datapoint.html" title="interface in com.djrapitops.plan.delivery.rendering.json.datapoint">Datapoint</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Double.html" title="class or interface in java.lang" class="external-link">Double</a>&gt;</span></div>
-<div class="block">Datapoint for looking up Average MSPT within the timeframe.</div>
+<div class="block">Datapoint for looking up Max 95th percentile MSPT within the timeframe.</div>
 </div>
 </section>
 <section class="summary">
@@ -114,8 +114,7 @@ implements <a href="../../Datapoint.html" title="interface in com.djrapitops.pla
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.djrapitops.plan.settings.config.PlanConfig,com.djrapitops.plan.storage.database.DBSystem)" class="member-name-link">MSPTMax95th</a><wbr>(<a href="../../../../../../settings/config/PlanConfig.html" title="class in com.djrapitops.plan.settings.config">PlanConfig</a>&nbsp;config,
- <a href="../../../../../../storage/database/DBSystem.html" title="class in com.djrapitops.plan.storage.database">DBSystem</a>&nbsp;dbSystem)</code></div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.djrapitops.plan.storage.database.DBSystem)" class="member-name-link">MSPTMax95th</a><wbr>(<a href="../../../../../../storage/database/DBSystem.html" title="class in com.djrapitops.plan.storage.database">DBSystem</a>&nbsp;dbSystem)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>
@@ -164,12 +163,11 @@ implements <a href="../../Datapoint.html" title="interface in com.djrapitops.pla
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.djrapitops.plan.settings.config.PlanConfig,com.djrapitops.plan.storage.database.DBSystem)">
+<section class="detail" id="&lt;init&gt;(com.djrapitops.plan.storage.database.DBSystem)">
 <h3>MSPTMax95th</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="annotations">@Inject
-</span><span class="modifiers">public</span>&nbsp;<span class="element-name">MSPTMax95th</span><wbr><span class="parameters">(<a href="../../../../../../settings/config/PlanConfig.html" title="class in com.djrapitops.plan.settings.config">PlanConfig</a>&nbsp;config,
- <a href="../../../../../../storage/database/DBSystem.html" title="class in com.djrapitops.plan.storage.database">DBSystem</a>&nbsp;dbSystem)</span></div>
+</span><span class="modifiers">public</span>&nbsp;<span class="element-name">MSPTMax95th</span><wbr><span class="parameters">(<a href="../../../../../../storage/database/DBSystem.html" title="class in com.djrapitops.plan.storage.database">DBSystem</a>&nbsp;dbSystem)</span></div>
 </div>
 </section>
 </li>
