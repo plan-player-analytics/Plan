@@ -19,7 +19,10 @@ package com.djrapitops.plan.storage.database.queries;
 import com.djrapitops.plan.delivery.domain.TablePlayer;
 import com.djrapitops.plan.delivery.domain.mutators.ActivityIndex;
 import com.djrapitops.plan.delivery.domain.mutators.SessionsMutator;
+import com.djrapitops.plan.gathering.domain.DataMap;
 import com.djrapitops.plan.gathering.domain.FinishedSession;
+import com.djrapitops.plan.gathering.domain.WorldTimes;
+import com.djrapitops.plan.identification.ServerUUID;
 import com.djrapitops.plan.storage.database.DatabaseTestPreparer;
 import com.djrapitops.plan.storage.database.queries.analysis.ActivityIndexQueries;
 import com.djrapitops.plan.storage.database.queries.analysis.MultiServerActivityIndexQueries;
@@ -45,6 +48,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static com.djrapitops.plan.storage.database.sql.building.Sql.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -372,5 +376,38 @@ public interface ActivityIndexQueriesTest extends DatabaseTestPreparer {
         Integer expected = db().query(NetworkActivityIndexQueries.countRegularPlayersTurnedInactive(after, date, playtimeThreshold));
         Integer result = db().query(MultiServerActivityIndexQueries.countRegularPlayersTurnedInactive(after, date, List.of(), playtimeThreshold));
         assertEquals(expected, result);
+    }
+
+    @Test
+    default void regularPlayerQueriesWorkWithoutEndDate() {
+        db().executeTransaction(new StoreServerPlayerTransaction(playerUUID, () -> 0L,
+                TestConstants.PLAYER_ONE_NAME, serverUUID(), TestConstants.GET_PLAYER_HOSTNAME));
+        db().executeTransaction(new StoreWorldNameTransaction(serverUUID(), worlds[0]));
+
+        long now = System.currentTimeMillis();
+        long hour = TimeUnit.HOURS.toMillis(1L);
+        // Regular both now and 30 days ago
+        for (long daysAgo : new long[]{1L, 8L, 31L, 38L}) {
+            long start = now - TimeUnit.DAYS.toMillis(daysAgo);
+            DataMap extraData = new DataMap();
+            extraData.put(WorldTimes.class, RandomData.randomWorldTimes(worlds[0]));
+            db().executeTransaction(new StoreSessionTransaction(
+                    new FinishedSession(playerUUID, serverUUID(), start, start + 2 * hour, hour, extraData)));
+        }
+
+        long after = now - TimeUnit.DAYS.toMillis(30L);
+        long threshold = 1L;
+        assertAll(Stream.of(List.of(serverUUID()), List.<ServerUUID>of()).flatMap(servers -> Stream.of(
+                () -> assertEquals(1, db().query(MultiServerActivityIndexQueries.fetchActivityGroupCount(
+                        Long.MAX_VALUE, servers, threshold, ActivityIndex.REGULAR, 5.1)), "Regular players"),
+                () -> assertEquals(0, db().query(MultiServerActivityIndexQueries.countRegularPlayersTurnedInactive(
+                        after, Long.MAX_VALUE, servers, threshold)), "Regular to inactive"),
+                () -> assertEquals(4 * hour, db().query(MultiServerActivityIndexQueries.averagePlaytimePerRegularPlayer(
+                        after, Long.MAX_VALUE, servers, threshold)), "Playtime"),
+                () -> assertEquals(2 * hour, db().query(MultiServerActivityIndexQueries.averageAfkPerRegularPlayer(
+                        after, Long.MAX_VALUE, servers, threshold)), "AFK time"),
+                () -> assertEquals(2 * hour, db().query(MultiServerActivityIndexQueries.averageSessionLengthPerRegularPlayer(
+                        after, Long.MAX_VALUE, servers, threshold)), "Session length")
+        )));
     }
 }
