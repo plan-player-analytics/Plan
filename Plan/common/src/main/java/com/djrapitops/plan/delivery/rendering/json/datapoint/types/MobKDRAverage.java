@@ -81,7 +81,7 @@ public class MobKDRAverage implements Datapoint<Double> {
         if (playerUUID.isPresent()) {
             long mobKills = db.query(KillQueries.mobKillCount(after, before, playerUUID.get(), filter.getServerUUIDs()));
             long deaths = db.query(KillQueries.deathCount(after, before, playerUUID.get(), filter.getServerUUIDs()));
-            long playerDeaths = db.query(KillQueries.playerKillCount(after, before, playerUUID.get(), filter.getServerUUIDs()));
+            long playerDeaths = db.query(KillQueries.playerDeathCount(after, before, playerUUID.get(), filter.getServerUUIDs()));
 
             if (filter.contains(serverInfo.getServerUUID())) {
                 long sessionMobKills = SessionCache.getCachedSession(playerUUID.get())
@@ -94,13 +94,13 @@ public class MobKDRAverage implements Datapoint<Double> {
                         .flatMap(session -> session.getExtraData(DeathCounter.class))
                         .map(DeathCounter::getCount)
                         .orElse(0);
-                long sessionPlayerDeaths = SessionCache.getCachedSession(playerUUID.get())
+                long sessionPlayerDeaths = SessionCache.getActiveSessions().stream()
                         .filter(session -> session.isWithin(after, before))
-                        .flatMap(session -> session.getExtraData(PlayerKills.class))
-                        .map(pk -> pk.asList().stream()
+                        .flatMap(session -> session.getExtraData(PlayerKills.class).stream())
+                        .flatMap(pk -> pk.asList().stream()
                                 .filter(kill -> kill.date() >= after && kill.date() < before)
-                                .count())
-                        .orElse(0L);
+                                .filter(kill -> kill.victim().getUuid().equals(playerUUID.get())))
+                        .count();
                 mobKills += sessionMobKills;
                 deaths += sessionDeaths;
                 playerDeaths += sessionPlayerDeaths;
