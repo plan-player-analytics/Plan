@@ -17,7 +17,11 @@
 package com.djrapitops.plan.storage.database.queries.objects;
 
 import com.djrapitops.plan.delivery.domain.ServerIdentifier;
+import com.djrapitops.plan.delivery.domain.datatransfer.GenericFilter;
+import com.djrapitops.plan.delivery.rendering.json.datapoint.types.MobDeaths;
 import com.djrapitops.plan.gathering.domain.*;
+import com.djrapitops.plan.identification.ServerInfo;
+import com.djrapitops.plan.storage.database.DBSystem;
 import com.djrapitops.plan.storage.database.DatabaseTestPreparer;
 import com.djrapitops.plan.storage.database.transactions.events.StoreServerPlayerTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.StoreSessionTransaction;
@@ -27,8 +31,10 @@ import utilities.RandomData;
 import utilities.TestConstants;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
 
 /**
  * @author AuroraLS3
@@ -127,6 +133,24 @@ public interface KillQueriesTest extends DatabaseTestPreparer {
         var expected = List.of(TestConstants.WEAPON_SWORD);
         var result = db().query(KillQueries.topWeaponsOfPlayer(0L, Long.MAX_VALUE, TestConstants.PLAYER_ONE_UUID, 3));
         assertEquals(expected, result);
+    }
+
+    @org.junit.jupiter.api.Test // The imported JUnit 4 annotation does not run
+    default void mobDeathsOfPlayerDoNotSubtractTheirOwnPlayerKills() {
+        storeSessionForKillTest(); // Player one kills player two and is never killed by a player
+        var serverInfo = mock(ServerInfo.class);
+        lenient().when(serverInfo.getServerUUID()).thenReturn(serverUUID());
+        var dbSystem = mock(DBSystem.class);
+        when(dbSystem.getDatabase()).thenReturn(db());
+        var filter = mock(GenericFilter.class);
+        when(filter.getPlayerUUID()).thenReturn(Optional.of(TestConstants.PLAYER_ONE_UUID));
+        when(filter.getBefore()).thenReturn(Long.MAX_VALUE);
+        when(filter.getServerUUIDs()).thenReturn(List.of());
+
+        var result = new MobDeaths(dbSystem, serverInfo).getValue(filter);
+
+        var deaths = db().query(KillQueries.deathCount(0L, Long.MAX_VALUE, TestConstants.PLAYER_ONE_UUID, List.of()));
+        assertEquals(deaths, result.orElseThrow());
     }
 
 }

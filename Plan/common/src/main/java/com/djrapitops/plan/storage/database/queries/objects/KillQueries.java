@@ -223,6 +223,17 @@ public class KillQueries {
         };
     }
 
+    public static Query<Long> playerDeathCount(long after, long before, UUID playerUUID, List<ServerUUID> serverUUIDs) {
+        String sql = SELECT + "COUNT(1) as count" +
+                FROM + KillsTable.TABLE_NAME +
+                WHERE + (serverUUIDs.isEmpty() ? "" : KillsTable.SERVER_UUID + " IN (" + ServerTable.uuids(serverUUIDs) + ")" + AND)
+                + KillsTable.DATE + ">=?" +
+                AND + KillsTable.DATE + "<=?" +
+                AND + KillsTable.VICTIM_UUID + "=?";
+        return db -> db.queryOptional(sql, RowExtractors.getLong("count"), after, before, playerUUID)
+                .orElse(0L);
+    }
+
     public static Query<Double> averageKDR(long after, long before, ServerUUID serverUUID) {
         return averageKDR(after, before, List.of(serverUUID));
     }
