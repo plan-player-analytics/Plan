@@ -249,7 +249,8 @@ public class StoreGraphPointProviderTransaction extends Transaction {
         execute(new ExecBatchStatement(insertStatement) {
             @Override
             public void prepare(PreparedStatement statement) throws SQLException {
-                for (String item : items) {
+                // Several series can share a value, which must still be inserted only once
+                for (String item : new LinkedHashSet<>(items)) {
                     if (storedItems.contains(item)) continue;
                     statement.setString(1, item);
                     statement.addBatch();

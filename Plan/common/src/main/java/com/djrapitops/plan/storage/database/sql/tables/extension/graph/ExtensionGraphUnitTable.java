@@ -38,7 +38,7 @@ public class ExtensionGraphUnitTable {
     public static final String UNIT = "unit";
     public static final int UNIT_MAX_LENGTH = 50;
 
-    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + UNIT + "=?)";
+    public static final String SELECT_ID_STATEMENT = '(' + SELECT + ID + FROM + TABLE_NAME + WHERE + UNIT + "=?" + LIMIT + "1)";
     public static final String INSERT_STATEMENT = "INSERT INTO " + TABLE_NAME + " (" + UNIT + ") VALUES (?)";
 
     private ExtensionGraphUnitTable() {
