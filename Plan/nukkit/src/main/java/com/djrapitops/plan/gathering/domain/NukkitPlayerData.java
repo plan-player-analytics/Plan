@@ -28,8 +28,16 @@ public class NukkitPlayerData implements PlatformPlayerData {
 
     private final Player player;
 
-    public NukkitPlayerData(Player player) {
+    private final String joinAddress;
+
+    public NukkitPlayerData(Player player, String joinAddress) {
         this.player = player;
+        this.joinAddress = joinAddress;
+    }
+
+    @Override
+    public Optional<String> getJoinAddress() {
+        return Optional.ofNullable(joinAddress);
     }
 
     @Override

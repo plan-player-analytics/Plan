@@ -20,6 +20,7 @@ import cn.nukkit.Player;
 import cn.nukkit.Server;
 import cn.nukkit.command.Command;
 import cn.nukkit.command.CommandSender;
+import cn.nukkit.command.PluginCommand;
 import cn.nukkit.plugin.PluginBase;
 import com.djrapitops.plan.addons.placeholderapi.NukkitPlaceholderRegistrar;
 import com.djrapitops.plan.commands.use.*;
@@ -184,6 +185,9 @@ public class PlanNukkit extends PluginBase implements PlanPlugin {
         }
         for (String name : command.getAliases()) {
             commands.put(name, command);
+            if (getCommand(name) instanceof PluginCommand<?> pluginCommand) {
+                NukkitCommandParameters.apply(pluginCommand, command);
+            }
         }
     }
 

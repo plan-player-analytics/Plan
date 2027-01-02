@@ -24,6 +24,8 @@ import cn.nukkit.event.player.PlayerJoinEvent;
 import cn.nukkit.event.player.PlayerKickEvent;
 import cn.nukkit.event.player.PlayerLoginEvent;
 import cn.nukkit.event.player.PlayerQuitEvent;
+import com.djrapitops.plan.gathering.JoinAddressValidator;
+import com.djrapitops.plan.gathering.cache.JoinAddressCache;
 import com.djrapitops.plan.gathering.domain.NukkitPlayerData;
 import com.djrapitops.plan.gathering.domain.event.PlayerJoin;
 import com.djrapitops.plan.gathering.domain.event.PlayerLeave;
@@ -36,6 +38,7 @@ import com.djrapitops.plan.storage.database.DBSystem;
 import com.djrapitops.plan.storage.database.transactions.events.BanStatusTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.KickStoreTransaction;
 import com.djrapitops.plan.storage.database.transactions.events.StoreAllowlistBounceTransaction;
+import com.djrapitops.plan.utilities.dev.Untrusted;
 import com.djrapitops.plan.utilities.logging.ErrorContext;
 import com.djrapitops.plan.utilities.logging.ErrorLogger;
 
@@ -57,9 +60,14 @@ public class PlayerOnlineListener implements Listener {
     private final ErrorLogger errorLogger;
     private final Status status;
 
+    private final JoinAddressValidator joinAddressValidator;
+    private final JoinAddressCache joinAddressCache;
+
     @Inject
     public PlayerOnlineListener(
             PlayerJoinEventConsumer joinEventConsumer, PlayerLeaveEventConsumer leaveEventConsumer,
+            JoinAddressValidator joinAddressValidator,
+            JoinAddressCache joinAddressCache,
             ServerInfo serverInfo,
             DBSystem dbSystem,
             Status status,
@@ -67,6 +75,8 @@ public class PlayerOnlineListener implements Listener {
     ) {
         this.joinEventConsumer = joinEventConsumer;
         this.leaveEventConsumer = leaveEventConsumer;
+        this.joinAddressValidator = joinAddressValidator;
+        this.joinAddressCache = joinAddressCache;
         this.serverInfo = serverInfo;
         this.dbSystem = dbSystem;
         this.status = status;
@@ -79,6 +89,11 @@ public class PlayerOnlineListener implements Listener {
             Player player = event.getPlayer();
             UUID playerUUID = player.getUniqueId();
             ServerUUID serverUUID = serverInfo.getServerUUID();
+
+            @Untrusted String address = joinAddressValidator.sanitize(player.getLoginChainData().getServerAddress());
+            if (joinAddressValidator.isValid(address)) {
+                joinAddressCache.put(playerUUID, address);
+            }
             dbSystem.getDatabase().executeTransaction(new BanStatusTransaction(playerUUID, serverUUID, player::isBanned));
         } catch (Exception e) {
             errorLogger.error(e, ErrorContext.builder().related(event).build());
@@ -136,7 +151,7 @@ public class PlayerOnlineListener implements Listener {
 
         joinEventConsumer.onJoinGameServer(PlayerJoin.builder()
                 .server(serverInfo.getServer())
-                .player(new NukkitPlayerData(player))
+                .player(new NukkitPlayerData(player, joinAddressCache.getNullableString(playerUUID)))
                 .time(time)
                 .build());
     }
@@ -147,7 +162,7 @@ public class PlayerOnlineListener implements Listener {
 
         leaveEventConsumer.beforeLeave(PlayerLeave.builder()
                 .server(serverInfo.getServer())
-                .player(new NukkitPlayerData(event.getPlayer()))
+                .player(new NukkitPlayerData(event.getPlayer(), null))
                 .time(System.currentTimeMillis())
                 .build());
     }
@@ -171,7 +186,7 @@ public class PlayerOnlineListener implements Listener {
 
         leaveEventConsumer.onLeaveGameServer(PlayerLeave.builder()
                 .server(serverInfo.getServer())
-                .player(new NukkitPlayerData(event.getPlayer()))
+                .player(new NukkitPlayerData(event.getPlayer(), null))
                 .time(System.currentTimeMillis())
                 .build());
     }

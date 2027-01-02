@@ -55,7 +55,7 @@ public class WorldChangeListener implements Listener {
         this.errorLogger = errorLogger;
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldChange(EntityLevelChangeEvent event) {
         if (event.getEntity() instanceof Player) {
             try {
@@ -73,7 +73,8 @@ public class WorldChangeListener implements Listener {
         Player player = (Player) event.getEntity();
         UUID uuid = player.getUniqueId();
 
-        String worldName = player.getLevel().getName();
+        // The event is called before the player is moved, so player.getLevel() is still the old world.
+        String worldName = event.getTarget().getName();
         String gameMode = GMTimes.magicNumberToGMName(player.getGamemode());
 
         dbSystem.getDatabase().executeTransaction(new StoreWorldNameTransaction(serverInfo.getServerUUID(), worldName));
