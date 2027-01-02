@@ -1215,10 +1215,10 @@ i18next-localstorage-backend@4.3.3:
   dependencies:
     "@babel/runtime" "^7.28.4"
 
-i18next@26.7.1:
-  version "26.7.1"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-26.7.1.tgz#33bc0c45e6be754f0141cbb9289187db27aac485"
-  integrity sha512-cX+3RRVczel/V2kCMTACckSGSpqgtWYEA6beXNYVms7dOQiHojdPYHD26lT4IKimNeoGWrLvtPgjftbRvmZJVw==
+i18next@27.2.17:
+  version "27.2.17"
+  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.17.tgz#30ab11c19cc73fa51ae3db540966a8cd0f5de960"
+  integrity sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==
 
 immutable@^5.1.5:
   version "5.1.9"
